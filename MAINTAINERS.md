@@ -21,6 +21,7 @@ needs QGIS.
 | `scale-test-nsip/` | The example site: generator, claim checks, `README.md`, `VERIFICATION.md` and the generated output |
 | `site-generator/` | **The site generator.** Builds a small synthetic site from inputs such as the number of parcels, the area and the location. See its `README.md` |
 | `development/tools/` | Tools that maintain the template. Nothing here is needed to use it |
+| `user-research/` | Handouts for user research rounds. Each is a dated snapshot of its round, not kept in step with the template; see [The user guide](#the-user-guide) |
 | `spec/` | **The GeoPackage specification**, generated from the template: `gpkg-spec.md` for people, `gpkg-spec.json` for tools. See [The GeoPackage specification](#the-geopackage-specification) |
 
 **This file is for maintainers.** Users get `BNG Service template - User Guide.docx`
@@ -39,6 +40,12 @@ the guide in the same pull request: a layer, a column, a list value, a button,
 a plugin tool or a step. Its Appendix A lists every column of every layer, so
 a new or renamed column always needs an edit there. Update the version table in
 section 1.2 when the plugin version or the template format version changes.
+
+**The handouts in `user-research/` are dated snapshots, not part of the
+guide.** Each describes the template and plugin versions of its research
+round, which `user-research/README.md` lists, and a later change does not
+update it. Before a new round, check each handout against the current
+template and plugin, or write a new one.
 
 After the merge, publish the guide to Confluence: replace the content of the
 page *DRAFT: Service Template User Guide* (BMD space) and attach the new
