@@ -27,6 +27,7 @@ Only the plugin needs QGIS.
 | `templates/bng-service-ukhab/` | The template with the Natural England (extended UKHab) map styles, built from `templates/bng-service/`. Internal use only until the styles are cleared | Surveyors, internally |
 | `templates/legacy-ne/` | The Natural England template, as Natural England publishes it | Comparison and conversion |
 | `plugin/` | **The plugin.** Source, `build_plugin.py`, and `README.md`, which tells you how to install it | Surveyors and maintainers |
+| `BNG Service template vs NE template - summary.docx` | A short summary for user research: what changes from the NE template, what stays the same, and how to install the plugin from its zip file | Surveyors, in user research |
 | `reference/` | The Statutory Metric workbooks, the Excel GIS import tool and the published guidance | Maintainers |
 | `scale-test-nsip/` | The NSIP-scale test site: generator, claim checks, `README.md` and `VERIFICATION.md`, the runbook | Maintainers and testers |
 | `site-generator/` | Builds small synthetic sites (1 to 50 parcels) from inputs such as the area and the location | Testers |
