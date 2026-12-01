@@ -64,3 +64,8 @@ jobs:
       - name: Deploy
         id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Say where the specification is
+        env:
+          PAGE_URL: ${{ steps.deploy.outputs.page_url }}
+        run: echo "GeoPackage specification has been published to GitHub Pages at ${PAGE_URL}"
