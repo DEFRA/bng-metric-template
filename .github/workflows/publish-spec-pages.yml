@@ -1,0 +1,69 @@
+name: Publish GeoPackage specification to GitHub Pages
+
+# Publishes the specification to https://defra.github.io/bng-metric-template/
+# whenever spec/ changes on main, so third parties, who cannot reach the
+# Confluence page publish-spec.yml writes, can read it. Only spec/ is
+# published: gpkg-spec.md becomes the home page, and gpkg-spec.json is served
+# as it is committed, for tools. Needs Settings → Pages → Source set to
+# "GitHub Actions".
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - spec/**
+      - .github/workflows/publish-spec-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deploy part-way; a later push waits for it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the specification site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # Jekyll builds only this folder, so nothing else in the repo is
+      # published. It does not output _config.yml, which only sets the title.
+      - name: Stage the specification
+        run: |
+          mkdir -p _site_src
+          cp spec/gpkg-spec.md _site_src/index.md
+          cp spec/gpkg-spec.json _site_src/gpkg-spec.json
+          printf 'title: "BNG Service template: GeoPackage specification"\n' > _site_src/_config.yml
+
+      - name: Render with Jekyll
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: _site_src
+          destination: _site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
