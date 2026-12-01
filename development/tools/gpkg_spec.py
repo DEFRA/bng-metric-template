@@ -686,9 +686,11 @@ def render_markdown(spec):
         "below and the version record. The same content, for tools, is in "
         f"[`spec/{JSON_NAME}`]({JSON_URL}).",
         "",
-        "The service checks more than the format: how it reads each column, "
-        "and what it refuses, is in the [template field mapping]"
-        f"({BACKEND_MAPPING_URL}).", "",
+        "This page describes the file format. A file in this format can "
+        "still be refused by the service because of what it contains. The "
+        f"[template field mapping]({BACKEND_MAPPING_URL}) lists each column "
+        "and says whether the service uses its value, ignores it or refuses "
+        "a file because of it.", "",
         *version_md(spec["versionRecord"]),
         "## Coordinate system", "",
         *table_md(["SRS id", "Name", "Organisation", "Code"], [

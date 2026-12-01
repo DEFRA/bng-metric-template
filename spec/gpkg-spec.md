@@ -4,7 +4,7 @@
 
 Format `bng-service`, version `1.0`. A file in this format is a GeoPackage with the tables and columns below and the version record. The same content, for tools, is in [`spec/gpkg-spec.json`](https://github.com/DEFRA/bng-metric-template/blob/main/spec/gpkg-spec.json).
 
-The service checks more than the format: how it reads each column, and what it refuses, is in the [template field mapping](https://github.com/DEFRA/bng-metric-backend/blob/main/data-dictionary/template-mapping.md).
+This page describes the file format. A file in this format can still be refused by the service because of what it contains. The [template field mapping](https://github.com/DEFRA/bng-metric-backend/blob/main/data-dictionary/template-mapping.md) lists each column and says whether the service uses its value, ignores it or refuses a file because of it.
 
 ## Version record
 
