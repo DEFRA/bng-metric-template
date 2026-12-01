@@ -1,0 +1,66 @@
+name: Publish GeoPackage specification to GitHub Pages
+
+# Publishes the specification to https://defra.github.io/bng-metric-template/
+# whenever it changes on main, so third parties, who cannot reach the
+# Confluence page publish-spec.yml writes, can read it. The site is
+# spec/gpkg-spec.md as one HTML page, converted by the same code as the
+# Confluence page, and spec/gpkg-spec.json as it is committed, for tools.
+# Needs Settings → Pages → Source set to "GitHub Actions".
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - spec/**
+      - development/tools/build_spec_site.py
+      - development/tools/markdown_to_confluence.py
+      - .github/workflows/publish-spec-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never cancel a deploy part-way; a later push waits for it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the specification site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Set up Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      # The build script uses the Python standard library only. Pages serves
+      # its two files as they are.
+      - name: Build the site
+        run: python3 development/tools/build_spec_site.py --out _site
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
