@@ -43,6 +43,7 @@ JSON_NAME = "gpkg-spec.json"
 MARKDOWN_NAME = "gpkg-spec.md"
 
 # Fixed, not read from git, so the output is the same everywhere.
+GEOPACKAGE_URL = "https://www.geopackage.org/"
 REPO_URL = "https://github.com/DEFRA/bng-metric-template"
 REPO_BRANCH = "main"
 JSON_URL = f"{REPO_URL}/blob/{REPO_BRANCH}/spec/{JSON_NAME}"
@@ -682,8 +683,9 @@ def render_markdown(spec):
         f"template in [bng-metric-template]({REPO_URL}). Do not edit by hand: "
         "change the template and regenerate.", "",
         f"Format `{spec['format']}`, version `{spec['templateVersion']}`. A "
-        "file in this format is a GeoPackage with the tables and columns "
-        "below and the version record. The same content, for tools, is in "
+        f"file in this format is a [GeoPackage]({GEOPACKAGE_URL}) with the "
+        "tables and columns below and the version record. The same content, "
+        "for tools, is in "
         f"[`spec/{JSON_NAME}`]({JSON_URL}).",
         "",
         "This page describes the file format. A file in this format can "
