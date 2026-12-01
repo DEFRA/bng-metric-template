@@ -39,10 +39,26 @@ jobs:
 
       # Jekyll builds only this folder, so nothing else in the repo is
       # published. It does not output _config.yml, which only sets the title.
+      #
+      # The specification's allowed values come from the template's lists, so
+      # one could hold {{ or {%. Jekyll 3, which this action runs, would read
+      # that as Liquid and change the text or fail the build, and it has no
+      # setting to turn Liquid off, so the page is wrapped in raw tags. A
+      # literal endraw in the specification would end the wrapper early, so
+      # the step fails on one. The empty front matter makes Jekyll publish
+      # the page only as HTML, not also as a copy of index.md.
       - name: Stage the specification
         run: |
+          if grep -q 'endraw' spec/gpkg-spec.md; then
+            echo "::error file=spec/gpkg-spec.md::contains 'endraw', which would end the raw wrapper early"
+            exit 1
+          fi
           mkdir -p _site_src
-          cp spec/gpkg-spec.md _site_src/index.md
+          {
+            printf -- '---\n---\n{%% raw %%}\n'
+            cat spec/gpkg-spec.md
+            printf '{%% endraw %%}\n'
+          } > _site_src/index.md
           cp spec/gpkg-spec.json _site_src/gpkg-spec.json
           printf 'title: "BNG Service template: GeoPackage specification"\n' > _site_src/_config.yml
 
