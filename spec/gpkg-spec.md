@@ -22,7 +22,7 @@ Defaults, locked or hidden columns and soft rules (warnings) come from the QGIS 
 
 A tool that reads or writes files in this format can use [`spec/gpkg-spec.json`](https://github.com/DEFRA/bng-metric-template/blob/main/spec/gpkg-spec.json), which also holds the expressions behind each default and drop-down filter.
 
-For tools written in JavaScript, the [bng-library](https://github.com/DEFRA/bng-library) repository, which the BNG service uses, can be installed from GitHub (Node.js 24 or later):
+For tools written in JavaScript, the [bng-library](https://github.com/DEFRA/bng-library) repository, which the BNG service uses, can be installed from GitHub:
 
 ```sh
 npm install github:DEFRA/bng-library

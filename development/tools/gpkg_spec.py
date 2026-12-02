@@ -740,7 +740,7 @@ def tools_md():
         "expressions behind each default and drop-down filter.", "",
         f"For tools written in JavaScript, the [bng-library]({LIBRARY_URL}) "
         "repository, which the BNG service uses, can be installed from "
-        "GitHub (Node.js 24 or later):", "",
+        "GitHub:", "",
         "```sh",
         "npm install github:DEFRA/bng-library",
         "```", "",
