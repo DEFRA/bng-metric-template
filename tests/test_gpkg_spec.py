@@ -182,6 +182,23 @@ class SpecContentTest(support.TempDirTestCase):
                                         "CSV References/Hedgerows/"
                                         "Condition.csv"])
 
+    def test_collecting_two_lists_with_the_same_name_is_refused(self):
+        def column(name, path):
+            return {"name": name, "dropDown": {
+                "kind": "list", "list": path, "storedColumn": "Label",
+                "shownColumn": "Label", "filter": None}}
+        tables = [{"name": "Hedgerows Baseline", "columns": [
+            column("Baseline Condition",
+                   "CSV References/Habitats/Condition.csv"),
+            column("Proposed Condition",
+                   "CSV References/Hedgerows/Condition.csv"),
+        ]}]
+        with self.assertRaisesRegex(
+                gpkg_spec.SpecError,
+                "CSV References/Habitats/Condition.csv and CSV References/"
+                "Hedgerows/Condition.csv have the same name, Condition"):
+            gpkg_spec.collect_lists(tables)
+
     def test_the_page_says_what_it_covers_and_where_from(self):
         markdown = gpkg_spec.render_markdown(self.spec)
         covers = markdown.index("## What this page covers")
