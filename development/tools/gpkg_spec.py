@@ -737,8 +737,7 @@ def tools_md():
         "## Building tools and integrations", "",
         "A tool that reads or writes files in this format can use "
         f"[{code(f'spec/{JSON_NAME}')}]({JSON_URL}), which also holds the "
-        "expressions behind each default and drop-down filter, and changes "
-        "in the same pull request as the template.", "",
+        "expressions behind each default and drop-down filter.", "",
         f"For tools written in JavaScript, the [bng-library]({LIBRARY_URL}) "
         "repository, which the BNG service uses, can be installed from "
         "GitHub with "
