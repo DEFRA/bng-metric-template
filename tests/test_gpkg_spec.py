@@ -173,6 +173,63 @@ class SpecContentTest(support.TempDirTestCase):
                 "column Grade"):
             gpkg_spec.describe_list(path, [use])
 
+    def test_two_lists_with_the_same_name_are_refused(self):
+        with self.assertRaisesRegex(
+                gpkg_spec.SpecError,
+                "Habitats/Condition.csv and .*Hedgerows/Condition.csv have "
+                "the same name, Condition"):
+            gpkg_spec.check_list_names(["CSV References/Habitats/Condition.csv",
+                                        "CSV References/Hedgerows/"
+                                        "Condition.csv"])
+
+    def test_collecting_two_lists_with_the_same_name_is_refused(self):
+        def column(name, path):
+            return {"name": name, "dropDown": {
+                "kind": "list", "list": path, "storedColumn": "Label",
+                "shownColumn": "Label", "filter": None}}
+        tables = [{"name": "Hedgerows Baseline", "columns": [
+            column("Baseline Condition",
+                   "CSV References/Habitats/Condition.csv"),
+            column("Proposed Condition",
+                   "CSV References/Hedgerows/Condition.csv"),
+        ]}]
+        with self.assertRaisesRegex(
+                gpkg_spec.SpecError,
+                "CSV References/Habitats/Condition.csv and CSV References/"
+                "Hedgerows/Condition.csv have the same name, Condition"):
+            gpkg_spec.collect_lists(tables)
+
+    def test_the_page_says_what_it_covers_and_where_from(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        covers = markdown.index("## What this page covers")
+        self.assertLess(covers, markdown.index("## Version record"))
+        self.assertIn("`templates/bng-service/`", markdown)
+        self.assertIn("`Layers/BNG Service Layers.gpkg`", markdown)
+        self.assertIn("`BNG Service Habitat Mapping.qgz`", markdown)
+        self.assertIn("The project and the CSV lists are included here",
+                      markdown)
+
+    def test_the_page_points_tool_builders_at_the_json_and_library(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        tools = markdown.index("## Building tools and integrations")
+        self.assertLess(markdown.index("## What this page covers"), tools)
+        self.assertLess(tools, markdown.index("## Version record"))
+        section = markdown[tools:markdown.index("## Version record")]
+        self.assertIn(f"]({gpkg_spec.JSON_URL})", section)
+        self.assertIn(f"]({gpkg_spec.LIBRARY_URL})", section)
+        self.assertIn(
+            "\n```sh\nnpm install github:DEFRA/bng-library\n```\n", section)
+
+    def test_a_list_is_headed_by_its_name_and_names_its_file(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        path = "CSV References/Hedgerows/Hedgerow Condition.csv"
+        self.assertNotIn(f"### {path}", markdown)
+        heading = markdown.index("### Hedgerow Condition\n")
+        self.assertIn(f"Template file: `{path}`.",
+                      markdown[heading:heading + 200])
+        self.assertIn("| List Hedgerow Condition, column `Condition`;",
+                      markdown)
+
     def test_a_template_with_a_lineage_column_missing_is_refused(self):
         spec = json.loads(gpkg_spec.render_json(self.spec))
         table = table_of(spec, f"Watercourses {POST}")

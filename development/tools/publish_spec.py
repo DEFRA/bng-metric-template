@@ -18,8 +18,10 @@ To print the page it would write, without contacting Confluence:
 """
 import argparse
 import base64
+import html
 import json
 import os
+import re
 import sys
 import urllib.request
 from pathlib import Path
@@ -56,9 +58,29 @@ TABLE_OF_CONTENTS = (
     "</ac:structured-macro>")
 FIRST_SECTION = "<h2>"
 
+# A fenced code block, as markdown_to_storage writes it.
+CODE_BLOCK = re.compile(
+    r'<pre><code(?: class="language-([\w-]+)")?>(.*?)</code></pre>', re.S)
+# The Confluence code macro's name for a block's language, where it differs.
+CODE_LANGUAGES = {"sh": "bash", "shell": "bash", "console": "bash"}
+
+
+def code_macro(match):
+    """A fenced code block as Confluence's code macro: the text as it is, in
+    a CDATA section, highlighted for its language."""
+    language, escaped = match.group(1), match.group(2)
+    text = html.unescape(escaped).replace("]]>", "]]]]><![CDATA[>")
+    parameter = ""
+    if language:
+        name = CODE_LANGUAGES.get(language, language)
+        parameter = f'<ac:parameter ac:name="language">{name}</ac:parameter>'
+    return ('<ac:structured-macro ac:name="code">'
+            f"{parameter}<ac:plain-text-body><![CDATA[{text}]]>"
+            "</ac:plain-text-body></ac:structured-macro>")
+
 
 def storage_body(markdown):
-    page = markdown_to_storage(markdown)
+    page = CODE_BLOCK.sub(code_macro, markdown_to_storage(markdown))
     split = page.find(FIRST_SECTION)
     if split < 0:
         split = len(page)

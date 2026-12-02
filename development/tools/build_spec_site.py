@@ -51,6 +51,15 @@ STYLE = """
 body { font: 16px/1.5 system-ui, sans-serif; max-width: 72rem;
        margin: 0 auto; padding: 1rem; }
 code { font-size: 0.9em; }
+pre { background: var(--shade); border: 1px solid var(--rule);
+      border-radius: 4px; margin: 1rem 0; padding: 0.75rem 1rem;
+      overflow-x: auto; }
+pre code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas,
+           monospace; }
+/* A shell command: a prompt that shows it is typed in a terminal, and
+   that a copy of the command leaves out. */
+pre code.language-sh::before { content: "$ "; opacity: 0.6;
+                               user-select: none; }
 table { border-collapse: collapse; display: block; overflow-x: auto;
         margin: 1rem 0; }
 th, td { border: 1px solid var(--rule); padding: 0.25rem 0.5rem;
