@@ -25,10 +25,8 @@ A tool that reads or writes files in this format can use [`spec/gpkg-spec.json`]
 For tools written in JavaScript, the [bng-library](https://github.com/DEFRA/bng-library) repository, which the BNG service uses, can be installed from GitHub (Node.js 24 or later):
 
 ```sh
-npm install github:DEFRA/bng-library better-sqlite3
+npm install github:DEFRA/bng-library
 ```
-
-It can also write example files in this format, with `generateSyntheticGpkg()`. That needs `xlsx` installed as well.
 
 ## Version record
 

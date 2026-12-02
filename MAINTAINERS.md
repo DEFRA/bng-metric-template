@@ -473,7 +473,7 @@ A "Building tools and integrations" section points third parties at
 `spec/gpkg-spec.json` and at [bng-library](https://github.com/DEFRA/bng-library),
 which carries a copy of the specification. The library copies it with its
 own `npm run sync:template`, so after a template change, run that there too.
-If the library's install command or its generator changes, update
+If the library's install command changes, update
 `tools_md()` in `gpkg_spec.py`.
 
 The hand-written [QGIS template schema and design](https://eaflood.atlassian.net/wiki/spaces/BMD/pages/6607277195/QGIS+template+schema+and+design)
