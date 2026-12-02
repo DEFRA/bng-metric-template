@@ -744,17 +744,9 @@ def tools_md():
         "repository, which the BNG service uses, can be installed from "
         "GitHub with "
         "`npm install github:DEFRA/bng-library better-sqlite3` "
-        "(Node.js 24 or later). Its `bng-library/bng-service` module "
-        "includes a copy of this specification, `GPKG_SPEC`, and functions "
-        "that check a file against it:", "",
-        "- `readVersionRecords` reads a file's version record.",
-        "- `checkTemplateValues` lists values the template's drop-downs "
-        "would not offer.",
-        "- `checkLineage` lists post-intervention features that do not name "
-        "their baseline parent correctly.", "",
-        "Its main `bng-library` module can also write example files in "
-        "this format, with "
-        "`generateSyntheticGpkg({ format: 'bng-service' })`. It needs "
+        "(Node.js 24 or later).", "",
+        "It can also write example files in this format, with "
+        "`generateSyntheticGpkg({ format: 'bng-service' })`. That needs "
         "`xlsx` installed as well.", "",
     ]
 

@@ -200,7 +200,6 @@ class SpecContentTest(support.TempDirTestCase):
         section = markdown[tools:markdown.index("## Version record")]
         self.assertIn(f"]({gpkg_spec.JSON_URL})", section)
         self.assertIn(f"]({gpkg_spec.LIBRARY_URL})", section)
-        self.assertIn("`bng-library/bng-service`", section)
 
     def test_a_list_is_headed_by_its_name_and_names_its_file(self):
         markdown = gpkg_spec.render_markdown(self.spec)

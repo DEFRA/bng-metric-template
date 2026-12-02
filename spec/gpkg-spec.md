@@ -22,13 +22,9 @@ Defaults, locked or hidden columns and soft rules (warnings) come from the QGIS 
 
 A tool that reads or writes files in this format can use [`spec/gpkg-spec.json`](https://github.com/DEFRA/bng-metric-template/blob/main/spec/gpkg-spec.json), the JSON version of this page. It holds everything on this page, plus the expressions behind each default and drop-down filter, and it changes in the same pull request as the template.
 
-For tools written in JavaScript, the [bng-library](https://github.com/DEFRA/bng-library) repository, which the BNG service uses, can be installed from GitHub with `npm install github:DEFRA/bng-library better-sqlite3` (Node.js 24 or later). Its `bng-library/bng-service` module includes a copy of this specification, `GPKG_SPEC`, and functions that check a file against it:
+For tools written in JavaScript, the [bng-library](https://github.com/DEFRA/bng-library) repository, which the BNG service uses, can be installed from GitHub with `npm install github:DEFRA/bng-library better-sqlite3` (Node.js 24 or later).
 
-- `readVersionRecords` reads a file's version record.
-- `checkTemplateValues` lists values the template's drop-downs would not offer.
-- `checkLineage` lists post-intervention features that do not name their baseline parent correctly.
-
-Its main `bng-library` module can also write example files in this format, with `generateSyntheticGpkg({ format: 'bng-service' })`. It needs `xlsx` installed as well.
+It can also write example files in this format, with `generateSyntheticGpkg({ format: 'bng-service' })`. That needs `xlsx` installed as well.
 
 ## Version record
 

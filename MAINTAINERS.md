@@ -471,11 +471,10 @@ the generator stops if they do.
 
 A "Building tools and integrations" section points third parties at
 `spec/gpkg-spec.json` and at [bng-library](https://github.com/DEFRA/bng-library),
-whose `bng-library/bng-service` module carries a copy of the specification
-and checks a file against it. The library copies the specification with its
+which carries a copy of the specification. The library copies it with its
 own `npm run sync:template`, so after a template change, run that there too.
-If the library's install command, its checks or its function names change,
-update `tools_md()` in `gpkg_spec.py`.
+If the library's install command or its generator changes, update
+`tools_md()` in `gpkg_spec.py`.
 
 The hand-written [QGIS template schema and design](https://eaflood.atlassian.net/wiki/spaces/BMD/pages/6607277195/QGIS+template+schema+and+design)
 page explains why the template is designed as it is, and links to the
