@@ -452,7 +452,8 @@ To raise it:
 
 **Third parties that write BNG plans in the template's format read
 `spec/gpkg-spec.md`, or `spec/gpkg-spec.json` in a tool.** It is generated
-from the template, so it says what the template holds:
+from the template, `templates/bng-service/`, so it says what the template
+holds:
 
 - every table, with its geometry type and coordinate system;
 - every column, with its type, its width, whether it may be blank, its
@@ -460,6 +461,21 @@ from the template, so it says what the template holds:
 - the rows of each drop-down list, in the columns the drop-downs store, show
   or filter on, so a list that depends on another column can be followed;
 - the lineage columns, and the version record with the template version.
+
+It reads three parts of the template: the GeoPackage, the QGIS project and
+the CSV lists in `CSV References` that the project's drop-downs read. Its
+"What this page covers" section says so, and that the project and the
+lists are there for the values they allow. Each list is headed by its file name
+without `.csv`, so no two lists the drop-downs read may share a file name;
+the generator stops if they do.
+
+A "Building tools and integrations" section points third parties at
+`spec/gpkg-spec.json` and at [bng-library](https://github.com/DEFRA/bng-library),
+whose `bng-library/bng-service` module carries a copy of the specification
+and checks a file against it. The library copies the specification with its
+own `npm run sync:template`, so after a template change, run that there too.
+If the library's install command, its checks or its function names change,
+update `tools_md()` in `gpkg_spec.py`.
 
 The hand-written [QGIS template schema and design](https://eaflood.atlassian.net/wiki/spaces/BMD/pages/6607277195/QGIS+template+schema+and+design)
 page explains why the template is designed as it is, and links to the

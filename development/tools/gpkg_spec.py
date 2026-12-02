@@ -1,12 +1,16 @@
 """Generate the specification of the BNG Service template's GeoPackage format.
 
-Reads the template itself, its GeoPackage and its QGIS project, and writes
+Reads the template itself, the templates/bng-service/ folder: its
+GeoPackage, its QGIS project and the CSV lists the project's drop-downs read
+from its CSV References folder. It writes
 spec/gpkg-spec.json, for tools, and spec/gpkg-spec.md, for people. Third
 parties that write BNG plans in the template's format read it to know what a
 file must hold: every table, with its geometry type and coordinate system;
 every column, with its type, width, whether it may be blank, its default and
 its drop-down; the values each drop-down list allows; the lineage columns;
-and the version record that names the format and its version.
+and the version record that names the format and its version. A file in the
+format is the GeoPackage alone: the project and the CSV lists only say which
+values the template offers for its columns.
 
     python3 development/tools/gpkg_spec.py            # write both files
     python3 development/tools/gpkg_spec.py --check    # write nothing
@@ -39,6 +43,11 @@ TEMPLATE_DIR = REPO_ROOT / "templates" / "bng-service"
 GPKG_PATH = TEMPLATE_DIR / "Layers" / "BNG Service Layers.gpkg"
 PROJECT_PATH = TEMPLATE_DIR / "BNG Service Habitat Mapping.qgz"
 SPEC_DIR = REPO_ROOT / "spec"
+# The template's parts, as the specification names them.
+TEMPLATE_FOLDER = TEMPLATE_DIR.relative_to(REPO_ROOT).as_posix() + "/"
+GPKG_NAME = GPKG_PATH.relative_to(TEMPLATE_DIR).as_posix()
+PROJECT_NAME = PROJECT_PATH.relative_to(TEMPLATE_DIR).as_posix()
+LIST_FOLDER = "CSV References"
 JSON_NAME = "gpkg-spec.json"
 MARKDOWN_NAME = "gpkg-spec.md"
 
@@ -47,6 +56,9 @@ GEOPACKAGE_URL = "https://www.geopackage.org/"
 REPO_URL = "https://github.com/DEFRA/bng-metric-template"
 REPO_BRANCH = "main"
 JSON_URL = f"{REPO_URL}/blob/{REPO_BRANCH}/spec/{JSON_NAME}"
+TEMPLATE_URL = (f"{REPO_URL}/tree/{REPO_BRANCH}/"
+                f"{TEMPLATE_FOLDER.rstrip('/')}")
+LIBRARY_URL = "https://github.com/DEFRA/bng-library"
 BACKEND_MAPPING_URL = ("https://github.com/DEFRA/bng-metric-backend/blob/"
                        "main/data-dictionary/template-mapping.md")
 
@@ -463,6 +475,23 @@ def describe_list(path, uses):
     }
 
 
+def list_name(path):
+    """A list's name on the page: its file name, without the .csv."""
+    return Path(path).stem
+
+
+def check_list_names(paths):
+    """Each list's name names one list, as the page heads it by its name."""
+    names = {}
+    for path in paths:
+        other = names.setdefault(list_name(path), path)
+        if other != path:
+            raise SpecError(
+                f"lists {other} and {path} have the same name, "
+                f"{list_name(path)}; the specification heads each list by "
+                "its name")
+
+
 def collect_lists(tables):
     uses = {}
     for table in tables:
@@ -472,6 +501,7 @@ def collect_lists(tables):
                 uses.setdefault(drop_down["list"], []).append(
                     dict(drop_down, table=table["name"],
                          column=column["name"]))
+    check_list_names(uses)
     return [describe_list(path, uses[path]) for path in sorted(uses)]
 
 
@@ -595,7 +625,7 @@ def drop_down_text(column):
     if drop_down["kind"] == "fixed list":
         return ", ".join(code(value["stored"])
                          for value in drop_down["values"])
-    text = (f"List {code(drop_down['list'])}, "
+    text = (f"List {list_name(drop_down['list'])}, "
             f"column {code(drop_down['storedColumn'])}")
     if drop_down["dependsOn"]:
         text += "; depends on " + ", ".join(drop_down["dependsOn"])
@@ -648,7 +678,8 @@ def columns_md(table):
 
 def list_md(described):
     stored = ", ".join(code(name) for name in described["storedColumns"])
-    return [f"### {described['list']}", "",
+    return [f"### {list_name(described['list'])}", "",
+            f"Template file: {code(described['list'])}. "
             f"Stored column: {stored}. "
             f"Used by: {'; '.join(described['usedBy'])}.", "",
             *table_md([code(name) for name in described["columns"]],
@@ -676,13 +707,68 @@ def version_md(record):
     ]
 
 
+def scope_md():
+    """What the page describes, and which part of the template each part of
+    it comes from."""
+    return [
+        "## What this page covers", "",
+        "This page describes the BNG Service GeoPackage format. It is "
+        "generated from the BNG Service QGIS template, in "
+        f"[{code(TEMPLATE_FOLDER)}]({TEMPLATE_URL}), using three parts of "
+        "it:", "",
+        *table_md(["Part", "File or folder", "Used for"], [
+            ["The GeoPackage", code(GPKG_NAME),
+             "Tables, columns, types, widths, required columns, coordinate "
+             "system and version record"],
+            ["The QGIS project", code(PROJECT_NAME),
+             "Drop-downs, defaults and form rules"],
+            ["The CSV lists", code(f"{LIST_FOLDER}/"),
+             "The values each drop-down offers"],
+        ]), "",
+        "The project and the CSV lists are included here because they show which values each "
+        "column can hold, so a file written by any tool can match one made "
+        "in QGIS.", "",
+        "Defaults, locked or hidden columns and soft rules (warnings) come "
+        "from the QGIS form. A tool that writes files directly should fill "
+        "in those values itself.", "",
+    ]
+
+
+def tools_md():
+    """Where someone building a tool for the format can start."""
+    return [
+        "## Building tools and integrations", "",
+        "A tool that reads or writes files in this format can use "
+        f"[{code(f'spec/{JSON_NAME}')}]({JSON_URL}), the JSON version of "
+        "this page. It holds everything on this page, plus the expressions "
+        "behind each default and drop-down filter, and it changes in the "
+        "same pull request as the template.", "",
+        f"For tools written in JavaScript, the [bng-library]({LIBRARY_URL}) "
+        "repository, which the BNG service uses, can be installed from "
+        "GitHub with "
+        "`npm install github:DEFRA/bng-library better-sqlite3` "
+        "(Node.js 24 or later). Its `bng-library/bng-service` module "
+        "includes a copy of this specification, `GPKG_SPEC`, and functions "
+        "that check a file against it:", "",
+        "- `readVersionRecords` reads a file's version record.",
+        "- `checkTemplateValues` lists values the template's drop-downs "
+        "would not offer.",
+        "- `checkLineage` lists post-intervention features that do not name "
+        "their baseline parent correctly.", "",
+        "Its main `bng-library` module can also write example files in "
+        "this format, with "
+        "`generateSyntheticGpkg({ format: 'bng-service' })`. It needs "
+        "`xlsx` installed as well.", "",
+    ]
+
+
 def render_markdown(spec):
     lines = [
         "# BNG Service template: GeoPackage specification", "",
+        f"Version {spec['templateVersion']}", "",
         "> Generated by `python3 development/tools/gpkg_spec.py` from the "
         f"template in [bng-metric-template]({REPO_URL}). Do not edit by hand: "
         "change the template and regenerate.", "",
-        f"Version {spec['templateVersion']}", "",
         f"A file in this format is a [GeoPackage]({GEOPACKAGE_URL}) with the "
         "tables and columns below and the version record. The same content, "
         "for tools, is in "
@@ -693,6 +779,8 @@ def render_markdown(spec):
         f"[template field mapping]({BACKEND_MAPPING_URL}) lists each column "
         "and says whether the service uses its value, ignores it or refuses "
         "a file because of it.", "",
+        *scope_md(),
+        *tools_md(),
         *version_md(spec["versionRecord"]),
         "## Coordinate system", "",
         *table_md(["SRS id", "Name", "Organisation", "Code"], [
@@ -713,15 +801,22 @@ def render_markdown(spec):
         "**May be blank**: no when the file or the template requires a "
         "value. **Default**: a fixed value, or one the template works out "
         "(its expression is in the JSON). **Drop-down**: the values a fixed "
-        "list offers, or the list a value comes from; a list that depends "
-        "on another column offers only the rows that match it (its filter "
-        "is in the JSON).", "",
+        "list offers, or the list, under Drop-down lists, that a value "
+        "comes from; a list that depends on another column offers only the "
+        "rows that match it (its filter is in the JSON).", "",
     ]
     for table in spec["tables"]:
         lines += columns_md(table)
     lines += ["## Drop-down lists", "",
-              "The rows of each list, with the columns a drop-down stores, "
-              "shows or filters on.", ""]
+              "The lists that drop-downs read their values from, each named "
+              "by its CSV file in the template's "
+              f"{code(LIST_FOLDER)} folder. The files are not part of the "
+              "GeoPackage format: a column holds the value from its list's "
+              "stored column, as text, and nothing else of the list.", "",
+              "Each list shows only the columns a drop-down stores, shows or "
+              "filters on, and each row once. A drop-down that depends on "
+              "another column offers only the rows that match that column's "
+              "value in the same feature.", ""]
     for described in spec["lists"]:
         lines += list_md(described)
     lines += ["## Extensions", "",
