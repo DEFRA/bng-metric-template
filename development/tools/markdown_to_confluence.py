@@ -2,8 +2,10 @@
 
 Confluence keeps a page as XHTML in its own dialect. This is a small
 converter, not a Markdown engine: it handles what gpkg_spec.py writes, which
-is headings, blockquotes, paragraphs, tables, bullet lists, and inline code,
-links and bold. It is a port of scripts/markdown-to-confluence.mjs in
+is headings, blockquotes, paragraphs, tables, bullet lists, fenced code
+blocks, and inline code, links and bold. A fenced block becomes
+<pre><code class="language-…">, which a browser shows as it is;
+publish_spec.py turns it into Confluence's code macro. It is a port of scripts/markdown-to-confluence.mjs in
 bng-metric-backend, which publishes the data dictionary the same way.
 """
 import re
@@ -12,6 +14,7 @@ HEADING = re.compile(r"^(#{1,6})\s+(\S.*)$")
 LIST_ITEM = re.compile(r"^[-*]\s+(\S.*)$")
 SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 CONTINUATION = re.compile(r"^\s+\S")
+FENCE = re.compile(r"^```\s*([\w-]*)\s*$")
 
 
 def escape_html(value):
@@ -103,6 +106,19 @@ def render_inline(text):
     return "".join(out)
 
 
+def consume_code_block(lines, start):
+    """A fenced code block, its lines kept as they are. An unclosed fence
+    runs to the end of the text."""
+    language = FENCE.match(lines[start]).group(1)
+    index, body = start + 1, []
+    while index < len(lines) and not FENCE.match(lines[index]):
+        body.append(lines[index])
+        index += 1
+    attribute = f' class="language-{language}"' if language else ""
+    code = escape_html("\n".join(body))
+    return f"<pre><code{attribute}>{code}</code></pre>", index + 1
+
+
 def consume_blockquote(lines, start):
     quote, index = [], start
     while index < len(lines) and lines[index].startswith(">"):
@@ -151,7 +167,7 @@ def is_paragraph_line(lines, index):
     line = lines[index]
     return (bool(line.strip()) and not HEADING.match(line)
             and not line.startswith(">") and not LIST_ITEM.match(line)
-            and not is_table_start(lines, index))
+            and not FENCE.match(line) and not is_table_start(lines, index))
 
 
 def consume_paragraph(lines, start):
@@ -169,6 +185,8 @@ def consume_block(lines, index):
         level = len(heading.group(1))
         return (f"<h{level}>{render_inline(heading.group(2).strip())}"
                 f"</h{level}>"), index + 1
+    if FENCE.match(line):
+        return consume_code_block(lines, index)
     if line.startswith(">"):
         return consume_blockquote(lines, index)
     if is_table_start(lines, index):

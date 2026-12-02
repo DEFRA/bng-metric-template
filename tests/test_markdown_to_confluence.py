@@ -57,6 +57,27 @@ class MarkdownToStorageTest(unittest.TestCase):
         self.assertEqual("<ul><li>first line second line</li></ul>",
                          markdown_to_storage("- first line\n  second line"))
 
+    def test_a_fenced_code_block_keeps_its_lines_and_language(self):
+        self.assertEqual(
+            "<p>Install:</p>\n"
+            '<pre><code class="language-sh">npm install a &lt;b&gt;\n'
+            "  &amp;&amp; c</code></pre>\n<p>After.</p>",
+            markdown_to_storage(
+                "Install:\n\n```sh\nnpm install a <b>\n  && c\n```\n\n"
+                "After."))
+        self.assertEqual("<pre><code>plain</code></pre>",
+                         markdown_to_storage("```\nplain\n```"))
+
+    def test_the_published_page_shows_a_code_block_as_the_code_macro(self):
+        body = publish_spec.storage_body(
+            "# T\n\n## S\n\n```sh\nnpm i a <b> && c ]]> d\n```")
+        self.assertIn(
+            '<ac:structured-macro ac:name="code">'
+            '<ac:parameter ac:name="language">bash</ac:parameter>'
+            "<ac:plain-text-body><![CDATA[npm i a <b> && c ]]]]><![CDATA[> d]]>"
+            "</ac:plain-text-body></ac:structured-macro>", body)
+        self.assertNotIn("<pre>", body)
+
     def test_the_published_page_carries_the_banner_and_the_specification(self):
         markdown = gpkg_spec.render_markdown(gpkg_spec.build_spec())
         body = publish_spec.storage_body(markdown)

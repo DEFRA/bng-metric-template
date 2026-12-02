@@ -740,11 +740,12 @@ def tools_md():
         "expressions behind each default and drop-down filter.", "",
         f"For tools written in JavaScript, the [bng-library]({LIBRARY_URL}) "
         "repository, which the BNG service uses, can be installed from "
-        "GitHub with "
-        "`npm install github:DEFRA/bng-library better-sqlite3` "
-        "(Node.js 24 or later).", "",
+        "GitHub (Node.js 24 or later):", "",
+        "```sh",
+        "npm install github:DEFRA/bng-library better-sqlite3",
+        "```", "",
         "It can also write example files in this format, with "
-        "`generateSyntheticGpkg({ format: 'bng-service' })`. That needs "
+        "`generateSyntheticGpkg()`. That needs "
         "`xlsx` installed as well.", "",
     ]
 

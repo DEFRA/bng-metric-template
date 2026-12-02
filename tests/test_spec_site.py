@@ -28,6 +28,12 @@ def spec_page(markdown):
 
 class SpecSitePageTest(unittest.TestCase):
 
+    def test_a_shell_block_is_shown_as_a_terminal_command(self):
+        page = spec_page("# Title\n\n## S\n\n```sh\nnpm install x\n```")
+        self.assertIn(
+            '<pre><code class="language-sh">npm install x</code></pre>', page)
+        self.assertIn('pre code.language-sh::before { content: "$ "', page)
+
     def test_the_page_is_titled_by_the_specification(self):
         page = spec_page("# Spec `1.0` & more\n\n## Section")
         self.assertTrue(page.startswith("<!DOCTYPE html>\n"))
