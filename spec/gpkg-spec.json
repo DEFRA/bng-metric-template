@@ -16476,7 +16476,7 @@
           "rule": "NOT (\"Retention\"='Enhanced' AND (coalesce(current_value('Baseline Condition'),'')='Good' OR coalesce(current_value('Irreplaceable Habitat'),'')='Yes'))"
         }
       ],
-      "notes": "An existing tree in `Good` condition, or one marked irreplaceable (`Irreplaceable Habitat` is `Yes`), cannot be `Enhanced`. The rule below says so in the template's own terms."
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Rural or Urban - options.csv",

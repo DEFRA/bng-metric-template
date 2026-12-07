@@ -1151,8 +1151,6 @@ In the QGIS template: [`CSV References/Individual trees/Individual tree Conditio
 
 ### Individual tree Retention
 
-> An existing tree in `Good` condition, or one marked irreplaceable (`Irreplaceable Habitat` is `Yes`), cannot be `Enhanced`. The rule below says so in the template's own terms.
-
 Used by: Individual Trees Post-Intervention / Retention Category, by Category.
 
 | Category | `Retained` | `Enhanced` | `Created` |
