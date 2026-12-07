@@ -8706,7 +8706,8 @@
           "N/A - Other",
           "N/A - Other"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Habitats/Habitat Irreplaceable.csv",
@@ -9336,7 +9337,8 @@
           "Watercourse footprint",
           "No"
         ]
-      ]
+      ],
+      "notes": "A habitat has one row for each answer it allows. Where it has two rows, `Yes` and `No`, the user chooses: woodland, for example, may or may not be ancient. Where it has one row, the template fills that answer in, as for `Limestone pavement` (always `Yes`) or `Modified grassland` (always `No`)."
     },
     {
       "list": "CSV References/Habitats/Habitat Options- post.csv",
@@ -9851,7 +9853,8 @@
           "Watercourse footprint",
           "Watercourse footprint"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Habitats/Habitat Options- pre.csv",
@@ -10367,7 +10370,8 @@
           "Watercourse footprint",
           "Watercourse footprint"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Habitats/Habitat Proposed Broad Options.csv",
@@ -11959,7 +11963,8 @@
           "Created",
           "Woodland and forest"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Habitats/Habitats Spatial Risk.csv",
@@ -12007,7 +12012,8 @@
           "Off-site",
           "Intertidal habitats - Compensation outside Marine Plan Area of impact site and beyond neighbouring Marine Plan Area"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Condition.csv",
@@ -12180,7 +12186,8 @@
           "N/A",
           "N/A"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Habitat Options - post.csv",
@@ -12535,7 +12542,8 @@
           "Created",
           ""
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Retention Options.csv",
@@ -12710,7 +12718,8 @@
           "Species-rich native hedgerow with trees - associated with bank or ditch",
           "Enhanced"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Spatial Risk.csv",
@@ -12745,7 +12754,8 @@
           "Off-site",
           "This metric is being used by an off-site provider"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Strategic Significance.csv",
@@ -12768,7 +12778,8 @@
           "High",
           "High"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Condition - options.csv",
@@ -13009,7 +13020,8 @@
           "Fairly Poor",
           "Fairly Poor"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Condition - pre.csv",
@@ -13056,7 +13068,8 @@
           "N/A",
           "N/A"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Retention.csv",
@@ -13087,7 +13100,8 @@
           "Existing",
           "Created"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Rural or Urban - options.csv",
@@ -13134,7 +13148,8 @@
           "Urban treeEnhanced",
           "Urban tree"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Rural or Urban - pre.csv",
@@ -13162,7 +13177,8 @@
           "Existing",
           "Urban tree"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Size - options.csv",
@@ -13241,7 +13257,8 @@
           "Very largeEnhanced",
           "Very large"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Size - pre.csv",
@@ -13277,7 +13294,8 @@
           "Existing",
           "Very large"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Spatial Risk.csv",
@@ -13312,7 +13330,8 @@
           "Off-site",
           "This metric is being used by an off-site provider"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Strategic Significance - post.csv",
@@ -13335,7 +13354,8 @@
           "High",
           "High"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Type - options.csv",
@@ -13382,7 +13402,8 @@
           "Non-nativeEnhanced",
           "Non-native"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Individual trees/Individual tree Type - pre.csv",
@@ -13410,7 +13431,8 @@
           "Existing",
           "Non-native"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Vertical Area Habitats/Vertical Area Habitat Condition.csv",
@@ -13553,7 +13575,8 @@
           "Poor",
           "Poor"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Vertical Area Habitats/Vertical Area Habitat Options- post.csv",
@@ -13588,7 +13611,8 @@
           "Urban",
           "Ground based green wall"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Vertical Area Habitats/Vertical Area Habitat Options- pre.csv",
@@ -13624,7 +13648,8 @@
           "Urban",
           "Ground based green wall"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Riparian Encroachment.csv",
@@ -13857,7 +13882,8 @@
           "N/A",
           "N/A"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Condition.csv",
@@ -13990,7 +14016,8 @@
           "N/A",
           "N/A"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Encroachment.csv",
@@ -14067,7 +14094,8 @@
           "N/A",
           "N/A"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Enhancement Options.csv",
@@ -14098,7 +14126,8 @@
           "Enhanced",
           "Enhanced by Realignment"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Habitat Options - post.csv",
@@ -14253,7 +14282,8 @@
           "To be createdCreated",
           "Priority habitat"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Proposed Strategic Significance.csv",
@@ -14276,7 +14306,8 @@
           "High",
           "High"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Retention Options.csv",
@@ -14372,7 +14403,8 @@
           "Created",
           "Created"
         ]
-      ]
+      ],
+      "notes": null
     },
     {
       "list": "CSV References/Watercourses/Watercourse Spatial Risk.csv",
@@ -14407,7 +14439,8 @@
           "Off-site",
           "This metric is being used by an off-site provider"
         ]
-      ]
+      ],
+      "notes": null
     }
   ],
   "extensions": [

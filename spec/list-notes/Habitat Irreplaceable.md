@@ -1,0 +1,1 @@
+A habitat has one row for each answer it allows. Where it has two rows, `Yes` and `No`, the user chooses: woodland, for example, may or may not be ancient. Where it has one row, the template fills that answer in, as for `Limestone pavement` (always `Yes`) or `Modified grassland` (always `No`).

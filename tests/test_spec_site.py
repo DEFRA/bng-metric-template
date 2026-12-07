@@ -34,6 +34,13 @@ class SpecSitePageTest(unittest.TestCase):
             '<pre><code class="language-sh">npm install x</code></pre>', page)
         self.assertIn('pre code.language-sh::before { content: "$ "', page)
 
+    def test_a_list_s_note_is_a_callout_under_its_heading(self):
+        page = spec_page("# Title\n\n## Lists\n\n### L\n\n> Why.\n\nRows")
+        self.assertIn('<h3 id="l">L</h3>\n<blockquote><p>Why.</p>'
+                      "</blockquote>", page)
+        self.assertIn("h3 + blockquote { border: 1px solid", page)
+        self.assertIn('h3 + blockquote::before { content: "Note"', page)
+
     def test_the_page_is_titled_by_the_specification(self):
         page = spec_page("# Spec `1.0` & more\n\n## Section")
         self.assertTrue(page.startswith("<!DOCTYPE html>\n"))

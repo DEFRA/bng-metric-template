@@ -44,7 +44,8 @@ GENERATED_BANNER = (
     f'Generated from the template in <a href="{REPO_URL}">'
     "bng-metric-template</a> and republished when it changes on "
     "<code>main</code>. Do not edit here: an edit is overwritten. Change the "
-    "template and regenerate the specification instead.</p>"
+    "template, or a list's note in <code>spec/list-notes/</code>, and "
+    "regenerate the specification instead.</p>"
     "</ac:rich-text-body></ac:structured-macro>")
 
 # A Confluence table of contents, built by Confluence from the page's

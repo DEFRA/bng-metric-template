@@ -230,6 +230,72 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertIn("| List Hedgerow Condition, column `Condition`;",
                       markdown)
 
+    def test_a_list_s_note_is_shown_under_its_heading_and_in_the_json(self):
+        described = next(
+            entry for entry in self.spec["lists"]
+            if entry["list"].endswith("Habitat Irreplaceable.csv"))
+        note = (gpkg_spec.NOTES_DIR / "Habitat Irreplaceable.md").read_text(
+            encoding="utf-8").strip()
+        self.assertEqual(note, described["notes"])
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Habitat Irreplaceable\n")
+        quoted = "".join(f"> {line}".rstrip() + "\n"
+                         for line in note.splitlines())
+        self.assertEqual(heading + len("### Habitat Irreplaceable\n\n"),
+                         markdown.index(quoted))
+        self.assertLess(markdown.index(quoted),
+                        markdown.index("Template file:", heading))
+
+    def test_a_hash_in_a_code_block_or_a_rule_is_not_a_heading(self):
+        self.assertFalse(gpkg_spec.has_heading(
+            "Rows.\n\n```sh\n# a comment\n```\n"))
+        self.assertFalse(gpkg_spec.has_heading("Rows.\n\n---\n\nMore."))
+        self.assertFalse(gpkg_spec.has_heading("#hashtag, not a heading"))
+
+    def test_the_page_names_where_the_notes_come_from(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        covers = markdown[markdown.index("## What this page covers"):
+                          markdown.index("## Building tools")]
+        self.assertIn(f"[`spec/list-notes/`]({gpkg_spec.NOTES_URL})", covers)
+        self.assertIn("or a list's note in `spec/list-notes/`, and "
+                      "regenerate.", markdown)
+
+    def test_a_note_of_several_paragraphs_stays_one_blockquote(self):
+        self.assertEqual(["> One.", ">", "> - Two", ""],
+                         gpkg_spec.note_md("One.\n\n- Two"))
+
+    def test_a_list_without_a_note_has_none(self):
+        described = next(entry for entry in self.spec["lists"]
+                         if entry["list"].endswith("Hedgerow Condition.csv"))
+        self.assertIsNone(described["notes"])
+
+    def test_a_note_for_a_list_no_drop_down_reads_is_refused(self):
+        notes = self.tmp / "unknown-notes"
+        notes.mkdir()
+        (notes / "Gone.md").write_text("Rows.\n", encoding="utf-8")
+        with self.assertRaisesRegex(gpkg_spec.SpecError,
+                                    "note for Gone, which no drop-down reads"):
+            gpkg_spec.add_notes(
+                [{"list": "CSV References/Habitats/Habitat Condition.csv"}],
+                notes)
+
+    def test_an_empty_note_or_one_with_a_heading_is_refused(self):
+        for name, text, message in (
+                ("empty", "\n", "is empty"),
+                ("heading", "## Why\nRows.\n", "has a heading"),
+                ("indented", "Rows.\n\n  ## Why\n", "has a heading"),
+                ("underlined", "Why\n---\nRows.\n", "has a heading"),
+                ("double-underlined", "Why\n===\n", "has a heading")):
+            with self.subTest(note=name):
+                notes = self.tmp / f"{name}-notes"
+                notes.mkdir()
+                (notes / "Habitat Condition.md").write_text(
+                    text, encoding="utf-8")
+                with self.assertRaisesRegex(gpkg_spec.SpecError, message):
+                    gpkg_spec.add_notes(
+                        [{"list": "CSV References/Habitats/"
+                                  "Habitat Condition.csv"}], notes)
+
     def test_a_template_with_a_lineage_column_missing_is_refused(self):
         spec = json.loads(gpkg_spec.render_json(self.spec))
         table = table_of(spec, f"Watercourses {POST}")

@@ -124,8 +124,10 @@ def consume_blockquote(lines, start):
     while index < len(lines) and lines[index].startswith(">"):
         quote.append(re.sub(r"^>\s?", "", lines[index]))
         index += 1
-    return (f"<blockquote><p>{render_inline(' '.join(quote))}</p>"
-            "</blockquote>"), index
+    # Its lines are blocks of their own, so a quote keeps its paragraphs
+    # and lists.
+    inner = markdown_to_storage("\n".join(quote))
+    return f"<blockquote>{inner}</blockquote>", index
 
 
 def render_row(cells, tag):

@@ -12,6 +12,14 @@ and the version record that names the format and its version. A file in the
 format is the GeoPackage alone: the project and the CSV lists only say which
 values the template offers for its columns.
 
+A list may carry a note, written by hand, that explains what its rows do not
+say on their own: a Markdown file in spec/list-notes/ named after the list,
+such as spec/list-notes/Habitat Irreplaceable.md. The page shows it under the
+list's heading, as a blockquote, and the JSON holds it as the list's
+"notes". A note for a list
+the drop-downs do not read stops the generator, so a renamed list cannot
+leave its note behind.
+
     python3 development/tools/gpkg_spec.py            # write both files
     python3 development/tools/gpkg_spec.py --check    # write nothing
 
@@ -50,11 +58,21 @@ PROJECT_NAME = PROJECT_PATH.relative_to(TEMPLATE_DIR).as_posix()
 LIST_FOLDER = "CSV References"
 JSON_NAME = "gpkg-spec.json"
 MARKDOWN_NAME = "gpkg-spec.md"
+NOTES_DIR = SPEC_DIR / "list-notes"
+NOTES_FOLDER = NOTES_DIR.relative_to(REPO_ROOT).as_posix() + "/"
+NOTE_SUFFIX = ".md"
+# A Markdown heading, as GitHub reads one: a # heading, indented by up to
+# three spaces, or a line of = or - under a line of text. Code fences, whose
+# lines are not read as headings.
+ATX_HEADING = re.compile(r"^ {0,3}#{1,6}(\s|$)")
+SETEXT_UNDERLINE = re.compile(r"^ {0,3}(=+|-+)\s*$")
+CODE_FENCE = re.compile(r"^ {0,3}(```|~~~)")
 
 # Fixed, not read from git, so the output is the same everywhere.
 REPO_URL = "https://github.com/DEFRA/bng-metric-template"
 REPO_BRANCH = "main"
 JSON_URL = f"{REPO_URL}/blob/{REPO_BRANCH}/spec/{JSON_NAME}"
+NOTES_URL = f"{REPO_URL}/tree/{REPO_BRANCH}/spec/list-notes"
 TEMPLATE_URL = (f"{REPO_URL}/tree/{REPO_BRANCH}/"
                 f"{TEMPLATE_FOLDER.rstrip('/')}")
 LIBRARY_URL = "https://github.com/DEFRA/bng-library"
@@ -502,6 +520,53 @@ def collect_lists(tables):
     return [describe_list(path, uses[path]) for path in sorted(uses)]
 
 
+def has_heading(text):
+    """Whether Markdown text has a heading, outside its code blocks."""
+    in_code, previous = False, ""
+    for line in text.splitlines():
+        if CODE_FENCE.match(line):
+            in_code, previous = not in_code, ""
+            continue
+        if in_code:
+            continue
+        if ATX_HEADING.match(line) or (
+                previous.strip() and SETEXT_UNDERLINE.match(line)):
+            return True
+        previous = line
+    return False
+
+
+def read_note(path):
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError) as error:
+        raise SpecError(f"cannot read the list note {path.name}: {error}") \
+            from error
+    if not text:
+        raise SpecError(f"the list note {path.name} is empty")
+    if has_heading(text):
+        raise SpecError(
+            f"the list note {path.name} has a heading; the page heads each "
+            "list itself")
+    return text
+
+
+def add_notes(lists, notes_dir=NOTES_DIR):
+    """Give each list its note, from notes_dir, or None if it has none."""
+    paths = sorted(notes_dir.glob(f"*{NOTE_SUFFIX}")) \
+        if notes_dir.is_dir() else []
+    notes = {path.stem: read_note(path) for path in paths}
+    names = {list_name(described["list"]) for described in lists}
+    unknown = sorted(set(notes) - names)
+    if unknown:
+        raise SpecError(
+            f"{notes_dir.name}/ has a note for {', '.join(unknown)}, which no "
+            "drop-down reads; rename or remove it")
+    for described in lists:
+        described["notes"] = notes.get(list_name(described["list"]))
+    return lists
+
+
 def move_geometry_rules(table):
     """Report a rule about the row's shape against the geometry column."""
     geometry = next(column for column in table["columns"]
@@ -568,7 +633,7 @@ def build_spec(gpkg_path=GPKG_PATH, project_path=PROJECT_PATH):
                             "description": description}
                            for name, (stage, description)
                            in LINEAGE_COLUMNS.items()],
-        "lists": collect_lists(tables),
+        "lists": add_notes(collect_lists(tables)),
         "extensions": extensions,
     }
 
@@ -673,9 +738,16 @@ def columns_md(table):
             *rules_md(table)]
 
 
+def note_md(text):
+    """A list's note as a blockquote, set apart from the generated text."""
+    return [f"> {line}".rstrip() for line in text.splitlines()] + [""]
+
+
 def list_md(described):
     stored = ", ".join(code(name) for name in described["storedColumns"])
+    notes = described.get("notes")
     return [f"### {list_name(described['list'])}", "",
+            *(note_md(notes) if notes else []),
             f"Template file: {code(described['list'])}. "
             f"Stored column: {stored}. "
             f"Used by: {'; '.join(described['usedBy'])}.", "",
@@ -722,6 +794,10 @@ def scope_md():
             ["The CSV lists", code(f"{LIST_FOLDER}/"),
              "The values each drop-down offers"],
         ]), "",
+        "Some lists have a note, under their heading, on what their rows "
+        "do not say on their own. The notes are not part of the template: "
+        f"they are written by hand, in [{code(NOTES_FOLDER)}]({NOTES_URL}).",
+        "",
         "The project and the CSV lists are included here because they show which values each "
         "column can hold, so a file written by any tool can match one made "
         "in QGIS.", "",
@@ -753,7 +829,8 @@ def render_markdown(spec):
         f"Version {spec['templateVersion']}", "",
         "> Generated by `python3 development/tools/gpkg_spec.py` from the "
         f"template in [bng-metric-template]({REPO_URL}). Do not edit by hand: "
-        "change the template and regenerate.", "",
+        f"change the template, or a list's note in {code(NOTES_FOLDER)}, "
+        "and regenerate.", "",
         *scope_md(),
         *tools_md(),
         *version_md(spec["versionRecord"]),
