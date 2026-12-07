@@ -1,0 +1,1 @@
+A retained tree keeps its baseline condition. An enhanced tree must end in a better condition than it started in, so a tree already in `Good` condition cannot be enhanced (see Individual tree Retention). A created tree, planted new, can be in any condition.

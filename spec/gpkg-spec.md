@@ -915,6 +915,10 @@ In the QGIS template: [`CSV References/Habitats/Habitat Options- pre.csv`](https
 
 ### Habitat Proposed Broad Options
 
+> A retained habitat keeps its broad habitat type, and a created one can be any. An enhanced one is offered any broad habitat type too, because the user guide allows enhancement to a different broad habitat type when restoring a relict high or very high distinctiveness habitat (for example, coniferous woodland back to heathland) or an intertidal habitat. Otherwise, a change of broad habitat type is creation (user guide, chapter 5).
+>
+> `Intertidal hard structures` is a vertical habitat, so the area habitat layers do not offer it, and the vertical area habitat layers offer only it and `Urban`.
+
 For Area Habitats Post-Intervention / Proposed Broad Habitat Type, by Baseline Broad Habitat Type and Retention Category:
 
 | Baseline Broad Habitat Type | Retention Category | Allowed values |
@@ -977,6 +981,8 @@ In the QGIS template: [`CSV References/Habitats/Habitat Proposed Broad Options.c
 
 ### Habitats Spatial Risk
 
+> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+
 Used by: Area Habitats Post-Intervention / Spatial risk category; Vertical Area Habitats Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
@@ -1008,6 +1014,8 @@ Used by: Hedgerows Baseline / Baseline Condition, by Baseline Hedge Type; Hedger
 In the QGIS template: [`CSV References/Hedgerows/Hedgerow Condition.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Condition.csv).
 
 ### Hedgerow Habitat Options - post
+
+> A retained hedgerow keeps its type, and so does a created one that has a baseline type; a new hedgerow, with a blank Baseline Hedge Type, can be any type. An enhanced hedgerow can keep its type or become a richer one: a native hedgerow can become species-rich, for example, or a line of trees a hedgerow with trees. A non-native and ornamental hedgerow cannot be enhanced, so it is offered only `N/A`.
 
 Used by: Hedgerows Post-Intervention / Proposed Hedge Type, by Baseline Hedge Type and Retention Category.
 
@@ -1082,6 +1090,8 @@ In the QGIS template: [`CSV References/Hedgerows/Hedgerow Retention Options.csv`
 
 ### Hedgerow Spatial Risk
 
+> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+
 Used by: Hedgerows Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
@@ -1090,6 +1100,8 @@ In the QGIS template: [`CSV References/Hedgerows/Hedgerow Spatial Risk.csv`](htt
 
 ### Hedgerow Strategic Significance
 
+> Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
+
 Used by: Hedgerows Post-Intervention / Proposed Strategic Significance.
 
 Allowed values: `Low`, `High`.
@@ -1097,6 +1109,8 @@ Allowed values: `Low`, `High`.
 In the QGIS template: [`CSV References/Hedgerows/Hedgerow Strategic Significance.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Strategic%20Significance.csv).
 
 ### Individual tree Condition - options
+
+> A retained tree keeps its baseline condition. An enhanced tree must end in a better condition than it started in, so a tree already in `Good` condition cannot be enhanced (see Individual tree Retention). A created tree, planted new, can be in any condition.
 
 Used by: Individual Trees Post-Intervention / Proposed Condition, by Baseline Condition and Retention Category.
 
@@ -1220,6 +1234,8 @@ In the QGIS template: [`CSV References/Individual trees/Individual tree Size - p
 
 ### Individual tree Spatial Risk
 
+> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+
 Used by: Individual Trees Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
@@ -1227,6 +1243,8 @@ Allowed values: `N/A`.
 In the QGIS template: [`CSV References/Individual trees/Individual tree Spatial Risk.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Spatial%20Risk.csv).
 
 ### Individual tree Strategic Significance - post
+
+> Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
 
 Used by: Individual Trees Post-Intervention / Proposed Strategic Significance.
 
@@ -1413,6 +1431,8 @@ In the QGIS template: [`CSV References/Watercourses/Watercourse Habitat Options 
 
 ### Watercourse Proposed Strategic Significance
 
+> Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
+
 Used by: Watercourses Post-Intervention / Proposed Strategic Significance.
 
 Allowed values: `Low`, `High`.
@@ -1435,6 +1455,8 @@ Used by: Watercourses Post-Intervention / Retention Category, by Baseline River 
 In the QGIS template: [`CSV References/Watercourses/Watercourse Retention Options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Retention%20Options.csv).
 
 ### Watercourse Spatial Risk
+
+> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
 
 Used by: Watercourses Post-Intervention / Spatial risk category.
 

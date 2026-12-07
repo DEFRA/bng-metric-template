@@ -14317,7 +14317,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "A retained habitat keeps its broad habitat type, and a created one can be any. An enhanced one is offered any broad habitat type too, because the user guide allows enhancement to a different broad habitat type when restoring a relict high or very high distinctiveness habitat (for example, coniferous woodland back to heathland) or an intertidal habitat. Otherwise, a change of broad habitat type is creation (user guide, chapter 5).\n\n`Intertidal hard structures` is a vertical habitat, so the area habitat layers do not offer it, and the vertical area habitat layers offer only it and `Urban`."
     },
     {
       "list": "CSV References/Habitats/Habitats Spatial Risk.csv",
@@ -14398,7 +14398,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Condition.csv",
@@ -15604,7 +15604,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "A retained hedgerow keeps its type, and so does a created one that has a baseline type; a new hedgerow, with a blank Baseline Hedge Type, can be any type. An enhanced hedgerow can keep its type or become a richer one: a native hedgerow can become species-rich, for example, or a line of trees a hedgerow with trees. A non-native and ornamental hedgerow cannot be enhanced, so it is offered only `N/A`."
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Retention Options.csv",
@@ -15880,7 +15880,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Strategic Significance.csv",
@@ -15922,7 +15922,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Condition - options.csv",
@@ -16305,7 +16305,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "A retained tree keeps its baseline condition. An enhanced tree must end in a better condition than it started in, so a tree already in `Good` condition cannot be enhanced (see Individual tree Retention). A created tree, planted new, can be in any condition."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Condition - pre.csv",
@@ -17083,7 +17083,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Strategic Significance - post.csv",
@@ -17125,7 +17125,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Type - options.csv",
@@ -19082,7 +19082,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High."
     },
     {
       "list": "CSV References/Watercourses/Watercourse Retention Options.csv",
@@ -19271,7 +19271,7 @@
           "rule": null
         }
       ],
-      "notes": null
+      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
     }
   ],
   "extensions": [
