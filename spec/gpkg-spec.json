@@ -14398,7 +14398,7 @@
           "rule": null
         }
       ],
-      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
+      "notes": "The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`."
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Condition.csv",
@@ -15880,7 +15880,7 @@
           "rule": null
         }
       ],
-      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
+      "notes": "The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`."
     },
     {
       "list": "CSV References/Hedgerows/Hedgerow Strategic Significance.csv",
@@ -15922,7 +15922,7 @@
           "rule": null
         }
       ],
-      "notes": "Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High."
+      "notes": "Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Condition - options.csv",
@@ -17083,7 +17083,7 @@
           "rule": null
         }
       ],
-      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
+      "notes": "The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Strategic Significance - post.csv",
@@ -17125,7 +17125,7 @@
           "rule": null
         }
       ],
-      "notes": "Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High."
+      "notes": "Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Type - options.csv",
@@ -19082,7 +19082,7 @@
           "rule": null
         }
       ],
-      "notes": "Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High."
+      "notes": "Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used."
     },
     {
       "list": "CSV References/Watercourses/Watercourse Retention Options.csv",
@@ -19271,7 +19271,7 @@
           "rule": null
         }
       ],
-      "notes": "The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered."
+      "notes": "The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`."
     }
   ],
   "extensions": [

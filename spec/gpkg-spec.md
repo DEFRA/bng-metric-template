@@ -981,7 +981,7 @@ In the QGIS template: [`CSV References/Habitats/Habitat Proposed Broad Options.c
 
 ### Habitats Spatial Risk
 
-> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+> The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`.
 
 Used by: Area Habitats Post-Intervention / Spatial risk category; Vertical Area Habitats Post-Intervention / Spatial risk category.
 
@@ -1090,7 +1090,7 @@ In the QGIS template: [`CSV References/Hedgerows/Hedgerow Retention Options.csv`
 
 ### Hedgerow Spatial Risk
 
-> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+> The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`.
 
 Used by: Hedgerows Post-Intervention / Spatial risk category.
 
@@ -1100,7 +1100,7 @@ In the QGIS template: [`CSV References/Hedgerows/Hedgerow Spatial Risk.csv`](htt
 
 ### Hedgerow Strategic Significance
 
-> Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
+> Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used.
 
 Used by: Hedgerows Post-Intervention / Proposed Strategic Significance.
 
@@ -1234,7 +1234,7 @@ In the QGIS template: [`CSV References/Individual trees/Individual tree Size - p
 
 ### Individual tree Spatial Risk
 
-> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+> The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`.
 
 Used by: Individual Trees Post-Intervention / Spatial risk category.
 
@@ -1244,7 +1244,7 @@ In the QGIS template: [`CSV References/Individual trees/Individual tree Spatial 
 
 ### Individual tree Strategic Significance - post
 
-> Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
+> Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used.
 
 Used by: Individual Trees Post-Intervention / Proposed Strategic Significance.
 
@@ -1431,7 +1431,7 @@ In the QGIS template: [`CSV References/Watercourses/Watercourse Habitat Options 
 
 ### Watercourse Proposed Strategic Significance
 
-> Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
+> Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used.
 
 Used by: Watercourses Post-Intervention / Proposed Strategic Significance.
 
@@ -1456,7 +1456,7 @@ In the QGIS template: [`CSV References/Watercourses/Watercourse Retention Option
 
 ### Watercourse Spatial Risk
 
-> The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+> The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`.
 
 Used by: Watercourses Post-Intervention / Spatial risk category.
 

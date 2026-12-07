@@ -1,1 +1,1 @@
-The template records on-site habitats only, so the spatial risk category is always `N/A`. Spatial risk applies to off-site habitats (Statutory Biodiversity Metric User Guide, chapter 6), so the off-site categories in the template's list are not offered.
+The template records on-site habitats only, and spatial risk applies only to off-site habitats, so it is always `N/A`.

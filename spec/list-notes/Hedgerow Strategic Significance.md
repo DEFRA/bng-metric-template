@@ -1,1 +1,1 @@
-Only `Low` and `High`, with no `Medium`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so it follows the user guide's Table 7, where a post-intervention habitat's strategic significance is Low or High.
+Only `Low` and `High`. The BNG service assumes every local planning authority has published its Local Nature Recovery Strategy, so `Medium` is not used.
