@@ -473,7 +473,8 @@ the generator stops if they do.
 as why a habitat has two rows in `Habitat Irreplaceable`. Write it, in
 Markdown and without headings, in `spec/list-notes/`, named after the list:
 `spec/list-notes/Habitat Irreplaceable.md`. The generator puts it under the
-list's heading, above the table, and in the JSON as the list's `notes`; a
+list's heading, above the table, as a blockquote, which the GitHub Pages
+site shows as a highlighted "Note" box; and in the JSON as the list's `notes`; a
 list with no note has `notes: null`. The note is the only part of a list
 written by hand, so the rows still come from the CSV. The generator stops
 on a note for a list no drop-down reads, so rename or remove the note when

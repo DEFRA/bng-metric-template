@@ -26,6 +26,11 @@ class MarkdownToStorageTest(unittest.TestCase):
         self.assertEqual("<blockquote><p>line one line two</p></blockquote>",
                          markdown_to_storage("> line one\n> line two"))
 
+    def test_a_blockquote_keeps_its_paragraphs_and_lists(self):
+        self.assertEqual(
+            "<blockquote><p>One.</p>\n<ul><li>Two</li></ul></blockquote>",
+            markdown_to_storage("> One.\n>\n> - Two"))
+
     def test_inline_code_links_and_bold(self):
         self.assertEqual(
             '<p>See <a href="https://x/b.json"><code>b.json</code></a>'

@@ -239,10 +239,16 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertEqual(note, described["notes"])
         markdown = gpkg_spec.render_markdown(self.spec)
         heading = markdown.index("### Habitat Irreplaceable\n")
+        quoted = "".join(f"> {line}".rstrip() + "\n"
+                         for line in note.splitlines())
         self.assertEqual(heading + len("### Habitat Irreplaceable\n\n"),
-                         markdown.index(note))
-        self.assertLess(markdown.index(note),
+                         markdown.index(quoted))
+        self.assertLess(markdown.index(quoted),
                         markdown.index("Template file:", heading))
+
+    def test_a_note_of_several_paragraphs_stays_one_blockquote(self):
+        self.assertEqual(["> One.", ">", "> - Two", ""],
+                         gpkg_spec.note_md("One.\n\n- Two"))
 
     def test_a_list_without_a_note_has_none(self):
         described = next(entry for entry in self.spec["lists"]

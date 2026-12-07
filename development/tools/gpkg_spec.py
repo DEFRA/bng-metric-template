@@ -15,7 +15,8 @@ values the template offers for its columns.
 A list may carry a note, written by hand, that explains what its rows do not
 say on their own: a Markdown file in spec/list-notes/ named after the list,
 such as spec/list-notes/Habitat Irreplaceable.md. The page shows it under the
-list's heading and the JSON holds it as the list's "notes". A note for a list
+list's heading, as a blockquote, and the JSON holds it as the list's
+"notes". A note for a list
 the drop-downs do not read stops the generator, so a renamed list cannot
 leave its note behind.
 
@@ -714,11 +715,16 @@ def columns_md(table):
             *rules_md(table)]
 
 
+def note_md(text):
+    """A list's note as a blockquote, set apart from the generated text."""
+    return [f"> {line}".rstrip() for line in text.splitlines()] + [""]
+
+
 def list_md(described):
     stored = ", ".join(code(name) for name in described["storedColumns"])
     notes = described.get("notes")
     return [f"### {list_name(described['list'])}", "",
-            *([notes, ""] if notes else []),
+            *(note_md(notes) if notes else []),
             f"Template file: {code(described['list'])}. "
             f"Stored column: {stored}. "
             f"Used by: {'; '.join(described['usedBy'])}.", "",
