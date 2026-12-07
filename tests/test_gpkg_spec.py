@@ -230,6 +230,49 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertIn("| List Hedgerow Condition, column `Condition`;",
                       markdown)
 
+    def test_a_list_s_note_is_shown_under_its_heading_and_in_the_json(self):
+        described = next(
+            entry for entry in self.spec["lists"]
+            if entry["list"].endswith("Habitat Irreplaceable.csv"))
+        note = (gpkg_spec.NOTES_DIR / "Habitat Irreplaceable.md").read_text(
+            encoding="utf-8").strip()
+        self.assertEqual(note, described["notes"])
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Habitat Irreplaceable\n")
+        self.assertEqual(heading + len("### Habitat Irreplaceable\n\n"),
+                         markdown.index(note))
+        self.assertLess(markdown.index(note),
+                        markdown.index("Template file:", heading))
+
+    def test_a_list_without_a_note_has_none(self):
+        described = next(entry for entry in self.spec["lists"]
+                         if entry["list"].endswith("Hedgerow Condition.csv"))
+        self.assertIsNone(described["notes"])
+
+    def test_a_note_for_a_list_no_drop_down_reads_is_refused(self):
+        notes = self.tmp / "unknown-notes"
+        notes.mkdir()
+        (notes / "Gone.md").write_text("Rows.\n", encoding="utf-8")
+        with self.assertRaisesRegex(gpkg_spec.SpecError,
+                                    "note for Gone, which no drop-down reads"):
+            gpkg_spec.add_notes(
+                [{"list": "CSV References/Habitats/Habitat Condition.csv"}],
+                notes)
+
+    def test_an_empty_note_or_one_with_a_heading_is_refused(self):
+        for name, text, message in (
+                ("empty", "\n", "is empty"),
+                ("heading", "## Why\nRows.\n", "has a heading")):
+            with self.subTest(note=name):
+                notes = self.tmp / f"{name}-notes"
+                notes.mkdir()
+                (notes / "Habitat Condition.md").write_text(
+                    text, encoding="utf-8")
+                with self.assertRaisesRegex(gpkg_spec.SpecError, message):
+                    gpkg_spec.add_notes(
+                        [{"list": "CSV References/Habitats/"
+                                  "Habitat Condition.csv"}], notes)
+
     def test_a_template_with_a_lineage_column_missing_is_refused(self):
         spec = json.loads(gpkg_spec.render_json(self.spec))
         table = table_of(spec, f"Watercourses {POST}")

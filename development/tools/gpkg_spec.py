@@ -12,6 +12,13 @@ and the version record that names the format and its version. A file in the
 format is the GeoPackage alone: the project and the CSV lists only say which
 values the template offers for its columns.
 
+A list may carry a note, written by hand, that explains what its rows do not
+say on their own: a Markdown file in spec/list-notes/ named after the list,
+such as spec/list-notes/Habitat Irreplaceable.md. The page shows it under the
+list's heading and the JSON holds it as the list's "notes". A note for a list
+the drop-downs do not read stops the generator, so a renamed list cannot
+leave its note behind.
+
     python3 development/tools/gpkg_spec.py            # write both files
     python3 development/tools/gpkg_spec.py --check    # write nothing
 
@@ -50,6 +57,9 @@ PROJECT_NAME = PROJECT_PATH.relative_to(TEMPLATE_DIR).as_posix()
 LIST_FOLDER = "CSV References"
 JSON_NAME = "gpkg-spec.json"
 MARKDOWN_NAME = "gpkg-spec.md"
+NOTES_DIR = SPEC_DIR / "list-notes"
+NOTE_SUFFIX = ".md"
+MARKDOWN_HEADING = re.compile(r"^#+\s")
 
 # Fixed, not read from git, so the output is the same everywhere.
 REPO_URL = "https://github.com/DEFRA/bng-metric-template"
@@ -502,6 +512,37 @@ def collect_lists(tables):
     return [describe_list(path, uses[path]) for path in sorted(uses)]
 
 
+def read_note(path):
+    try:
+        text = path.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError) as error:
+        raise SpecError(f"cannot read the list note {path.name}: {error}") \
+            from error
+    if not text:
+        raise SpecError(f"the list note {path.name} is empty")
+    if any(MARKDOWN_HEADING.match(line) for line in text.splitlines()):
+        raise SpecError(
+            f"the list note {path.name} has a heading; the page heads each "
+            "list itself")
+    return text
+
+
+def add_notes(lists, notes_dir=NOTES_DIR):
+    """Give each list its note, from notes_dir, or None if it has none."""
+    paths = sorted(notes_dir.glob(f"*{NOTE_SUFFIX}")) \
+        if notes_dir.is_dir() else []
+    notes = {path.stem: read_note(path) for path in paths}
+    names = {list_name(described["list"]) for described in lists}
+    unknown = sorted(set(notes) - names)
+    if unknown:
+        raise SpecError(
+            f"{notes_dir.name}/ has a note for {', '.join(unknown)}, which no "
+            "drop-down reads; rename or remove it")
+    for described in lists:
+        described["notes"] = notes.get(list_name(described["list"]))
+    return lists
+
+
 def move_geometry_rules(table):
     """Report a rule about the row's shape against the geometry column."""
     geometry = next(column for column in table["columns"]
@@ -568,7 +609,7 @@ def build_spec(gpkg_path=GPKG_PATH, project_path=PROJECT_PATH):
                             "description": description}
                            for name, (stage, description)
                            in LINEAGE_COLUMNS.items()],
-        "lists": collect_lists(tables),
+        "lists": add_notes(collect_lists(tables)),
         "extensions": extensions,
     }
 
@@ -675,7 +716,9 @@ def columns_md(table):
 
 def list_md(described):
     stored = ", ".join(code(name) for name in described["storedColumns"])
+    notes = described.get("notes")
     return [f"### {list_name(described['list'])}", "",
+            *([notes, ""] if notes else []),
             f"Template file: {code(described['list'])}. "
             f"Stored column: {stored}. "
             f"Used by: {'; '.join(described['usedBy'])}.", "",

@@ -925,6 +925,8 @@ Template file: `CSV References/Habitats/Habitat Condition.csv`. Stored column: `
 
 ### Habitat Irreplaceable
 
+A habitat has one row for each answer it allows. Where it has two rows, `Yes` and `No`, the user chooses: woodland, for example, may or may not be ancient. Where it has one row, the template fills that answer in, as for `Limestone pavement` (always `Yes`) or `Modified grassland` (always `No`).
+
 Template file: `CSV References/Habitats/Habitat Irreplaceable.csv`. Stored column: `Irreplaceable`. Used by: Area Habitats Baseline / Irreplaceable Habitat; Area Habitats Post-Intervention / Irreplaceable Habitat; Vertical Area Habitats Baseline / Irreplaceable Habitat; Vertical Area Habitats Post-Intervention / Irreplaceable Habitat.
 
 | `UKHAB` | `Irreplaceable` |

@@ -22,7 +22,7 @@ needs QGIS.
 | `site-generator/` | **The site generator.** Builds a small synthetic site from inputs such as the number of parcels, the area and the location. See its `README.md` |
 | `development/tools/` | Tools that maintain the template. Nothing here is needed to use it |
 | `user-research/` | Handouts for user research rounds. Each is a dated snapshot of its round, not kept in step with the template; see [The user guide](#the-user-guide) |
-| `spec/` | **The GeoPackage specification**, generated from the template: `gpkg-spec.md` for people, `gpkg-spec.json` for tools. See [The GeoPackage specification](#the-geopackage-specification) |
+| `spec/` | **The GeoPackage specification**, generated from the template: `gpkg-spec.md` for people, `gpkg-spec.json` for tools; `list-notes/` holds the hand-written notes on its lists. See [The GeoPackage specification](#the-geopackage-specification) |
 
 **This file is for maintainers.** Users get `BNG Service template - User Guide.docx`
 with the template and the example site, and `plugin/README.md`, which
@@ -468,6 +468,17 @@ the CSV lists in `CSV References` that the project's drop-downs read. Its
 lists are there for the values they allow. Each list is headed by its file name
 without `.csv`, so no two lists the drop-downs read may share a file name;
 the generator stops if they do.
+
+**A list can carry a note** for what its rows do not say on their own, such
+as why a habitat has two rows in `Habitat Irreplaceable`. Write it, in
+Markdown and without headings, in `spec/list-notes/`, named after the list:
+`spec/list-notes/Habitat Irreplaceable.md`. The generator puts it under the
+list's heading, above the table, and in the JSON as the list's `notes`; a
+list with no note has `notes: null`. The note is the only part of a list
+written by hand, so the rows still come from the CSV. The generator stops
+on a note for a list no drop-down reads, so rename or remove the note when
+you rename or remove its list. Regenerate after editing a note, as after a
+template change.
 
 A "Building tools and integrations" section points third parties at
 `spec/gpkg-spec.json` and at [bng-library](https://github.com/DEFRA/bng-library),
