@@ -17,6 +17,7 @@ if str(support.TOOLS_DIR) not in sys.path:
 # support puts the converter modules on sys.path.
 import gpkg_common  # noqa: E402
 import gpkg_spec  # noqa: E402
+import allowed_values  # noqa: E402
 
 LINEAGE = ("feature_uuid", "Parent Ref", "parent_uuid", "parent_geom")
 POST = "Post-Intervention"
@@ -251,6 +252,37 @@ class SpecContentTest(support.TempDirTestCase):
         group = next(group for group in use["groups"]
                      if "Wet woodland" in group["when"][0])
         self.assertEqual(["Yes", "No"], group["values"])
+
+    def test_allowed_values_give_back_every_row_each_drop_down_offers(self):
+        # Joined back into the list's keys, the grouped values are the
+        # list's rows that each drop-down's filter offers, no more or less.
+        for described in self.spec["lists"]:
+            columns = described["columns"]
+            for use in described["uses"]:
+                drop_down = column_of(self.spec, use["table"],
+                                      use["column"])["dropDown"]
+                key_column, fixed, parts, tests, _ = (
+                    allowed_values.read_filter(drop_down["filter"],
+                                               drop_down["storedColumn"]))
+                stored = columns.index(drop_down["storedColumn"])
+                key_at = columns.index(key_column) if key_column else None
+                offered = {
+                    (row[key_at] if parts else None, row[stored])
+                    for row in described["rows"]
+                    if (fixed is None or row[key_at] == fixed)
+                    and all((row[stored] in values) == keep
+                            for keep, values in tests)}
+                given = set()
+                for group in use["groups"]:
+                    firsts, *rest = group["when"] or [[None]]
+                    for first in firsts:
+                        key = "".join(
+                            blank if value is None else value
+                            for value, (_, blank)
+                            in zip([first, *rest], parts)) if parts else None
+                        given |= {(key, value) for value in group["values"]}
+                with self.subTest(table=use["table"], column=use["column"]):
+                    self.assertEqual(offered, given)
 
     def test_a_blank_column_the_values_follow_is_shown_as_blank(self):
         markdown = gpkg_spec.render_markdown(self.spec)
