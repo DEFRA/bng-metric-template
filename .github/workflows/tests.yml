@@ -5,6 +5,9 @@ name: Tests
 #   the Python standard library only.
 # - tests_qgis/: the template's field rules and buttons, run by QGIS itself in
 #   the official qgis/qgis image, at the version the template is built in.
+# It also builds the specification site from the pull request, as
+# publish-spec-pages.yml would on merge, and uploads it as an artifact, so a
+# reviewer can see the page before it is published.
 
 on:
   pull_request:
@@ -41,6 +44,49 @@ jobs:
       - name: The GeoPackage specification is up to date
         if: ${{ !cancelled() }}
         run: python3 development/tools/gpkg_spec.py --check
+
+  spec-site:
+    name: Preview the specification site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE_DIR: _site
+      ARTIFACT_NAME: specification-site
+      RETENTION_DAYS: 14
+    steps:
+      # The whole history, so the page can say when the specification last
+      # changed.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Build the site
+        run: python3 development/tools/build_spec_site.py --out "${SITE_DIR}"
+
+      - name: Upload the site
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.ARTIFACT_NAME }}
+          path: ${{ env.SITE_DIR }}/
+          retention-days: ${{ env.RETENTION_DAYS }}
+          if-no-files-found: error
+
+      - name: Say where the site is
+        env:
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+        run: |
+          {
+            echo "### Specification site preview"
+            echo
+            echo "[Download ${ARTIFACT_NAME}](${ARTIFACT_URL}), unzip it and open \`index.html\`. It is the page publish-spec-pages.yml would publish on merge, and is kept for ${RETENTION_DAYS} days."
+          } >> "${GITHUB_STEP_SUMMARY}"
 
   qgis:
     name: Template behaviour in QGIS 3.42.1

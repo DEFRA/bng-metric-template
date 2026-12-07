@@ -504,6 +504,11 @@ Converters, generators and template files job of `tests.yml` runs it with
 committed copy differs. A pull request whose specification is out of date
 fails it.
 
+**Previewing.** Every pull request also builds the GitHub Pages site from
+the branch, as `publish-spec-pages.yml` will on merge, and uploads it as the
+`specification-site` artifact, kept for 14 days. The run's summary links to
+it: download it, unzip it and open `index.html`.
+
 **Publishing.** On a merge to `main` that changes `spec/gpkg-spec.md`, or
 `publish_spec.py` or `markdown_to_confluence.py`, which turn it into the
 page, `.github/workflows/publish-spec.yml` publishes it to its Confluence
