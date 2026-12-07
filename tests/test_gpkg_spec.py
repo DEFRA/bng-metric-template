@@ -246,6 +246,20 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertLess(markdown.index(quoted),
                         markdown.index("Template file:", heading))
 
+    def test_a_hash_in_a_code_block_or_a_rule_is_not_a_heading(self):
+        self.assertFalse(gpkg_spec.has_heading(
+            "Rows.\n\n```sh\n# a comment\n```\n"))
+        self.assertFalse(gpkg_spec.has_heading("Rows.\n\n---\n\nMore."))
+        self.assertFalse(gpkg_spec.has_heading("#hashtag, not a heading"))
+
+    def test_the_page_names_where_the_notes_come_from(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        covers = markdown[markdown.index("## What this page covers"):
+                          markdown.index("## Building tools")]
+        self.assertIn(f"[`spec/list-notes/`]({gpkg_spec.NOTES_URL})", covers)
+        self.assertIn("or a list's note in `spec/list-notes/`, and "
+                      "regenerate.", markdown)
+
     def test_a_note_of_several_paragraphs_stays_one_blockquote(self):
         self.assertEqual(["> One.", ">", "> - Two", ""],
                          gpkg_spec.note_md("One.\n\n- Two"))
@@ -268,7 +282,10 @@ class SpecContentTest(support.TempDirTestCase):
     def test_an_empty_note_or_one_with_a_heading_is_refused(self):
         for name, text, message in (
                 ("empty", "\n", "is empty"),
-                ("heading", "## Why\nRows.\n", "has a heading")):
+                ("heading", "## Why\nRows.\n", "has a heading"),
+                ("indented", "Rows.\n\n  ## Why\n", "has a heading"),
+                ("underlined", "Why\n---\nRows.\n", "has a heading"),
+                ("double-underlined", "Why\n===\n", "has a heading")):
             with self.subTest(note=name):
                 notes = self.tmp / f"{name}-notes"
                 notes.mkdir()
