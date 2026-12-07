@@ -40,6 +40,12 @@ class MarkdownToStorageTest(unittest.TestCase):
             "<p><strong>May be blank</strong>: no</p>",
             markdown_to_storage("**May be blank**: no"))
 
+    def test_a_table_with_an_empty_header_is_a_grid_with_no_header(self):
+        self.assertEqual(
+            "<table><tbody><tr><td><code>a</code></td><td></td></tr>"
+            "</tbody></table>",
+            markdown_to_storage("| | |\n| --- | --- |\n| `a` | |"))
+
     def test_a_table_has_header_and_body_cells(self):
         markdown = "| Column | Type |\n| --- | --- |\n| `fid` | `INTEGER` |"
         self.assertEqual(

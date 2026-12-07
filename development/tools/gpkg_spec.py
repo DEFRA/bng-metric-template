@@ -32,6 +32,7 @@ specification. publish_spec.py publishes the Markdown to Confluence.
 import argparse
 import csv
 import difflib
+import math
 import json
 import re
 import sqlite3
@@ -62,6 +63,8 @@ PROJECT_NAME = PROJECT_PATH.relative_to(TEMPLATE_DIR).as_posix()
 LIST_FOLDER = "CSV References"
 JSON_NAME = "gpkg-spec.json"
 MARKDOWN_NAME = "gpkg-spec.md"
+# The columns of a grid of values, such as the habitat types that allow one.
+GRID_COLUMNS = 3
 NOTES_DIR = SPEC_DIR / "list-notes"
 NOTES_FOLDER = NOTES_DIR.relative_to(REPO_ROOT).as_posix() + "/"
 NOTE_SUFFIX = ".md"
@@ -813,6 +816,25 @@ def views(uses):
     return list(found.values())
 
 
+def grid_md(items, columns=GRID_COLUMNS):
+    """Items as a table of up to `columns` columns with an empty header,
+    which the page leaves out, read down each column and then across.
+    A short list takes fewer columns, so no column is empty."""
+    rows = math.ceil(len(items) / columns)
+    columns = math.ceil(len(items) / rows)
+    cells = [item.replace("|", "\\|") for item in items]
+    def row_md(row):
+        return "|" + "|".join(f" {value} " if value else " "
+                              for value in row) + "|"
+
+    lines = [row_md([""] * columns), row_md(["---"] * columns)]
+    for row in range(rows):
+        lines.append(row_md([cells[column * rows + row]
+                             if column * rows + row < len(cells) else ""
+                             for column in range(columns)]))
+    return lines
+
+
 def a_to_z(values):
     """Values in alphabetical order, a blank first, to be found by eye."""
     return sorted(values, key=lambda value: (value is not None,
@@ -821,7 +843,7 @@ def a_to_z(values):
 
 def groups_md(groups, heading, blank_as):
     """The values allowed by one column's values, the longer side of each
-    group as a bulleted list. Where the column's values are the longer, as
+    group as a grid (grid_md). Where the column's values are the longer, as
     the habitat types that allow Yes or No are, each set of allowed values
     is followed by them, A to Z, the smallest set first, so a few notable
     ones are not lost below a long one. Where the allowed values are, as a
@@ -836,8 +858,8 @@ def groups_md(groups, heading, blank_as):
             which = ("is" if len(firsts) == 1
                      else f"is one of these {len(firsts)}")
             lines += [f"**Allowed: {allowed}**, when {heading} {which}:", "",
-                      *(f"- {when_md(value, blank_as)}"
-                        for value in a_to_z(firsts)), ""]
+                      *grid_md([when_md(value, blank_as)
+                                for value in a_to_z(firsts)]), ""]
         return lines
     lines = []
     for group in sorted(groups, key=lambda group: [
@@ -845,7 +867,7 @@ def groups_md(groups, heading, blank_as):
         which = ", ".join(when_md(value, blank_as)
                           for value in a_to_z(group["when"][0]))
         lines += [f"**When {heading} is {which}**, allowed:", "",
-                  *(f"- {value_md(value)}" for value in group["values"]),
+                  *grid_md([value_md(value) for value in group["values"]]),
                   ""]
     return lines
 

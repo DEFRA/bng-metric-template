@@ -79,10 +79,6 @@ h3 + blockquote::before { content: "Note"; display: block;
 blockquote > :first-child { margin-top: 0; }
 blockquote > :last-child { margin-bottom: 0; }
 nav li { margin: 0.1rem 0; }
-/* A long list of values, such as the habitat types that allow a value,
-   flows into columns on a wide screen. */
-body > ul:has(> li:nth-child(9)) { columns: 16rem; column-gap: 2rem; }
-body > ul:has(> li:nth-child(9)) > li { break-inside: avoid; }
 """
 
 

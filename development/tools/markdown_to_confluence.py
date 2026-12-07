@@ -139,10 +139,14 @@ def render_row(cells, tag):
 def consume_table(lines, start):
     header = split_table_row(lines[start].strip())
     index, body = start + 2, []
+    # A header of empty cells is no header: the table is a grid of values.
+    if not any(value.strip() for value in header):
+        header = None
     while index < len(lines) and lines[index].strip().startswith("|"):
         body.append(render_row(split_table_row(lines[index].strip()), "td"))
         index += 1
-    return (f"<table><tbody>{render_row(header, 'th')}{''.join(body)}"
+    head = render_row(header, "th") if header else ""
+    return (f"<table><tbody>{head}{''.join(body)}"
             "</tbody></table>"), index
 
 

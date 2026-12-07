@@ -234,25 +234,38 @@ class SpecContentTest(support.TempDirTestCase):
         heading = markdown.index("### Habitat Irreplaceable\n")
         section = markdown[heading:markdown.index("\n### ", heading + 1)]
         yes = section.index("**Allowed: `Yes`**, when Baseline Habitat Type "
-                            "is one of these 3:\n\n- `Blanket bog`\n"
-                            "- `Coastal sand dunes`\n- `Limestone pavement`\n")
+                            "is one of these 3:\n\n| | | |\n| --- | --- | "
+                            "--- |\n| `Blanket bog` | `Coastal sand dunes` | "
+                            "`Limestone pavement` |\n")
         both = section.index("**Allowed: `Yes`, `No`**, when Baseline "
                              "Habitat Type is one of these 20:")
         no = section.index("**Allowed: `No`**, when Baseline Habitat Type "
                            "is one of these 110:")
         self.assertLess(yes, both)
         self.assertLess(both, no)
-        self.assertLess(both, section.index("- `Wet woodland`"))
-        self.assertLess(section.index("- `Wet woodland`"), no)
+        self.assertLess(both, section.index("`Wet woodland`"))
+        self.assertLess(section.index("`Wet woodland`"), no)
         self.assertNotIn("| Allowed values |", section)
 
     def test_a_column_s_values_follow_it_where_they_are_the_longer(self):
         markdown = gpkg_spec.render_markdown(self.spec)
         heading = markdown.index("### Habitat Options- pre\n")
         self.assertIn("**When Baseline Broad Habitat Type is `Coastal "
-                      "saltmarsh`**, allowed:\n\n- `Saltmarshes and saline "
-                      "reedbeds`\n- `Artificial saltmarshes and saline "
-                      "reedbeds`\n", markdown[heading:])
+                      "saltmarsh`**, allowed:\n\n| | |\n| --- | --- |\n"
+                      "| `Saltmarshes and saline reedbeds` | `Artificial "
+                      "saltmarshes and saline reedbeds` |\n",
+                      markdown[heading:])
+
+    def test_a_grid_reads_down_each_column_and_leaves_no_column_empty(self):
+        self.assertEqual(
+            ["| | | |", "| --- | --- | --- |", "| a | c | e |",
+             "| b | d | |"],
+            gpkg_spec.grid_md(["a", "b", "c", "d", "e"]))
+        self.assertEqual(
+            ["| | |", "| --- | --- |", "| a | c |", "| b | d |"],
+            gpkg_spec.grid_md(["a", "b", "c", "d"]))
+        self.assertEqual(["| |", "| --- |", "| a\\|b |"],
+                         gpkg_spec.grid_md(["a|b"]))
 
     def test_values_that_follow_two_columns_are_a_table(self):
         markdown = gpkg_spec.render_markdown(self.spec)
@@ -307,7 +320,8 @@ class SpecContentTest(support.TempDirTestCase):
         markdown = gpkg_spec.render_markdown(self.spec)
         heading = markdown.index("### Hedgerow Retention Options\n")
         self.assertIn("**Allowed: `Created`**, when Baseline Hedge Type "
-                      "is:\n\n- blank\n", markdown[heading:heading + 600])
+                      "is:\n\n| |\n| --- |\n| blank |\n",
+                      markdown[heading:heading + 600])
         heading = markdown.index("### Individual tree Condition - options\n")
         self.assertIn("| `Fairly Good`, `Fairly Poor`, `Good`, `Moderate`, "
                       "`N/A` or blank, `Poor` | `Created` |",
