@@ -476,8 +476,10 @@ uses neither, so `development/tools/allowed_values.py` reads each filter
 back into the feature's columns and groups the values each combination of
 them allows. Where a column allows at most seven values, short enough to
 head a column each (`MAX_TICK_COLUMNS`, `MAX_TICK_HEADINGS`), it is a table
-of ticks: a row for each value of the columns it depends on, A to Z, and a
-column for each value it allows, so Irreplaceable Habitat is a row for each
+of ticks: a row for each value of the column it depends on, A to Z, and a
+column for each value it allows; where it depends on two, the rows follow
+the template's order of the second, then of the first, with a scale such as
+Good to Poor kept in order and blank last, so Irreplaceable Habitat is a row for each
 habitat type under `Yes` and `No`. Where it allows more, as a broad
 habitat's habitat types are, each value of the column it depends on is
 followed by them in a grid of three columns with an empty header, which the

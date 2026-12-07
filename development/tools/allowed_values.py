@@ -16,8 +16,9 @@ Each group gives the values allowed when the feature's columns hold the
 values in "when", one entry for each column of dependsOn: the first holds
 every value of the first column that allows the same values, so that, for
 example, the 110 habitat types that allow only "No" are one group. None in
-"when" stands for a blank column, where the filter puts a value in place of
-a blank one. Where that value is also one the column can hold, it stays, and
+"when" stands for a blank column. A row that no feature can make the filter
+offer, such as one keyed on an empty value that coalesce rules out, is left
+out. Where that value is also one the column can hold, it stays, and
 blankAs names it: in "when" it stands for the value and for a blank. A column
 that depends on nothing has one group, with "when" empty.
 
@@ -131,7 +132,12 @@ def read_filter(expression, stored):
 def split_key(key, parts, choices):
     """A list key, the feature columns' values joined end to end, split into
     one value for each part: every part after the first is one of its
-    column's choices, the longest that ends the key."""
+    column's choices, the longest that ends the key. None for a blank
+    column. None for the whole key when no feature can make it: an empty
+    part where coalesce puts a value in place of a blank column, or an empty
+    key compared with a column directly, as NULL equals nothing; concat
+    joins a blank column as empty, so an empty part of a joined key is a
+    blank column."""
     values = []
     for column, _ in reversed(parts[1:]):
         ending = next((choice for choice in sorted(
@@ -143,9 +149,14 @@ def split_key(key, parts, choices):
         values.insert(0, ending)
         key = key[:-len(ending)]
     values.insert(0, key)
-    return [None if blank is not None and value == blank
-            and blank not in choices.get(column, ()) else value
-            for value, (column, blank) in zip(values, parts)]
+    found = []
+    for value, (column, blank) in zip(values, parts):
+        if value == "" and (blank is not None or len(parts) == 1):
+            return None
+        found.append(None if value == "" or (
+            blank is not None and value == blank
+            and blank not in choices.get(column, ())) else value)
+    return found
 
 
 def ordered(values):
@@ -187,7 +198,8 @@ def allowed_values(described, use, choices):
         if any((value in values) != keep for keep, values in tests):
             continue
         when = split_key(row[key_at], parts, choices) if parts else []
-        pairs.append((when, value))
+        if when is not None:
+            pairs.append((when, value))
     return {"dependsOn": [column for column, _ in parts],
             "blankAs": {column: blank for column, blank in parts
                         if blank is not None

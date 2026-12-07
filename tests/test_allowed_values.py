@@ -126,6 +126,72 @@ class AllowedValuesTest(unittest.TestCase):
                 {"Retention Category": RETENTION})
 
 
+class ValueTestsTest(unittest.TestCase):
+    """A test of the value itself in a filter, as it changes the groups."""
+
+    LISTS = described(["ID", "New"], [
+        ["UrbanCreated", "Urban"], ["UrbanCreated", "Grassland"],
+        ["UrbanCreated", "Intertidal hard structures"]])
+    KEY = ('"ID"=concat(current_value(\'Baseline Broad Habitat Type\'),'
+           'current_value(\'Retention Category\'))')
+    CHOICES = {"Retention Category": RETENTION}
+
+    def values(self, tests):
+        found = allowed_values.allowed_values(
+            self.LISTS, use("New", f"{self.KEY}{tests}"), self.CHOICES)
+        return [group["values"] for group in found["groups"]]
+
+    def test_not_in_leaves_out_its_values(self):
+        # As the area habitat layers leave out Intertidal hard structures.
+        self.assertEqual([["Urban", "Grassland"]], self.values(
+            ' AND NOT ("New" IN (\'Intertidal hard structures\'))'))
+
+    def test_in_keeps_only_its_values(self):
+        # As the vertical area habitat layers keep only two.
+        self.assertEqual([["Urban", "Intertidal hard structures"]],
+                         self.values(' AND "New" IN (\'Intertidal hard '
+                                     'structures\',\'Urban\')'))
+
+    def test_both_together(self):
+        self.assertEqual([["Grassland"]], self.values(
+            ' AND "New" IN (\'Grassland\',\'Urban\') AND NOT ("New" IN '
+            '(\'Urban\'))'))
+
+    def test_tests_that_leave_out_every_row_leave_no_groups(self):
+        self.assertEqual([], self.values(' AND "New" IN (\'Lakes\')'))
+
+
+class UnreachableKeyTest(unittest.TestCase):
+    """A row keyed on a value no feature can give the filter."""
+
+    def test_an_empty_part_coalesce_rules_out_is_left_out(self):
+        lists = described(["Value", "Description"], [
+            ["To be createdCreated", "Native hedgerow"],
+            ["Created", ""]])
+        found = allowed_values.allowed_values(lists, use(
+            "Description", '"Value"=concat(coalesce(current_value(\'Baseline '
+            'Hedge Type\'),\'To be created\'),current_value(\'Retention '
+            'Category\'))'), {"Retention Category": RETENTION})
+        self.assertEqual([{"when": [[None], "Created"],
+                           "values": ["Native hedgerow"]}], found["groups"])
+
+    def test_an_empty_part_of_a_joined_key_is_a_blank_column(self):
+        lists = described(["ID", "New"], [["Created", "Urban"]])
+        found = allowed_values.allowed_values(lists, use(
+            "New", '"ID"=concat(current_value(\'Baseline Broad Habitat '
+            'Type\'),current_value(\'Retention Category\'))'),
+            {"Retention Category": RETENTION})
+        self.assertEqual([[None], "Created"], found["groups"][0]["when"])
+
+    def test_an_empty_key_compared_directly_is_left_out(self):
+        lists = described(["UKHAB", "Label"], [["", "Good"],
+                                               ["Bracken", "Good"]])
+        found = allowed_values.allowed_values(lists, use(
+            "Label", '"UKHAB"=current_value(\'Baseline Habitat Type\')'), {})
+        self.assertEqual([{"when": [["Bracken"]], "values": ["Good"]}],
+                         found["groups"])
+
+
 class SharedNamesTest(unittest.TestCase):
 
     def test_both_stages_share_a_heading(self):

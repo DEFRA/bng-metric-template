@@ -273,12 +273,14 @@ class SpecContentTest(support.TempDirTestCase):
                   {"when": [["Poor", "Good"], "Created"],
                    "values": ["Good", "Poor"]},
                   {"when": [["Poor"], "Retained"], "values": ["Poor"]}]
+        groups[1]["when"][0].insert(0, None)
         self.assertEqual(
             [["| A | B | `Good` | `Poor` |", "| --- | --- | --- | --- |",
               "| `Good` | `Retained` | ✓ | |",
               "| `Poor` | `Retained` | | ✓ |",
               "| `Good` | `Created` | ✓ | ✓ |",
-              "| `Poor` | `Created` | ✓ | ✓ |", ""]],
+              "| `Poor` | `Created` | ✓ | ✓ |",
+              "| blank | `Created` | ✓ | ✓ |", ""]],
             [gpkg_spec.ticks_md(groups, ["A", "B"], [None, None])])
 
     def test_many_or_long_allowed_values_are_not_ticks(self):
@@ -338,23 +340,96 @@ class SpecContentTest(support.TempDirTestCase):
                                                drop_down["storedColumn"]))
                 stored = columns.index(drop_down["storedColumn"])
                 key_at = columns.index(key_column) if key_column else None
+                # A row whose key no feature can make is not offered.
+                choices = gpkg_spec.column_choices(
+                    table_of(self.spec, use["table"]),
+                    {entry["list"]: entry for entry in self.spec["lists"]})
                 offered = {
                     (row[key_at] if parts else None, row[stored])
                     for row in described["rows"]
                     if (fixed is None or row[key_at] == fixed)
                     and all((row[stored] in values) == keep
-                            for keep, values in tests)}
+                            for keep, values in tests)
+                    and (not parts or allowed_values.split_key(
+                        row[key_at], parts, choices) is not None)}
                 given = set()
                 for group in use["groups"]:
                     firsts, *rest = group["when"] or [[None]]
                     for first in firsts:
                         key = "".join(
-                            blank if value is None else value
+                            (blank or "") if value is None else value
                             for value, (_, blank)
                             in zip([first, *rest], parts)) if parts else None
                         given |= {(key, value) for value in group["values"]}
                 with self.subTest(table=use["table"], column=use["column"]):
                     self.assertEqual(offered, given)
+
+    def test_a_blank_hedge_type_has_one_rule_not_two(self):
+        # The list's "Created," row is keyed on an empty Baseline Hedge
+        # Type, which coalesce never gives: it is left out, not shown as a
+        # second, contradictory blank row.
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Hedgerow Habitat Options - post\n")
+        section = markdown[heading:markdown.index("\n### ", heading + 1)]
+        blanks = [line for line in section.splitlines()
+                  if line.startswith("| blank |")]
+        self.assertEqual(1, len(blanks))
+        self.assertTrue(blanks[0].startswith(
+            "| blank | `Created` | `Non-native and ornamental hedgerow`, "))
+        use = next(entry for entry in self.spec["lists"] if entry["list"]
+                   .endswith("Hedgerow Habitat Options - post.csv"))["uses"][0]
+        self.assertNotIn("", [value for group in use["groups"]
+                              for value in group["when"][0]])
+
+    def test_a_rule_the_rows_cannot_hold_is_in_the_json_and_on_the_page(self):
+        described = next(entry for entry in self.spec["lists"] if entry[
+            "list"].endswith("Individual tree Retention.csv"))
+        rule = ("NOT (\"Retention\"='Enhanced' AND (coalesce(current_value("
+                "'Baseline Condition'),'')='Good' OR coalesce(current_value("
+                "'Irreplaceable Habitat'),'')='Yes'))")
+        self.assertEqual(rule, described["uses"][0]["rule"])
+        self.assertIn(["Retained", "Enhanced", "Created"],
+                      [group["values"] for group
+                       in described["uses"][0]["groups"]])
+        markdown = gpkg_spec.render_markdown(self.spec)
+        self.assertIn("The template also applies this rule, as a QGIS "
+                      f"expression: `{rule}`", markdown)
+
+    def test_drop_downs_that_allow_the_same_values_share_a_section(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Habitat Condition\n")
+        section = markdown[heading:markdown.index("\n### ", heading + 1)]
+        self.assertEqual(1, section.count("Used by: "))
+        self.assertIn("Area Habitats Post-Intervention / Proposed Condition, "
+                      "by Proposed Habitat Type", section)
+        self.assertNotIn("For ", section)
+
+    def test_drop_downs_that_allow_different_values_are_apart(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Habitat Proposed Broad Options\n")
+        section = markdown[heading:markdown.index("\n### ", heading + 1)]
+        area = section.index("For Area Habitats Post-Intervention / Proposed "
+                             "Broad Habitat Type, by Baseline Broad Habitat "
+                             "Type and Retention Category:")
+        vertical = section.index("For Vertical Area Habitats "
+                                 "Post-Intervention / Proposed Broad Habitat "
+                                 "Type")
+        allowed = [line.rsplit("|", 2)[1] for line
+                   in section[area:vertical].splitlines()
+                   if line.startswith("| `") or line.startswith("| blank")]
+        self.assertTrue(allowed)
+        self.assertFalse(any("`Intertidal hard structures`" in cell
+                             for cell in allowed))
+        self.assertIn("| `Intertidal hard structures` | `Urban` |",
+                      section[vertical:])
+        heading = markdown.index("### Individual tree Condition - pre\n")
+        section = markdown[heading:markdown.index("\n### ", heading + 1)]
+        self.assertIn("For Individual Trees Baseline / Baseline Condition:\n"
+                      "\nAllowed values: `Good`, `Fairly Good`, `Moderate`, "
+                      "`Fairly Poor`, `Poor`.", section)
+        self.assertIn("For Individual Trees Post-Intervention / Baseline "
+                      "Condition, by Category:", section)
+        self.assertIn("| `Newly Planted` |", section)
 
     def test_a_blank_column_the_values_follow_is_shown_as_blank(self):
         markdown = gpkg_spec.render_markdown(self.spec)

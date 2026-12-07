@@ -896,22 +896,33 @@ def suits_ticks(groups):
             and sum(len(value or "") for value in values) <= MAX_TICK_HEADINGS)
 
 
-def tick_rows(groups):
+def tick_rows(groups, blank_as=None):
     """One row for each combination of the values a view follows, with the
     values it allows: by one column, A to Z; by more, in the template's
-    order of the later columns, then of the first."""
+    order of the later columns, then of the first, whose values that are
+    also allowed values keep their order, as Good to Poor does, and whose
+    blank comes last."""
     rows = [([first, *group["when"][1:]], group["values"])
             for group in groups for first in group["when"][0]]
     if len(rows[0][0]) == 1:
         order = {value: at for at, value in
                  enumerate(a_to_z([when[0] for when, _ in rows]))}
         return sorted(rows, key=lambda row: order[row[0][0]])
+    columns = tick_columns(groups)
     later, first = {}, {}
     for when, _ in rows:
         later.setdefault(tuple(when[1:]), len(later))
         first.setdefault(when[0], len(first))
+
+    def first_rank(value):
+        if value is None or value == blank_as:
+            return (2, 0)
+        if value in columns:
+            return (0, columns.index(value))
+        return (1, first[value])
+
     return sorted(rows, key=lambda row: (later[tuple(row[0][1:])],
-                                         first[row[0][0]]))
+                                         first_rank(row[0][0])))
 
 
 def ticks_md(groups, headings, blank_as):
@@ -921,7 +932,7 @@ def ticks_md(groups, headings, blank_as):
     rows = [[*(when_md(value, blank) for value, blank
                in zip(when, blank_as)),
              *(TICK if column in values else "" for column in columns)]
-            for when, values in tick_rows(groups)]
+            for when, values in tick_rows(groups, blank_as[0])]
     return [*table_md([*headings, *(value_md(value) for value in columns)],
                       rows, blank=""), ""]
 

@@ -14209,7 +14209,7 @@
             {
               "when": [
                 [
-                  ""
+                  null
                 ],
                 "Created"
               ],
@@ -14258,7 +14258,7 @@
                   "Wetland",
                   "Woodland and forest",
                   "Watercourse footprint",
-                  ""
+                  null
                 ],
                 "Created"
               ],
@@ -15587,17 +15587,6 @@
                 "Species-rich native hedgerow - associated with bank or ditch",
                 "Species-rich native hedgerow with trees",
                 "Species-rich native hedgerow with trees - associated with bank or ditch"
-              ]
-            },
-            {
-              "when": [
-                [
-                  ""
-                ],
-                "Created"
-              ],
-              "values": [
-                ""
               ]
             }
           ],

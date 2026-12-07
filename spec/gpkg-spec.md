@@ -942,34 +942,34 @@ For Vertical Area Habitats Post-Intervention / Proposed Broad Habitat Type, by B
 
 | Baseline Broad Habitat Type | Retention Category | `Intertidal hard structures` | `Urban` |
 | --- | --- | --- | --- |
+| `Intertidal hard structures` | `Created` | ✓ | ✓ |
+| `Urban` | `Created` | ✓ | ✓ |
 | `Coastal lagoons` | `Created` | ✓ | ✓ |
 | `Coastal saltmarsh` | `Created` | ✓ | ✓ |
 | `Cropland` | `Created` | ✓ | ✓ |
 | `Grassland` | `Created` | ✓ | ✓ |
 | `Heathland and shrub` | `Created` | ✓ | ✓ |
-| `Intertidal hard structures` | `Created` | ✓ | ✓ |
 | `Intertidal sediment` | `Created` | ✓ | ✓ |
 | `Lakes` | `Created` | ✓ | ✓ |
 | `Rocky shore` | `Created` | ✓ | ✓ |
 | `Sparsely vegetated land` | `Created` | ✓ | ✓ |
-| `Urban` | `Created` | ✓ | ✓ |
 | `Wetland` | `Created` | ✓ | ✓ |
 | `Woodland and forest` | `Created` | ✓ | ✓ |
 | `Watercourse footprint` | `Created` | ✓ | ✓ |
 | blank | `Created` | ✓ | ✓ |
 | `Intertidal hard structures` | `Retained` | ✓ | |
 | `Urban` | `Retained` | | ✓ |
+| `Intertidal hard structures` | `Enhanced` | ✓ | ✓ |
+| `Urban` | `Enhanced` | ✓ | ✓ |
 | `Coastal lagoons` | `Enhanced` | ✓ | ✓ |
 | `Coastal saltmarsh` | `Enhanced` | ✓ | ✓ |
 | `Cropland` | `Enhanced` | ✓ | ✓ |
 | `Grassland` | `Enhanced` | ✓ | ✓ |
 | `Heathland and shrub` | `Enhanced` | ✓ | ✓ |
-| `Intertidal hard structures` | `Enhanced` | ✓ | ✓ |
 | `Intertidal sediment` | `Enhanced` | ✓ | ✓ |
 | `Lakes` | `Enhanced` | ✓ | ✓ |
 | `Rocky shore` | `Enhanced` | ✓ | ✓ |
 | `Sparsely vegetated land` | `Enhanced` | ✓ | ✓ |
-| `Urban` | `Enhanced` | ✓ | ✓ |
 | `Wetland` | `Enhanced` | ✓ | ✓ |
 | `Woodland and forest` | `Enhanced` | ✓ | ✓ |
 
@@ -1055,7 +1055,6 @@ Used by: Hedgerows Post-Intervention / Proposed Hedge Type, by Baseline Hedge Ty
 | `Species-rich native hedgerow` | `Created` | `Species-rich native hedgerow` |
 | `Species-rich native hedgerow` | `Retained` | `Species-rich native hedgerow` |
 | blank | `Created` | `Non-native and ornamental hedgerow`, `Line of trees`, `Line of trees - associated with bank or ditch`, `Ecologically valuable line of trees`, `Ecologically valuable line of trees - associated with bank or ditch`, `Native hedgerow`, `Native hedgerow - associated with bank or ditch`, `Native hedgerow with trees`, `Native hedgerow with trees - associated with bank or ditch`, `Species-rich native hedgerow`, `Species-rich native hedgerow - associated with bank or ditch`, `Species-rich native hedgerow with trees`, `Species-rich native hedgerow with trees - associated with bank or ditch` |
-| blank | `Created` | blank |
 
 In the QGIS template: [`CSV References/Hedgerows/Hedgerow Habitat Options - post.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Habitat%20Options%20-%20post.csv).
 
@@ -1116,11 +1115,11 @@ Used by: Individual Trees Post-Intervention / Proposed Condition, by Baseline Co
 | `Fairly Poor` | `Retained` | | | | ✓ | |
 | `Poor` | `Retained` | | | | | ✓ |
 | `Good` | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
-| `N/A` or blank | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Fairly Good` | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Moderate` | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Fairly Poor` | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Poor` | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `N/A` or blank | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Fairly Good` | `Enhanced` | ✓ | | | | |
 | `Moderate` | `Enhanced` | ✓ | ✓ | | | |
 | `Fairly Poor` | `Enhanced` | ✓ | ✓ | ✓ | | |
