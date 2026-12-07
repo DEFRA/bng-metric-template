@@ -1011,8 +1011,6 @@ In the QGIS template: [`CSV References/Hedgerows/Hedgerow Condition.csv`](https:
 
 ### Hedgerow Habitat Options - post
 
-> A retained hedgerow keeps its type, and so does a created one that has a baseline type; a new hedgerow, with a blank Baseline Hedge Type, can be any type. An enhanced hedgerow can keep its type or become a richer one: a native hedgerow can become species-rich, for example, or a line of trees a hedgerow with trees. A non-native and ornamental hedgerow cannot be enhanced, so it is offered only `N/A`.
-
 Used by: Hedgerows Post-Intervention / Proposed Hedge Type, by Baseline Hedge Type and Retention Category.
 
 | Baseline Hedge Type | Retention Category | Allowed values |
