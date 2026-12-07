@@ -915,10 +915,6 @@ In the QGIS template: [`CSV References/Habitats/Habitat Options- pre.csv`](https
 
 ### Habitat Proposed Broad Options
 
-> A retained habitat keeps its broad habitat type. An enhanced or created one can change it, but enhancement changes the broad habitat type only when a relict or intertidal habitat is restored, such as coniferous woodland back to heathland; any other change is creation.
->
-> Area habitats cannot be `Intertidal hard structures`. Vertical area habitats can only be `Intertidal hard structures` or `Urban`.
-
 For Area Habitats Post-Intervention / Proposed Broad Habitat Type, by Baseline Broad Habitat Type and Retention Category:
 
 | Baseline Broad Habitat Type | Retention Category | Allowed values |
