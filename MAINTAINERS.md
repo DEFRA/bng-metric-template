@@ -481,7 +481,9 @@ column for each value it allows, so Irreplaceable Habitat is a row for each
 habitat type under `Yes` and `No`. Where it allows more, as a broad
 habitat's habitat types are, each value of the column it depends on is
 followed by them in a grid of three columns with an empty header, which the
-page leaves out. The site centres each tick. The JSON keeps each list's rows, and adds the same
+page leaves out. The site centres each tick. Each list's section ends
+with a link to its CSV file on GitHub, for a reader who wants the rows as
+QGIS reads them. The JSON keeps each list's rows, and adds the same
 values as its `uses`. It reads the filters the template uses now: a list
 column equal to a feature column, a fixed value, feature columns joined end
 to end, a value in place of a blank column, and a test of the value itself.

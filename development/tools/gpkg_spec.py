@@ -959,6 +959,17 @@ def view_md(uses):
     return lines
 
 
+def list_url(path):
+    """Where a list's CSV file is on GitHub, its spaces encoded."""
+    return (f"{REPO_URL}/blob/{REPO_BRANCH}/"
+            + urllib.parse.quote(f"{TEMPLATE_FOLDER}{path}"))
+
+
+def source_md(path):
+    """The line that links a list to its CSV file in the QGIS template."""
+    return [f"In the QGIS template: [{code(path)}]({list_url(path)}).", ""]
+
+
 def list_md(described):
     notes = described.get("notes")
     lines = [f"### {list_name(described['list'])}", "",
@@ -967,11 +978,11 @@ def list_md(described):
     if len(found) == 1:
         lines += [f"Used by: {'; '.join(use_md(use) for use in found[0])}.",
                   "", *view_md(found[0])]
-        return lines
+        return lines + source_md(described["list"])
     for uses in found:
         lines += [f"For {'; '.join(use_md(use) for use in uses)}:", "",
                   *view_md(uses)]
-    return lines
+    return lines + source_md(described["list"])
 
 
 def version_md(record):
@@ -1094,9 +1105,11 @@ def render_markdown(spec):
               "A file should hold a value allowed for its feature's other "
               "columns. The BNG service refuses a file with a value that is "
               "not in its column's list at all.", "",
-              f"{code(f'spec/{JSON_NAME}')} holds each list as the template "
-              "keeps it, one row for each value it offers, and these values "
-              "as its uses.", ""]
+              "Each section ends with a link to the CSV file the QGIS "
+              "template reads the values from, which has a row for each "
+              "value a drop-down offers, keyed on the values of the other "
+              f"columns. {code(f'spec/{JSON_NAME}')} holds each list as the "
+              "template keeps it, and the values here as its uses.", ""]
     for described in spec["lists"]:
         lines += list_md(described)
     lines += ["## Extensions", "",

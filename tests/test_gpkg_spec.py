@@ -224,10 +224,30 @@ class SpecContentTest(support.TempDirTestCase):
     def test_a_list_is_headed_by_its_name_and_columns_point_at_it(self):
         markdown = gpkg_spec.render_markdown(self.spec)
         path = "CSV References/Hedgerows/Hedgerow Condition.csv"
-        self.assertNotIn(path, markdown)
+        self.assertNotIn(f"### {path}", markdown)
         self.assertIn("### Hedgerow Condition\n", markdown)
         self.assertIn("| Allowed values: Hedgerow Condition; depends on "
                       "Baseline Hedge Type |", markdown)
+
+    def test_each_list_links_to_its_csv_file_in_the_template(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        for described in self.spec["lists"]:
+            name = gpkg_spec.list_name(described["list"])
+            with self.subTest(list=name):
+                heading = markdown.index(f"### {name}\n")
+                end = markdown.find("\n### ", heading + 1)
+                section = markdown[heading:end if end > 0 else None]
+                self.assertIn(
+                    f"In the QGIS template: [`{described['list']}`]"
+                    f"({gpkg_spec.list_url(described['list'])}).", section)
+                self.assertTrue((gpkg_spec.TEMPLATE_DIR
+                                 / described["list"]).is_file())
+        self.assertEqual(
+            "https://github.com/DEFRA/bng-metric-template/blob/main/"
+            "templates/bng-service/CSV%20References/Habitats/"
+            "Habitat%20Irreplaceable.csv",
+            gpkg_spec.list_url("CSV References/Habitats/"
+                               "Habitat Irreplaceable.csv"))
 
     def test_few_allowed_values_are_a_table_of_ticks(self):
         markdown = gpkg_spec.render_markdown(self.spec)

@@ -394,7 +394,7 @@ Where the values depend on other columns of the same feature and are few, a tabl
 
 A file should hold a value allowed for its feature's other columns. The BNG service refuses a file with a value that is not in its column's list at all.
 
-`spec/gpkg-spec.json` holds each list as the template keeps it, one row for each value it offers, and these values as its uses.
+Each section ends with a link to the CSV file the QGIS template reads the values from, which has a row for each value a drop-down offers, keyed on the values of the other columns. `spec/gpkg-spec.json` holds each list as the template keeps it, and the values here as its uses.
 
 ### Habitat Condition
 
@@ -528,6 +528,8 @@ Used by: Area Habitats Baseline / Baseline Condition, by Baseline Habitat Type; 
 | `Willow scrub` | ✓ | ✓ | ✓ | ✓ | ✓ | | |
 | `Winter stubble` | | | | | | | ✓ |
 | `Wood-pasture and parkland` | ✓ | ✓ | ✓ | ✓ | ✓ | | |
+
+In the QGIS template: [`CSV References/Habitats/Habitat Condition.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Habitats/Habitat%20Condition.csv).
 
 ### Habitat Irreplaceable
 
@@ -671,6 +673,8 @@ Used by: Area Habitats Baseline / Irreplaceable Habitat, by Baseline Habitat Typ
 | `Winter stubble` | | ✓ |
 | `Wood-pasture and parkland` | ✓ | ✓ |
 
+In the QGIS template: [`CSV References/Habitats/Habitat Irreplaceable.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Habitats/Habitat%20Irreplaceable.csv).
+
 ### Habitat Options- post
 
 Used by: Area Habitats Post-Intervention / Proposed Habitat Type, by Proposed Broad Habitat Type.
@@ -787,6 +791,8 @@ Used by: Area Habitats Post-Intervention / Proposed Habitat Type, by Proposed Br
 | `Native pine woodlands` | `Upland birchwoods` | `Replacement for felled woodland` |
 | `Other coniferous woodland` | `Upland mixed ashwoods` | |
 | `Other Scot's pine woodland` | `Upland oakwood` | |
+
+In the QGIS template: [`CSV References/Habitats/Habitat Options- post.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Habitats/Habitat%20Options-%20post.csv).
 
 ### Habitat Options- pre
 
@@ -905,6 +911,8 @@ Used by: Area Habitats Baseline / Baseline Habitat Type, by Baseline Broad Habit
 | `Native pine woodlands` | `Upland birchwoods` | |
 | `Other coniferous woodland` | `Upland mixed ashwoods` | |
 
+In the QGIS template: [`CSV References/Habitats/Habitat Options- pre.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Habitats/Habitat%20Options-%20pre.csv).
+
 ### Habitat Proposed Broad Options
 
 For Area Habitats Post-Intervention / Proposed Broad Habitat Type, by Baseline Broad Habitat Type and Retention Category:
@@ -965,11 +973,15 @@ For Vertical Area Habitats Post-Intervention / Proposed Broad Habitat Type, by B
 | `Wetland` | `Enhanced` | ✓ | ✓ |
 | `Woodland and forest` | `Enhanced` | ✓ | ✓ |
 
+In the QGIS template: [`CSV References/Habitats/Habitat Proposed Broad Options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Habitats/Habitat%20Proposed%20Broad%20Options.csv).
+
 ### Habitats Spatial Risk
 
 Used by: Area Habitats Post-Intervention / Spatial risk category; Vertical Area Habitats Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
+
+In the QGIS template: [`CSV References/Habitats/Habitats Spatial Risk.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Habitats/Habitats%20Spatial%20Risk.csv).
 
 ### Hedgerow Condition
 
@@ -992,6 +1004,8 @@ Used by: Hedgerows Baseline / Baseline Condition, by Baseline Hedge Type; Hedger
 | `Species-rich native hedgerow with trees` | ✓ | ✓ | ✓ | |
 | `Species-rich native hedgerow with trees - associated with bank or ditch` | ✓ | ✓ | ✓ | |
 | `To be created` | | | | ✓ |
+
+In the QGIS template: [`CSV References/Hedgerows/Hedgerow Condition.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Condition.csv).
 
 ### Hedgerow Habitat Options - post
 
@@ -1041,6 +1055,8 @@ Used by: Hedgerows Post-Intervention / Proposed Hedge Type, by Baseline Hedge Ty
 | blank | `Created` | `Non-native and ornamental hedgerow`, `Line of trees`, `Line of trees - associated with bank or ditch`, `Ecologically valuable line of trees`, `Ecologically valuable line of trees - associated with bank or ditch`, `Native hedgerow`, `Native hedgerow - associated with bank or ditch`, `Native hedgerow with trees`, `Native hedgerow with trees - associated with bank or ditch`, `Species-rich native hedgerow`, `Species-rich native hedgerow - associated with bank or ditch`, `Species-rich native hedgerow with trees`, `Species-rich native hedgerow with trees - associated with bank or ditch` |
 | blank | `Created` | blank |
 
+In the QGIS template: [`CSV References/Hedgerows/Hedgerow Habitat Options - post.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Habitat%20Options%20-%20post.csv).
+
 ### Hedgerow Retention Options
 
 Used by: Hedgerows Post-Intervention / Retention Category, by Baseline Hedge Type.
@@ -1062,17 +1078,23 @@ Used by: Hedgerows Post-Intervention / Retention Category, by Baseline Hedge Typ
 | `Species-rich native hedgerow with trees` | ✓ | ✓ | ✓ |
 | `Species-rich native hedgerow with trees - associated with bank or ditch` | ✓ | ✓ | ✓ |
 
+In the QGIS template: [`CSV References/Hedgerows/Hedgerow Retention Options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Retention%20Options.csv).
+
 ### Hedgerow Spatial Risk
 
 Used by: Hedgerows Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
 
+In the QGIS template: [`CSV References/Hedgerows/Hedgerow Spatial Risk.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Spatial%20Risk.csv).
+
 ### Hedgerow Strategic Significance
 
 Used by: Hedgerows Post-Intervention / Proposed Strategic Significance.
 
 Allowed values: `Low`, `High`.
+
+In the QGIS template: [`CSV References/Hedgerows/Hedgerow Strategic Significance.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Hedgerows/Hedgerow%20Strategic%20Significance.csv).
 
 ### Individual tree Condition - options
 
@@ -1096,6 +1118,8 @@ Used by: Individual Trees Post-Intervention / Proposed Condition, by Baseline Co
 | `Fairly Poor` | `Enhanced` | ✓ | ✓ | ✓ | | |
 | `Poor` | `Enhanced` | ✓ | ✓ | ✓ | ✓ | |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Condition - options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Condition%20-%20options.csv).
+
 ### Individual tree Condition - pre
 
 For Individual Trees Baseline / Baseline Condition:
@@ -1109,6 +1133,8 @@ For Individual Trees Post-Intervention / Baseline Condition, by Category:
 | `Existing` | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | `Newly Planted` | | | | | | ✓ |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Condition - pre.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Condition%20-%20pre.csv).
+
 ### Individual tree Retention
 
 > An existing tree in `Good` condition, or one marked irreplaceable (`Irreplaceable Habitat` is `Yes`), cannot be `Enhanced`. The rule below says so in the template's own terms.
@@ -1121,6 +1147,8 @@ Used by: Individual Trees Post-Intervention / Retention Category, by Category.
 | `Newly Planted` | | | ✓ |
 
 The template also applies this rule, as a QGIS expression: `NOT ("Retention"='Enhanced' AND (coalesce(current_value('Baseline Condition'),'')='Good' OR coalesce(current_value('Irreplaceable Habitat'),'')='Yes'))`
+
+In the QGIS template: [`CSV References/Individual trees/Individual tree Retention.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Retention.csv).
 
 ### Individual tree Rural or Urban - options
 
@@ -1136,6 +1164,8 @@ Used by: Individual Trees Post-Intervention / Proposed Rural or Urban Tree, by B
 | `Rural tree` | `Enhanced` | ✓ | |
 | `Urban tree` | `Enhanced` | | ✓ |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Rural or Urban - options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Rural%20or%20Urban%20-%20options.csv).
+
 ### Individual tree Rural or Urban - pre
 
 For Individual Trees Baseline / Baseline Rural or Urban Tree:
@@ -1148,6 +1178,8 @@ For Individual Trees Post-Intervention / Baseline Rural or Urban Tree, by Catego
 | --- | --- | --- | --- |
 | `Existing` | ✓ | ✓ | |
 | `Newly Planted` | | | ✓ |
+
+In the QGIS template: [`CSV References/Individual trees/Individual tree Rural or Urban - pre.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Rural%20or%20Urban%20-%20pre.csv).
 
 ### Individual tree Size - options
 
@@ -1169,6 +1201,8 @@ Used by: Individual Trees Post-Intervention / Proposed Tree Size, by Baseline Tr
 | `Large` | `Enhanced` | | | ✓ | |
 | `Very large` | `Enhanced` | | | | ✓ |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Size - options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Size%20-%20options.csv).
+
 ### Individual tree Size - pre
 
 For Individual Trees Baseline / Baseline Tree Size:
@@ -1182,17 +1216,23 @@ For Individual Trees Post-Intervention / Baseline Tree Size, by Category:
 | `Existing` | ✓ | ✓ | ✓ | ✓ | |
 | `Newly Planted` | | | | | ✓ |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Size - pre.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Size%20-%20pre.csv).
+
 ### Individual tree Spatial Risk
 
 Used by: Individual Trees Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Spatial Risk.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Spatial%20Risk.csv).
+
 ### Individual tree Strategic Significance - post
 
 Used by: Individual Trees Post-Intervention / Proposed Strategic Significance.
 
 Allowed values: `Low`, `High`.
+
+In the QGIS template: [`CSV References/Individual trees/Individual tree Strategic Significance - post.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Strategic%20Significance%20-%20post.csv).
 
 ### Individual tree Type - options
 
@@ -1208,6 +1248,8 @@ Used by: Individual Trees Post-Intervention / Proposed Tree Type, by Baseline Tr
 | `Native` | `Enhanced` | ✓ | |
 | `Non-native` | `Enhanced` | | ✓ |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Type - options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Type%20-%20options.csv).
+
 ### Individual tree Type - pre
 
 For Individual Trees Baseline / Baseline Tree Type:
@@ -1221,6 +1263,8 @@ For Individual Trees Post-Intervention / Baseline Tree Type, by Category:
 | `Existing` | ✓ | ✓ | |
 | `Newly Planted` | | | ✓ |
 
+In the QGIS template: [`CSV References/Individual trees/Individual tree Type - pre.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Individual%20trees/Individual%20tree%20Type%20-%20pre.csv).
+
 ### Vertical Area Habitat Condition
 
 Used by: Vertical Area Habitats Baseline / Baseline Condition, by Baseline Habitat Type; Vertical Area Habitats Post-Intervention / Baseline Condition, by Baseline Habitat Type; Vertical Area Habitats Post-Intervention / Proposed Condition, by Proposed Habitat Type.
@@ -1232,6 +1276,8 @@ Used by: Vertical Area Habitats Baseline / Baseline Condition, by Baseline Habit
 | `Artificial hard structures with integrated greening of grey infrastructure (IGGI)` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Facade-bound green wall` | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `Ground based green wall` | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+In the QGIS template: [`CSV References/Vertical Area Habitats/Vertical Area Habitat Condition.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Vertical%20Area%20Habitats/Vertical%20Area%20Habitat%20Condition.csv).
 
 ### Vertical Area Habitat Options- post
 
@@ -1249,6 +1295,8 @@ Used by: Vertical Area Habitats Post-Intervention / Proposed Habitat Type, by Pr
 | --- | --- |
 | `Facade-bound green wall` | `Ground based green wall` |
 
+In the QGIS template: [`CSV References/Vertical Area Habitats/Vertical Area Habitat Options- post.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Vertical%20Area%20Habitats/Vertical%20Area%20Habitat%20Options-%20post.csv).
+
 ### Vertical Area Habitat Options- pre
 
 Used by: Vertical Area Habitats Baseline / Baseline Habitat Type, by Baseline Broad Habitat Type; Vertical Area Habitats Post-Intervention / Baseline Habitat Type, by Baseline Broad Habitat Type.
@@ -1264,6 +1312,8 @@ Used by: Vertical Area Habitats Baseline / Baseline Habitat Type, by Baseline Br
 | | |
 | --- | --- |
 | `Facade-bound green wall` | `Ground based green wall` |
+
+In the QGIS template: [`CSV References/Vertical Area Habitats/Vertical Area Habitat Options- pre.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Vertical%20Area%20Habitats/Vertical%20Area%20Habitat%20Options-%20pre.csv).
 
 ### Riparian Encroachment
 
@@ -1290,6 +1340,8 @@ Used by: Watercourses Baseline / Baseline Encroachment into riparian zone, by Ba
 | --- |
 | `N/A` |
 
+In the QGIS template: [`CSV References/Watercourses/Riparian Encroachment.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Riparian%20Encroachment.csv).
+
 ### Watercourse Condition
 
 Used by: Watercourses Baseline / Baseline Condition, by Baseline River Type; Watercourses Post-Intervention / Baseline Condition, by Baseline River Type; Watercourses Post-Intervention / Proposed Condition, by Proposed River Type.
@@ -1303,6 +1355,8 @@ Used by: Watercourses Baseline / Baseline Condition, by Baseline River Type; Wat
 | `Other rivers and streams` | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | `Priority habitat` | ✓ | ✓ | ✓ | ✓ | ✓ | |
 | `To be created` | | | | | | ✓ |
+
+In the QGIS template: [`CSV References/Watercourses/Watercourse Condition.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Condition.csv).
 
 ### Watercourse Encroachment
 
@@ -1318,6 +1372,8 @@ Used by: Watercourses Baseline / Baseline Encroachment into Watercourse, by Base
 | `Priority habitat` | ✓ | ✓ | ✓ | | |
 | `To be created` | | | | | ✓ |
 
+In the QGIS template: [`CSV References/Watercourses/Watercourse Encroachment.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Encroachment.csv).
+
 ### Watercourse Enhancement Options
 
 Used by: Watercourses Post-Intervention / Enhancement Type, by Retention Category.
@@ -1327,6 +1383,8 @@ Used by: Watercourses Post-Intervention / Enhancement Type, by Retention Categor
 | `Created` | | | ✓ |
 | `Enhanced` | ✓ | ✓ | |
 | `Retained` | | | ✓ |
+
+In the QGIS template: [`CSV References/Watercourses/Watercourse Enhancement Options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Enhancement%20Options.csv).
 
 ### Watercourse Habitat Options - post
 
@@ -1351,11 +1409,15 @@ Used by: Watercourses Post-Intervention / Proposed River Type, by Baseline River
 | `Other rivers and streams` | `Retained` | | | | ✓ | |
 | `Priority habitat` | `Retained` | | | | | ✓ |
 
+In the QGIS template: [`CSV References/Watercourses/Watercourse Habitat Options - post.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Habitat%20Options%20-%20post.csv).
+
 ### Watercourse Proposed Strategic Significance
 
 Used by: Watercourses Post-Intervention / Proposed Strategic Significance.
 
 Allowed values: `Low`, `High`.
+
+In the QGIS template: [`CSV References/Watercourses/Watercourse Proposed Strategic Significance.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Proposed%20Strategic%20Significance.csv).
 
 ### Watercourse Retention Options
 
@@ -1370,11 +1432,15 @@ Used by: Watercourses Post-Intervention / Retention Category, by Baseline River 
 | `Other rivers and streams` | ✓ | ✓ | ✓ |
 | `Priority habitat` | ✓ | ✓ | ✓ |
 
+In the QGIS template: [`CSV References/Watercourses/Watercourse Retention Options.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Retention%20Options.csv).
+
 ### Watercourse Spatial Risk
 
 Used by: Watercourses Post-Intervention / Spatial risk category.
 
 Allowed values: `N/A`.
+
+In the QGIS template: [`CSV References/Watercourses/Watercourse Spatial Risk.csv`](https://github.com/DEFRA/bng-metric-template/blob/main/templates/bng-service/CSV%20References/Watercourses/Watercourse%20Spatial%20Risk.csv).
 
 ## Extensions
 
