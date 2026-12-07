@@ -813,23 +813,64 @@ def views(uses):
     return list(found.values())
 
 
+def a_to_z(values):
+    """Values in alphabetical order, a blank first, to be found by eye."""
+    return sorted(values, key=lambda value: (value is not None,
+                                             (value or "").casefold()))
+
+
+def groups_md(groups, heading, blank_as):
+    """The values allowed by one column's values, the longer side of each
+    group as a bulleted list. Where the column's values are the longer, as
+    the habitat types that allow Yes or No are, each set of allowed values
+    is followed by them, A to Z, the smallest set first, so a few notable
+    ones are not lost below a long one. Where the allowed values are, as a
+    broad habitat's habitat types are, each of the column's values is
+    followed by them, in the template's order."""
+    longest = max(len(group["when"][0]) for group in groups)
+    if longest >= max(len(group["values"]) for group in groups):
+        lines = []
+        for group in sorted(groups, key=lambda group: len(group["when"][0])):
+            firsts = group["when"][0]
+            allowed = ", ".join(value_md(value) for value in group["values"])
+            which = ("is" if len(firsts) == 1
+                     else f"is one of these {len(firsts)}")
+            lines += [f"**Allowed: {allowed}**, when {heading} {which}:", "",
+                      *(f"- {when_md(value, blank_as)}"
+                        for value in a_to_z(firsts)), ""]
+        return lines
+    lines = []
+    for group in sorted(groups, key=lambda group: [
+            (value or "").casefold() for value in a_to_z(group["when"][0])]):
+        which = ", ".join(when_md(value, blank_as)
+                          for value in a_to_z(group["when"][0]))
+        lines += [f"**When {heading} is {which}**, allowed:", "",
+                  *(f"- {value_md(value)}" for value in group["values"]),
+                  ""]
+    return lines
+
+
 def view_md(uses):
-    """The values the drop-downs of one view allow: a line, or a table of
-    the values allowed for each of the columns they follow."""
+    """The values the drop-downs of one view allow: a line; for one column
+    they follow, each set of values with a list of that column's values;
+    for more, a table."""
     first = uses[0]
+    headings = allowed_values.shared_names(
+        [use["dependsOn"] for use in uses])
+    blank_as = [first["blankAs"].get(name) for name in first["dependsOn"]]
     if not first["dependsOn"]:
         values = first["groups"][0]["values"] if first["groups"] else []
         lines = ["Allowed values: "
                  + ", ".join(value_md(value) for value in values) + ".", ""]
+    elif len(headings) == 1:
+        lines = groups_md(first["groups"], headings[0], blank_as[0])
     else:
-        headings = allowed_values.shared_names(
-            [use["dependsOn"] for use in uses])
-        blank_as = [first["blankAs"].get(name) for name in first["dependsOn"]]
         rows = []
         for group in first["groups"]:
             firsts, *rest = group["when"]
             rows.append([
-                ", ".join(when_md(value, blank_as[0]) for value in firsts),
+                ", ".join(when_md(value, blank_as[0])
+                          for value in a_to_z(firsts)),
                 *(when_md(value, blank) for value, blank
                   in zip(rest, blank_as[1:])),
                 ", ".join(value_md(value) for value in group["values"])])
@@ -963,11 +1004,13 @@ def render_markdown(spec):
               "A column with a drop-down holds one of the values below, as "
               "text. Each section is named in the Drop-down column of the "
               "tables above, and says which columns it is used by.", "",
-              "Where the values depend on other columns of the same feature, "
-              "a table gives the values allowed for each of theirs. Where it "
-              "allows more than one, the surveyor chooses. Where it allows "
-              "one, the column must hold it, and the template fills it in. "
-              "Blank means the column the values follow is blank.", "",
+              "Where the values depend on another column of the same feature, "
+              "each set of allowed values is followed by the values of that "
+              "column that allow it; where they depend on more than one, a "
+              "table gives them. Where more than one value is allowed, the "
+              "surveyor chooses. Where one is, the column must hold it, and "
+              "the template fills it in. Blank means the column the values "
+              "follow is blank.", "",
               "A file should hold a value allowed for its feature's other "
               "columns. The BNG service refuses a file with a value that is "
               "not in its column's list at all.", "",

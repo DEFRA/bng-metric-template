@@ -41,6 +41,11 @@ class SpecSitePageTest(unittest.TestCase):
         self.assertIn("h3 + blockquote { border: 1px solid", page)
         self.assertIn('h3 + blockquote::before { content: "Note"', page)
 
+    def test_a_long_list_flows_into_columns_and_a_short_one_does_not(self):
+        page = spec_page("# Title\n\n## S\n\n- a\n- b")
+        self.assertIn("body > ul:has(> li:nth-child(9)) { columns: 16rem;",
+                      page)
+
     def test_the_page_is_titled_by_the_specification(self):
         page = spec_page("# Spec `1.0` & more\n\n## Section")
         self.assertTrue(page.startswith("<!DOCTYPE html>\n"))

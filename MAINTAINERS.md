@@ -475,7 +475,11 @@ feature's other columns by the drop-down's filter. A tool that writes a file
 uses neither, so `development/tools/allowed_values.py` reads each filter
 back into the feature's columns and groups the values each combination of
 them allows: the 110 habitat types that allow only `No` in Irreplaceable
-Habitat are one row. The JSON keeps each list's rows, and adds the same
+Habitat are one bulleted list, A to Z, under "Allowed: `No`". Where a
+column's values are the longer side, as a broad habitat's habitat types
+are, each value of the column it follows comes first instead, and values
+that follow two columns are a table. The site flows a list of more than
+eight into columns. The JSON keeps each list's rows, and adds the same
 values as its `uses`. It reads the filters the template uses now: a list
 column equal to a feature column, a fixed value, feature columns joined end
 to end, a value in place of a blank column, and a test of the value itself.

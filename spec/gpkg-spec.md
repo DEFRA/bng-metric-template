@@ -390,7 +390,7 @@ Rules the template's form holds the columns to (hard: the row cannot be saved wi
 
 A column with a drop-down holds one of the values below, as text. Each section is named in the Drop-down column of the tables above, and says which columns it is used by.
 
-Where the values depend on other columns of the same feature, a table gives the values allowed for each of theirs. Where it allows more than one, the surveyor chooses. Where it allows one, the column must hold it, and the template fills it in. Blank means the column the values follow is blank.
+Where the values depend on another column of the same feature, each set of allowed values is followed by the values of that column that allow it; where they depend on more than one, a table gives them. Where more than one value is allowed, the surveyor chooses. Where one is, the column must hold it, and the template fills it in. Blank means the column the values follow is blank.
 
 A file should hold a value allowed for its feature's other columns. The BNG service refuses a file with a value that is not in its column's list at all.
 
@@ -400,12 +400,143 @@ A file should hold a value allowed for its feature's other columns. The BNG serv
 
 Used by: Area Habitats Baseline / Baseline Condition, by Baseline Habitat Type; Area Habitats Post-Intervention / Baseline Condition, by Baseline Habitat Type; Area Habitats Post-Intervention / Proposed Condition, by Proposed Habitat Type.
 
-| Habitat Type | Allowed values |
-| --- | --- |
-| `Allotments`, `Aquifer fed naturally fluctuating water bodies`, `Artificial littoral biogenic reefs`, `Artificial littoral coarse sediment`, `Artificial littoral mixed sediments`, `Artificial littoral mud`, `Artificial littoral muddy sand`, `Artificial littoral sand`, `Artificial littoral seagrass`, `Artificial saltmarshes and saline reedbeds`, `Bare ground`, `Bioswale`, `Blackthorn scrub`, `Blanket bog`, `Biodiverse green roof`, `Calaminarian grasslands`, `Cemeteries and churchyards`, `Coastal lagoons`, `Coastal sand dunes`, `Coastal vegetated shingle`, `Depressions on peat substrates (H7150)`, `Dunes with sea buckthorn (H2160)`, `Features of littoral rock`, `Features of littoral rock - on peat, clay or chalk`, `Features of littoral sediment`, `Fens (upland and lowland)`, `Floodplain wetland mosaic and CFGM`, `Gorse scrub`, `Hawthorn scrub`, `Hazel scrub`, `High alkalinity lakes`, `High energy littoral rock`, `High energy littoral rock - on peat, clay or chalk`, `Inland rock outcrop and scree habitats`, `Intensive green roof`, `Limestone pavement`, `Littoral biogenic reefs - Mussels`, `Littoral biogenic reefs - Sabellaria`, `Littoral coarse sediment`, `Littoral mixed sediments`, `Littoral mud`, `Littoral muddy sand`, `Littoral sand`, `Littoral seagrass`, `Littoral seagrass on peat, clay or chalk`, `Low alkalinity lakes`, `Low energy littoral rock`, `Low energy littoral rock - on peat, clay or chalk`, `Lowland beech and yew woodland`, `Lowland calcareous grassland`, `Lowland dry acid grassland`, `Lowland heathland`, `Lowland meadows`, `Lowland mixed deciduous woodland`, `Lowland raised bog`, `Maritime cliff and slopes`, `Marl lakes`, `Mixed scrub`, `Moderate alkalinity lakes`, `Moderate energy littoral rock`, `Moderate energy littoral rock - on peat, clay or chalk`, `Modified grassland`, `Mountain heaths and willow scrub`, `Native pine woodlands`, `Open mosaic habitats on previously developed land`, `Ornamental lake or pond`, `Other coniferous woodland`, `Other inland rock and scree`, `Other lowland acid grassland`, `Other neutral grassland`, `Other Scot's pine woodland`, `Other woodland; broadleaved`, `Other woodland; mixed`, `Peat lakes`, `Ponds (non-priority habitat)`, `Ponds (priority habitat)`, `Purple moor grass and rush pastures`, `Rain garden`, `Reedbeds`, `Reservoirs`, `Ruderal/Ephemeral`, `Saltmarshes and saline reedbeds`, `Sustainable drainage system`, `Tall forbs`, `Tall herb communities (H6430)`, `Temporary lakes ponds and pools (H3170)`, `Traditional orchards`, `Transition mires and quaking bogs (H7140)`, `Upland acid grassland`, `Upland birchwoods`, `Upland calcareous grassland`, `Upland hay meadows`, `Upland heathland`, `Upland mixed ashwoods`, `Upland oakwood`, `Vacant or derelict land`, `Wet woodland`, `Willow scrub`, `Oceanic valley mire[1] (D2.1)`, `Wood-pasture and parkland` | `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` |
-| `Felled`, `Replacement for felled woodland` | `Good` |
-| `Artificial unvegetated, unsealed surface`, `Built linear features`, `Developed land; sealed surface`, `Unvegetated garden`, `Watercourse footprint` | `N/A - Other` |
-| `Other sea buckthorn scrub`, `Arable field margins cultivated annually`, `Arable field margins game bird mix`, `Arable field margins pollen and nectar`, `Arable field margins tussocky`, `Cereal crops`, `Winter stubble`, `Horticulture`, `Intensive orchards`, `Non-cereal crops`, `Temporary grass and clover leys`, `Bracken`, `Bramble scrub`, `Other green roof`, `Ground level planters`, `Introduced shrub`, `Rhododendron scrub`, `Actively worked sand pit quarry or open cast mine`, `Vegetated garden` | `Condition Assessment N/A` |
+**Allowed: `Good`**, when Habitat Type is one of these 2:
+
+- `Felled`
+- `Replacement for felled woodland`
+
+**Allowed: `N/A - Other`**, when Habitat Type is one of these 5:
+
+- `Artificial unvegetated, unsealed surface`
+- `Built linear features`
+- `Developed land; sealed surface`
+- `Unvegetated garden`
+- `Watercourse footprint`
+
+**Allowed: `Condition Assessment N/A`**, when Habitat Type is one of these 19:
+
+- `Actively worked sand pit quarry or open cast mine`
+- `Arable field margins cultivated annually`
+- `Arable field margins game bird mix`
+- `Arable field margins pollen and nectar`
+- `Arable field margins tussocky`
+- `Bracken`
+- `Bramble scrub`
+- `Cereal crops`
+- `Ground level planters`
+- `Horticulture`
+- `Intensive orchards`
+- `Introduced shrub`
+- `Non-cereal crops`
+- `Other green roof`
+- `Other sea buckthorn scrub`
+- `Rhododendron scrub`
+- `Temporary grass and clover leys`
+- `Vegetated garden`
+- `Winter stubble`
+
+**Allowed: `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor`**, when Habitat Type is one of these 100:
+
+- `Allotments`
+- `Aquifer fed naturally fluctuating water bodies`
+- `Artificial littoral biogenic reefs`
+- `Artificial littoral coarse sediment`
+- `Artificial littoral mixed sediments`
+- `Artificial littoral mud`
+- `Artificial littoral muddy sand`
+- `Artificial littoral sand`
+- `Artificial littoral seagrass`
+- `Artificial saltmarshes and saline reedbeds`
+- `Bare ground`
+- `Biodiverse green roof`
+- `Bioswale`
+- `Blackthorn scrub`
+- `Blanket bog`
+- `Calaminarian grasslands`
+- `Cemeteries and churchyards`
+- `Coastal lagoons`
+- `Coastal sand dunes`
+- `Coastal vegetated shingle`
+- `Depressions on peat substrates (H7150)`
+- `Dunes with sea buckthorn (H2160)`
+- `Features of littoral rock`
+- `Features of littoral rock - on peat, clay or chalk`
+- `Features of littoral sediment`
+- `Fens (upland and lowland)`
+- `Floodplain wetland mosaic and CFGM`
+- `Gorse scrub`
+- `Hawthorn scrub`
+- `Hazel scrub`
+- `High alkalinity lakes`
+- `High energy littoral rock`
+- `High energy littoral rock - on peat, clay or chalk`
+- `Inland rock outcrop and scree habitats`
+- `Intensive green roof`
+- `Limestone pavement`
+- `Littoral biogenic reefs - Mussels`
+- `Littoral biogenic reefs - Sabellaria`
+- `Littoral coarse sediment`
+- `Littoral mixed sediments`
+- `Littoral mud`
+- `Littoral muddy sand`
+- `Littoral sand`
+- `Littoral seagrass`
+- `Littoral seagrass on peat, clay or chalk`
+- `Low alkalinity lakes`
+- `Low energy littoral rock`
+- `Low energy littoral rock - on peat, clay or chalk`
+- `Lowland beech and yew woodland`
+- `Lowland calcareous grassland`
+- `Lowland dry acid grassland`
+- `Lowland heathland`
+- `Lowland meadows`
+- `Lowland mixed deciduous woodland`
+- `Lowland raised bog`
+- `Maritime cliff and slopes`
+- `Marl lakes`
+- `Mixed scrub`
+- `Moderate alkalinity lakes`
+- `Moderate energy littoral rock`
+- `Moderate energy littoral rock - on peat, clay or chalk`
+- `Modified grassland`
+- `Mountain heaths and willow scrub`
+- `Native pine woodlands`
+- `Oceanic valley mire[1] (D2.1)`
+- `Open mosaic habitats on previously developed land`
+- `Ornamental lake or pond`
+- `Other coniferous woodland`
+- `Other inland rock and scree`
+- `Other lowland acid grassland`
+- `Other neutral grassland`
+- `Other Scot's pine woodland`
+- `Other woodland; broadleaved`
+- `Other woodland; mixed`
+- `Peat lakes`
+- `Ponds (non-priority habitat)`
+- `Ponds (priority habitat)`
+- `Purple moor grass and rush pastures`
+- `Rain garden`
+- `Reedbeds`
+- `Reservoirs`
+- `Ruderal/Ephemeral`
+- `Saltmarshes and saline reedbeds`
+- `Sustainable drainage system`
+- `Tall forbs`
+- `Tall herb communities (H6430)`
+- `Temporary lakes ponds and pools (H3170)`
+- `Traditional orchards`
+- `Transition mires and quaking bogs (H7140)`
+- `Upland acid grassland`
+- `Upland birchwoods`
+- `Upland calcareous grassland`
+- `Upland hay meadows`
+- `Upland heathland`
+- `Upland mixed ashwoods`
+- `Upland oakwood`
+- `Vacant or derelict land`
+- `Wet woodland`
+- `Willow scrub`
+- `Wood-pasture and parkland`
 
 ### Habitat Irreplaceable
 
@@ -413,51 +544,483 @@ Used by: Area Habitats Baseline / Baseline Condition, by Baseline Habitat Type; 
 
 Used by: Area Habitats Baseline / Irreplaceable Habitat, by Baseline Habitat Type; Area Habitats Post-Intervention / Irreplaceable Habitat, by Baseline Habitat Type; Vertical Area Habitats Baseline / Irreplaceable Habitat, by Baseline Habitat Type; Vertical Area Habitats Post-Intervention / Irreplaceable Habitat, by Baseline Habitat Type.
 
-| Baseline Habitat Type | Allowed values |
-| --- | --- |
-| `Arable field margins cultivated annually`, `Arable field margins game bird mix`, `Arable field margins pollen and nectar`, `Arable field margins tussocky`, `Cereal crops`, `Winter stubble`, `Horticulture`, `Intensive orchards`, `Non-cereal crops`, `Temporary grass and clover leys`, `Traditional orchards`, `Bracken`, `Floodplain wetland mosaic and CFGM`, `Lowland calcareous grassland`, `Lowland dry acid grassland`, `Lowland meadows`, `Modified grassland`, `Other lowland acid grassland`, `Other neutral grassland`, `Tall herb communities (H6430)`, `Upland acid grassland`, `Upland calcareous grassland`, `Upland hay meadows`, `Blackthorn scrub`, `Bramble scrub`, `Gorse scrub`, `Hawthorn scrub`, `Hazel scrub`, `Lowland heathland`, `Mixed scrub`, `Mountain heaths and willow scrub`, `Rhododendron scrub`, `Dunes with sea buckthorn (H2160)`, `Other sea buckthorn scrub`, `Willow scrub`, `Upland heathland`, `Aquifer fed naturally fluctuating water bodies`, `Ornamental lake or pond`, `High alkalinity lakes`, `Low alkalinity lakes`, `Marl lakes`, `Moderate alkalinity lakes`, `Peat lakes`, `Ponds (priority habitat)`, `Ponds (non-priority habitat)`, `Reservoirs`, `Temporary lakes ponds and pools (H3170)`, `Calaminarian grasslands`, `Coastal vegetated shingle`, `Ruderal/Ephemeral`, `Tall forbs`, `Inland rock outcrop and scree habitats`, `Maritime cliff and slopes`, `Other inland rock and scree`, `Allotments`, `Artificial unvegetated, unsealed surface`, `Bioswale`, `Intensive green roof`, `Built linear features`, `Cemeteries and churchyards`, `Developed land; sealed surface`, `Other green roof`, `Facade-bound green wall`, `Ground based green wall`, `Ground level planters`, `Biodiverse green roof`, `Introduced shrub`, `Open mosaic habitats on previously developed land`, `Rain garden`, `Actively worked sand pit quarry or open cast mine`, `Sustainable drainage system`, `Unvegetated garden`, `Vacant or derelict land`, `Bare ground`, `Vegetated garden`, `Depressions on peat substrates (H7150)`, `Oceanic valley mire[1] (D2.1)`, `Purple moor grass and rush pastures`, `Reedbeds`, `Transition mires and quaking bogs (H7140)`, `Coastal lagoons`, `High energy littoral rock`, `High energy littoral rock - on peat, clay or chalk`, `Moderate energy littoral rock`, `Moderate energy littoral rock - on peat, clay or chalk`, `Low energy littoral rock`, `Low energy littoral rock - on peat, clay or chalk`, `Features of littoral rock`, `Features of littoral rock - on peat, clay or chalk`, `Littoral coarse sediment`, `Littoral mud`, `Littoral mixed sediments`, `Littoral seagrass`, `Littoral seagrass on peat, clay or chalk`, `Littoral biogenic reefs - Mussels`, `Littoral biogenic reefs - Sabellaria`, `Features of littoral sediment`, `Artificial littoral coarse sediment`, `Artificial littoral mud`, `Artificial littoral sand`, `Artificial littoral muddy sand`, `Artificial littoral mixed sediments`, `Artificial littoral seagrass`, `Artificial littoral biogenic reefs`, `Littoral sand`, `Littoral muddy sand`, `Artificial hard structures`, `Artificial features of hard structures`, `Artificial hard structures with integrated greening of grey infrastructure (IGGI)`, `Watercourse footprint` | `No` |
-| `Coastal sand dunes`, `Limestone pavement`, `Blanket bog` | `Yes` |
-| `Urban tree`, `Rural tree`, `Fens (upland and lowland)`, `Lowland raised bog`, `Felled`, `Lowland beech and yew woodland`, `Lowland mixed deciduous woodland`, `Native pine woodlands`, `Other coniferous woodland`, `Other Scot's pine woodland`, `Other woodland; broadleaved`, `Other woodland; mixed`, `Upland birchwoods`, `Upland mixed ashwoods`, `Upland oakwood`, `Wet woodland`, `Wood-pasture and parkland`, `Replacement for felled woodland`, `Saltmarshes and saline reedbeds`, `Artificial saltmarshes and saline reedbeds` | `Yes`, `No` |
+**Allowed: `Yes`**, when Baseline Habitat Type is one of these 3:
+
+- `Blanket bog`
+- `Coastal sand dunes`
+- `Limestone pavement`
+
+**Allowed: `Yes`, `No`**, when Baseline Habitat Type is one of these 20:
+
+- `Artificial saltmarshes and saline reedbeds`
+- `Felled`
+- `Fens (upland and lowland)`
+- `Lowland beech and yew woodland`
+- `Lowland mixed deciduous woodland`
+- `Lowland raised bog`
+- `Native pine woodlands`
+- `Other coniferous woodland`
+- `Other Scot's pine woodland`
+- `Other woodland; broadleaved`
+- `Other woodland; mixed`
+- `Replacement for felled woodland`
+- `Rural tree`
+- `Saltmarshes and saline reedbeds`
+- `Upland birchwoods`
+- `Upland mixed ashwoods`
+- `Upland oakwood`
+- `Urban tree`
+- `Wet woodland`
+- `Wood-pasture and parkland`
+
+**Allowed: `No`**, when Baseline Habitat Type is one of these 110:
+
+- `Actively worked sand pit quarry or open cast mine`
+- `Allotments`
+- `Aquifer fed naturally fluctuating water bodies`
+- `Arable field margins cultivated annually`
+- `Arable field margins game bird mix`
+- `Arable field margins pollen and nectar`
+- `Arable field margins tussocky`
+- `Artificial features of hard structures`
+- `Artificial hard structures`
+- `Artificial hard structures with integrated greening of grey infrastructure (IGGI)`
+- `Artificial littoral biogenic reefs`
+- `Artificial littoral coarse sediment`
+- `Artificial littoral mixed sediments`
+- `Artificial littoral mud`
+- `Artificial littoral muddy sand`
+- `Artificial littoral sand`
+- `Artificial littoral seagrass`
+- `Artificial unvegetated, unsealed surface`
+- `Bare ground`
+- `Biodiverse green roof`
+- `Bioswale`
+- `Blackthorn scrub`
+- `Bracken`
+- `Bramble scrub`
+- `Built linear features`
+- `Calaminarian grasslands`
+- `Cemeteries and churchyards`
+- `Cereal crops`
+- `Coastal lagoons`
+- `Coastal vegetated shingle`
+- `Depressions on peat substrates (H7150)`
+- `Developed land; sealed surface`
+- `Dunes with sea buckthorn (H2160)`
+- `Facade-bound green wall`
+- `Features of littoral rock`
+- `Features of littoral rock - on peat, clay or chalk`
+- `Features of littoral sediment`
+- `Floodplain wetland mosaic and CFGM`
+- `Gorse scrub`
+- `Ground based green wall`
+- `Ground level planters`
+- `Hawthorn scrub`
+- `Hazel scrub`
+- `High alkalinity lakes`
+- `High energy littoral rock`
+- `High energy littoral rock - on peat, clay or chalk`
+- `Horticulture`
+- `Inland rock outcrop and scree habitats`
+- `Intensive green roof`
+- `Intensive orchards`
+- `Introduced shrub`
+- `Littoral biogenic reefs - Mussels`
+- `Littoral biogenic reefs - Sabellaria`
+- `Littoral coarse sediment`
+- `Littoral mixed sediments`
+- `Littoral mud`
+- `Littoral muddy sand`
+- `Littoral sand`
+- `Littoral seagrass`
+- `Littoral seagrass on peat, clay or chalk`
+- `Low alkalinity lakes`
+- `Low energy littoral rock`
+- `Low energy littoral rock - on peat, clay or chalk`
+- `Lowland calcareous grassland`
+- `Lowland dry acid grassland`
+- `Lowland heathland`
+- `Lowland meadows`
+- `Maritime cliff and slopes`
+- `Marl lakes`
+- `Mixed scrub`
+- `Moderate alkalinity lakes`
+- `Moderate energy littoral rock`
+- `Moderate energy littoral rock - on peat, clay or chalk`
+- `Modified grassland`
+- `Mountain heaths and willow scrub`
+- `Non-cereal crops`
+- `Oceanic valley mire[1] (D2.1)`
+- `Open mosaic habitats on previously developed land`
+- `Ornamental lake or pond`
+- `Other green roof`
+- `Other inland rock and scree`
+- `Other lowland acid grassland`
+- `Other neutral grassland`
+- `Other sea buckthorn scrub`
+- `Peat lakes`
+- `Ponds (non-priority habitat)`
+- `Ponds (priority habitat)`
+- `Purple moor grass and rush pastures`
+- `Rain garden`
+- `Reedbeds`
+- `Reservoirs`
+- `Rhododendron scrub`
+- `Ruderal/Ephemeral`
+- `Sustainable drainage system`
+- `Tall forbs`
+- `Tall herb communities (H6430)`
+- `Temporary grass and clover leys`
+- `Temporary lakes ponds and pools (H3170)`
+- `Traditional orchards`
+- `Transition mires and quaking bogs (H7140)`
+- `Unvegetated garden`
+- `Upland acid grassland`
+- `Upland calcareous grassland`
+- `Upland hay meadows`
+- `Upland heathland`
+- `Vacant or derelict land`
+- `Vegetated garden`
+- `Watercourse footprint`
+- `Willow scrub`
+- `Winter stubble`
 
 ### Habitat Options- post
 
 Used by: Area Habitats Post-Intervention / Proposed Habitat Type, by Proposed Broad Habitat Type.
 
-| Proposed Broad Habitat Type | Allowed values |
-| --- | --- |
-| `Cropland` | `Arable field margins cultivated annually`, `Arable field margins game bird mix`, `Arable field margins pollen and nectar`, `Arable field margins tussocky`, `Cereal crops`, `Winter stubble`, `Horticulture`, `Intensive orchards`, `Non-cereal crops`, `Temporary grass and clover leys` |
-| `Grassland` | `Traditional orchards`, `Bracken`, `Floodplain wetland mosaic and CFGM`, `Lowland calcareous grassland`, `Lowland dry acid grassland`, `Lowland meadows`, `Modified grassland`, `Other lowland acid grassland`, `Other neutral grassland`, `Tall herb communities (H6430)`, `Upland acid grassland`, `Upland calcareous grassland`, `Upland hay meadows` |
-| `Heathland and shrub` | `Blackthorn scrub`, `Bramble scrub`, `Gorse scrub`, `Hawthorn scrub`, `Hazel scrub`, `Lowland heathland`, `Mixed scrub`, `Mountain heaths and willow scrub`, `Rhododendron scrub`, `Dunes with sea buckthorn (H2160)`, `Other sea buckthorn scrub`, `Upland heathland`, `Willow scrub` |
-| `Lakes` | `Aquifer fed naturally fluctuating water bodies`, `Ornamental lake or pond`, `High alkalinity lakes`, `Low alkalinity lakes`, `Marl lakes`, `Moderate alkalinity lakes`, `Peat lakes`, `Ponds (priority habitat)`, `Ponds (non-priority habitat)`, `Reservoirs`, `Temporary lakes ponds and pools (H3170)` |
-| `Sparsely vegetated land` | `Calaminarian grasslands`, `Coastal sand dunes`, `Coastal vegetated shingle`, `Ruderal/Ephemeral`, `Tall forbs`, `Inland rock outcrop and scree habitats`, `Limestone pavement`, `Maritime cliff and slopes`, `Other inland rock and scree` |
-| `Urban` | `Allotments`, `Artificial unvegetated, unsealed surface`, `Bare ground`, `Bioswale`, `Biodiverse green roof`, `Built linear features`, `Cemeteries and churchyards`, `Developed land; sealed surface`, `Other green roof`, `Ground level planters`, `Intensive green roof`, `Introduced shrub`, `Open mosaic habitats on previously developed land`, `Rain garden`, `Actively worked sand pit quarry or open cast mine`, `Sustainable drainage system`, `Unvegetated garden`, `Vacant or derelict land`, `Vegetated garden` |
-| `Wetland` | `Blanket bog`, `Depressions on peat substrates (H7150)`, `Fens (upland and lowland)`, `Lowland raised bog`, `Oceanic valley mire[1] (D2.1)`, `Purple moor grass and rush pastures`, `Reedbeds`, `Transition mires and quaking bogs (H7140)` |
-| `Woodland and forest` | `Lowland beech and yew woodland`, `Lowland mixed deciduous woodland`, `Native pine woodlands`, `Other coniferous woodland`, `Other Scot's pine woodland`, `Other woodland; broadleaved`, `Other woodland; mixed`, `Upland birchwoods`, `Upland mixed ashwoods`, `Upland oakwood`, `Wet woodland`, `Wood-pasture and parkland`, `Replacement for felled woodland` |
-| `Coastal lagoons` | `Coastal lagoons` |
-| `Rocky shore` | `High energy littoral rock`, `High energy littoral rock - on peat, clay or chalk`, `Moderate energy littoral rock`, `Moderate energy littoral rock - on peat, clay or chalk`, `Low energy littoral rock`, `Low energy littoral rock - on peat, clay or chalk`, `Features of littoral rock`, `Features of littoral rock - on peat, clay or chalk` |
-| `Coastal saltmarsh` | `Saltmarshes and saline reedbeds`, `Artificial saltmarshes and saline reedbeds` |
-| `Intertidal sediment` | `Littoral coarse sediment`, `Littoral mud`, `Littoral mixed sediments`, `Littoral seagrass`, `Littoral seagrass on peat, clay or chalk`, `Littoral biogenic reefs - Mussels`, `Littoral biogenic reefs - Sabellaria`, `Features of littoral sediment`, `Artificial littoral coarse sediment`, `Artificial littoral mud`, `Artificial littoral sand`, `Artificial littoral muddy sand`, `Artificial littoral mixed sediments`, `Artificial littoral seagrass`, `Artificial littoral biogenic reefs`, `Littoral sand`, `Littoral muddy sand` |
-| `Watercourse footprint` | `Watercourse footprint` |
+**When Proposed Broad Habitat Type is `Coastal lagoons`**, allowed:
+
+- `Coastal lagoons`
+
+**When Proposed Broad Habitat Type is `Coastal saltmarsh`**, allowed:
+
+- `Saltmarshes and saline reedbeds`
+- `Artificial saltmarshes and saline reedbeds`
+
+**When Proposed Broad Habitat Type is `Cropland`**, allowed:
+
+- `Arable field margins cultivated annually`
+- `Arable field margins game bird mix`
+- `Arable field margins pollen and nectar`
+- `Arable field margins tussocky`
+- `Cereal crops`
+- `Winter stubble`
+- `Horticulture`
+- `Intensive orchards`
+- `Non-cereal crops`
+- `Temporary grass and clover leys`
+
+**When Proposed Broad Habitat Type is `Grassland`**, allowed:
+
+- `Traditional orchards`
+- `Bracken`
+- `Floodplain wetland mosaic and CFGM`
+- `Lowland calcareous grassland`
+- `Lowland dry acid grassland`
+- `Lowland meadows`
+- `Modified grassland`
+- `Other lowland acid grassland`
+- `Other neutral grassland`
+- `Tall herb communities (H6430)`
+- `Upland acid grassland`
+- `Upland calcareous grassland`
+- `Upland hay meadows`
+
+**When Proposed Broad Habitat Type is `Heathland and shrub`**, allowed:
+
+- `Blackthorn scrub`
+- `Bramble scrub`
+- `Gorse scrub`
+- `Hawthorn scrub`
+- `Hazel scrub`
+- `Lowland heathland`
+- `Mixed scrub`
+- `Mountain heaths and willow scrub`
+- `Rhododendron scrub`
+- `Dunes with sea buckthorn (H2160)`
+- `Other sea buckthorn scrub`
+- `Upland heathland`
+- `Willow scrub`
+
+**When Proposed Broad Habitat Type is `Intertidal sediment`**, allowed:
+
+- `Littoral coarse sediment`
+- `Littoral mud`
+- `Littoral mixed sediments`
+- `Littoral seagrass`
+- `Littoral seagrass on peat, clay or chalk`
+- `Littoral biogenic reefs - Mussels`
+- `Littoral biogenic reefs - Sabellaria`
+- `Features of littoral sediment`
+- `Artificial littoral coarse sediment`
+- `Artificial littoral mud`
+- `Artificial littoral sand`
+- `Artificial littoral muddy sand`
+- `Artificial littoral mixed sediments`
+- `Artificial littoral seagrass`
+- `Artificial littoral biogenic reefs`
+- `Littoral sand`
+- `Littoral muddy sand`
+
+**When Proposed Broad Habitat Type is `Lakes`**, allowed:
+
+- `Aquifer fed naturally fluctuating water bodies`
+- `Ornamental lake or pond`
+- `High alkalinity lakes`
+- `Low alkalinity lakes`
+- `Marl lakes`
+- `Moderate alkalinity lakes`
+- `Peat lakes`
+- `Ponds (priority habitat)`
+- `Ponds (non-priority habitat)`
+- `Reservoirs`
+- `Temporary lakes ponds and pools (H3170)`
+
+**When Proposed Broad Habitat Type is `Rocky shore`**, allowed:
+
+- `High energy littoral rock`
+- `High energy littoral rock - on peat, clay or chalk`
+- `Moderate energy littoral rock`
+- `Moderate energy littoral rock - on peat, clay or chalk`
+- `Low energy littoral rock`
+- `Low energy littoral rock - on peat, clay or chalk`
+- `Features of littoral rock`
+- `Features of littoral rock - on peat, clay or chalk`
+
+**When Proposed Broad Habitat Type is `Sparsely vegetated land`**, allowed:
+
+- `Calaminarian grasslands`
+- `Coastal sand dunes`
+- `Coastal vegetated shingle`
+- `Ruderal/Ephemeral`
+- `Tall forbs`
+- `Inland rock outcrop and scree habitats`
+- `Limestone pavement`
+- `Maritime cliff and slopes`
+- `Other inland rock and scree`
+
+**When Proposed Broad Habitat Type is `Urban`**, allowed:
+
+- `Allotments`
+- `Artificial unvegetated, unsealed surface`
+- `Bare ground`
+- `Bioswale`
+- `Biodiverse green roof`
+- `Built linear features`
+- `Cemeteries and churchyards`
+- `Developed land; sealed surface`
+- `Other green roof`
+- `Ground level planters`
+- `Intensive green roof`
+- `Introduced shrub`
+- `Open mosaic habitats on previously developed land`
+- `Rain garden`
+- `Actively worked sand pit quarry or open cast mine`
+- `Sustainable drainage system`
+- `Unvegetated garden`
+- `Vacant or derelict land`
+- `Vegetated garden`
+
+**When Proposed Broad Habitat Type is `Watercourse footprint`**, allowed:
+
+- `Watercourse footprint`
+
+**When Proposed Broad Habitat Type is `Wetland`**, allowed:
+
+- `Blanket bog`
+- `Depressions on peat substrates (H7150)`
+- `Fens (upland and lowland)`
+- `Lowland raised bog`
+- `Oceanic valley mire[1] (D2.1)`
+- `Purple moor grass and rush pastures`
+- `Reedbeds`
+- `Transition mires and quaking bogs (H7140)`
+
+**When Proposed Broad Habitat Type is `Woodland and forest`**, allowed:
+
+- `Lowland beech and yew woodland`
+- `Lowland mixed deciduous woodland`
+- `Native pine woodlands`
+- `Other coniferous woodland`
+- `Other Scot's pine woodland`
+- `Other woodland; broadleaved`
+- `Other woodland; mixed`
+- `Upland birchwoods`
+- `Upland mixed ashwoods`
+- `Upland oakwood`
+- `Wet woodland`
+- `Wood-pasture and parkland`
+- `Replacement for felled woodland`
 
 ### Habitat Options- pre
 
 Used by: Area Habitats Baseline / Baseline Habitat Type, by Baseline Broad Habitat Type; Area Habitats Post-Intervention / Baseline Habitat Type, by Baseline Broad Habitat Type.
 
-| Baseline Broad Habitat Type | Allowed values |
-| --- | --- |
-| `Cropland` | `Arable field margins cultivated annually`, `Arable field margins game bird mix`, `Arable field margins pollen and nectar`, `Arable field margins tussocky`, `Cereal crops`, `Winter stubble`, `Horticulture`, `Intensive orchards`, `Non-cereal crops`, `Temporary grass and clover leys` |
-| `Grassland` | `Traditional orchards`, `Bracken`, `Floodplain wetland mosaic and CFGM`, `Lowland calcareous grassland`, `Lowland dry acid grassland`, `Lowland meadows`, `Modified grassland`, `Other lowland acid grassland`, `Other neutral grassland`, `Tall herb communities (H6430)`, `Upland acid grassland`, `Upland calcareous grassland`, `Upland hay meadows` |
-| `Heathland and shrub` | `Blackthorn scrub`, `Bramble scrub`, `Gorse scrub`, `Hawthorn scrub`, `Hazel scrub`, `Lowland heathland`, `Mixed scrub`, `Mountain heaths and willow scrub`, `Rhododendron scrub`, `Dunes with sea buckthorn (H2160)`, `Other sea buckthorn scrub`, `Upland heathland`, `Willow scrub` |
-| `Lakes` | `Aquifer fed naturally fluctuating water bodies`, `Ornamental lake or pond`, `High alkalinity lakes`, `Low alkalinity lakes`, `Marl lakes`, `Moderate alkalinity lakes`, `Peat lakes`, `Ponds (priority habitat)`, `Ponds (non-priority habitat)`, `Reservoirs`, `Temporary lakes ponds and pools (H3170)` |
-| `Sparsely vegetated land` | `Calaminarian grasslands`, `Coastal sand dunes`, `Coastal vegetated shingle`, `Ruderal/Ephemeral`, `Tall forbs`, `Inland rock outcrop and scree habitats`, `Limestone pavement`, `Maritime cliff and slopes`, `Other inland rock and scree` |
-| `Urban` | `Allotments`, `Artificial unvegetated, unsealed surface`, `Bare ground`, `Bioswale`, `Biodiverse green roof`, `Built linear features`, `Cemeteries and churchyards`, `Developed land; sealed surface`, `Other green roof`, `Ground level planters`, `Intensive green roof`, `Introduced shrub`, `Open mosaic habitats on previously developed land`, `Rain garden`, `Actively worked sand pit quarry or open cast mine`, `Sustainable drainage system`, `Unvegetated garden`, `Vacant or derelict land`, `Vegetated garden` |
-| `Wetland` | `Blanket bog`, `Depressions on peat substrates (H7150)`, `Fens (upland and lowland)`, `Lowland raised bog`, `Oceanic valley mire[1] (D2.1)`, `Purple moor grass and rush pastures`, `Reedbeds`, `Transition mires and quaking bogs (H7140)` |
-| `Woodland and forest` | `Felled`, `Lowland beech and yew woodland`, `Lowland mixed deciduous woodland`, `Native pine woodlands`, `Other coniferous woodland`, `Other Scot's pine woodland`, `Other woodland; broadleaved`, `Other woodland; mixed`, `Upland birchwoods`, `Upland mixed ashwoods`, `Upland oakwood`, `Wet woodland`, `Wood-pasture and parkland` |
-| `Coastal lagoons` | `Coastal lagoons` |
-| `Rocky shore` | `High energy littoral rock`, `High energy littoral rock - on peat, clay or chalk`, `Moderate energy littoral rock`, `Moderate energy littoral rock - on peat, clay or chalk`, `Low energy littoral rock`, `Low energy littoral rock - on peat, clay or chalk`, `Features of littoral rock`, `Features of littoral rock - on peat, clay or chalk` |
-| `Coastal saltmarsh` | `Saltmarshes and saline reedbeds`, `Artificial saltmarshes and saline reedbeds` |
-| `Intertidal sediment` | `Littoral coarse sediment`, `Littoral mud`, `Littoral mixed sediments`, `Littoral seagrass`, `Littoral seagrass on peat, clay or chalk`, `Littoral biogenic reefs - Mussels`, `Littoral biogenic reefs - Sabellaria`, `Features of littoral sediment`, `Artificial littoral coarse sediment`, `Artificial littoral mud`, `Artificial littoral sand`, `Artificial littoral muddy sand`, `Artificial littoral mixed sediments`, `Artificial littoral seagrass`, `Artificial littoral biogenic reefs`, `Littoral sand`, `Littoral muddy sand` |
-| `Watercourse footprint` | `Watercourse footprint` |
+**When Baseline Broad Habitat Type is `Coastal lagoons`**, allowed:
+
+- `Coastal lagoons`
+
+**When Baseline Broad Habitat Type is `Coastal saltmarsh`**, allowed:
+
+- `Saltmarshes and saline reedbeds`
+- `Artificial saltmarshes and saline reedbeds`
+
+**When Baseline Broad Habitat Type is `Cropland`**, allowed:
+
+- `Arable field margins cultivated annually`
+- `Arable field margins game bird mix`
+- `Arable field margins pollen and nectar`
+- `Arable field margins tussocky`
+- `Cereal crops`
+- `Winter stubble`
+- `Horticulture`
+- `Intensive orchards`
+- `Non-cereal crops`
+- `Temporary grass and clover leys`
+
+**When Baseline Broad Habitat Type is `Grassland`**, allowed:
+
+- `Traditional orchards`
+- `Bracken`
+- `Floodplain wetland mosaic and CFGM`
+- `Lowland calcareous grassland`
+- `Lowland dry acid grassland`
+- `Lowland meadows`
+- `Modified grassland`
+- `Other lowland acid grassland`
+- `Other neutral grassland`
+- `Tall herb communities (H6430)`
+- `Upland acid grassland`
+- `Upland calcareous grassland`
+- `Upland hay meadows`
+
+**When Baseline Broad Habitat Type is `Heathland and shrub`**, allowed:
+
+- `Blackthorn scrub`
+- `Bramble scrub`
+- `Gorse scrub`
+- `Hawthorn scrub`
+- `Hazel scrub`
+- `Lowland heathland`
+- `Mixed scrub`
+- `Mountain heaths and willow scrub`
+- `Rhododendron scrub`
+- `Dunes with sea buckthorn (H2160)`
+- `Other sea buckthorn scrub`
+- `Upland heathland`
+- `Willow scrub`
+
+**When Baseline Broad Habitat Type is `Intertidal sediment`**, allowed:
+
+- `Littoral coarse sediment`
+- `Littoral mud`
+- `Littoral mixed sediments`
+- `Littoral seagrass`
+- `Littoral seagrass on peat, clay or chalk`
+- `Littoral biogenic reefs - Mussels`
+- `Littoral biogenic reefs - Sabellaria`
+- `Features of littoral sediment`
+- `Artificial littoral coarse sediment`
+- `Artificial littoral mud`
+- `Artificial littoral sand`
+- `Artificial littoral muddy sand`
+- `Artificial littoral mixed sediments`
+- `Artificial littoral seagrass`
+- `Artificial littoral biogenic reefs`
+- `Littoral sand`
+- `Littoral muddy sand`
+
+**When Baseline Broad Habitat Type is `Lakes`**, allowed:
+
+- `Aquifer fed naturally fluctuating water bodies`
+- `Ornamental lake or pond`
+- `High alkalinity lakes`
+- `Low alkalinity lakes`
+- `Marl lakes`
+- `Moderate alkalinity lakes`
+- `Peat lakes`
+- `Ponds (priority habitat)`
+- `Ponds (non-priority habitat)`
+- `Reservoirs`
+- `Temporary lakes ponds and pools (H3170)`
+
+**When Baseline Broad Habitat Type is `Rocky shore`**, allowed:
+
+- `High energy littoral rock`
+- `High energy littoral rock - on peat, clay or chalk`
+- `Moderate energy littoral rock`
+- `Moderate energy littoral rock - on peat, clay or chalk`
+- `Low energy littoral rock`
+- `Low energy littoral rock - on peat, clay or chalk`
+- `Features of littoral rock`
+- `Features of littoral rock - on peat, clay or chalk`
+
+**When Baseline Broad Habitat Type is `Sparsely vegetated land`**, allowed:
+
+- `Calaminarian grasslands`
+- `Coastal sand dunes`
+- `Coastal vegetated shingle`
+- `Ruderal/Ephemeral`
+- `Tall forbs`
+- `Inland rock outcrop and scree habitats`
+- `Limestone pavement`
+- `Maritime cliff and slopes`
+- `Other inland rock and scree`
+
+**When Baseline Broad Habitat Type is `Urban`**, allowed:
+
+- `Allotments`
+- `Artificial unvegetated, unsealed surface`
+- `Bare ground`
+- `Bioswale`
+- `Biodiverse green roof`
+- `Built linear features`
+- `Cemeteries and churchyards`
+- `Developed land; sealed surface`
+- `Other green roof`
+- `Ground level planters`
+- `Intensive green roof`
+- `Introduced shrub`
+- `Open mosaic habitats on previously developed land`
+- `Rain garden`
+- `Actively worked sand pit quarry or open cast mine`
+- `Sustainable drainage system`
+- `Unvegetated garden`
+- `Vacant or derelict land`
+- `Vegetated garden`
+
+**When Baseline Broad Habitat Type is `Watercourse footprint`**, allowed:
+
+- `Watercourse footprint`
+
+**When Baseline Broad Habitat Type is `Wetland`**, allowed:
+
+- `Blanket bog`
+- `Depressions on peat substrates (H7150)`
+- `Fens (upland and lowland)`
+- `Lowland raised bog`
+- `Oceanic valley mire[1] (D2.1)`
+- `Purple moor grass and rush pastures`
+- `Reedbeds`
+- `Transition mires and quaking bogs (H7140)`
+
+**When Baseline Broad Habitat Type is `Woodland and forest`**, allowed:
+
+- `Felled`
+- `Lowland beech and yew woodland`
+- `Lowland mixed deciduous woodland`
+- `Native pine woodlands`
+- `Other coniferous woodland`
+- `Other Scot's pine woodland`
+- `Other woodland; broadleaved`
+- `Other woodland; mixed`
+- `Upland birchwoods`
+- `Upland mixed ashwoods`
+- `Upland oakwood`
+- `Wet woodland`
+- `Wood-pasture and parkland`
 
 ### Habitat Proposed Broad Options
 
@@ -478,7 +1041,7 @@ For Area Habitats Post-Intervention / Proposed Broad Habitat Type, by Baseline B
 | `Urban` | `Retained` | `Urban` |
 | `Wetland` | `Retained` | `Wetland` |
 | `Woodland and forest` | `Retained` | `Woodland and forest` |
-| `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal sediment`, `Intertidal hard structures`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` | `Enhanced` | `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` |
+| `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal hard structures`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` | `Enhanced` | `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` |
 | `Watercourse footprint` | `Created` | `Watercourse footprint`, `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` |
 | `Watercourse footprint` | `Retained` | `Watercourse footprint` |
 | `Watercourse footprint` | `Enhanced` | `Watercourse footprint` |
@@ -488,10 +1051,10 @@ For Vertical Area Habitats Post-Intervention / Proposed Broad Habitat Type, by B
 
 | Baseline Broad Habitat Type | Retention Category | Allowed values |
 | --- | --- | --- |
-| `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal hard structures`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest`, `Watercourse footprint`, blank | `Created` | `Intertidal hard structures`, `Urban` |
+| blank, `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal hard structures`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Watercourse footprint`, `Wetland`, `Woodland and forest` | `Created` | `Intertidal hard structures`, `Urban` |
 | `Intertidal hard structures` | `Retained` | `Intertidal hard structures` |
 | `Urban` | `Retained` | `Urban` |
-| `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal sediment`, `Intertidal hard structures`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` | `Enhanced` | `Intertidal hard structures`, `Urban` |
+| `Coastal lagoons`, `Coastal saltmarsh`, `Cropland`, `Grassland`, `Heathland and shrub`, `Intertidal hard structures`, `Intertidal sediment`, `Lakes`, `Rocky shore`, `Sparsely vegetated land`, `Urban`, `Wetland`, `Woodland and forest` | `Enhanced` | `Intertidal hard structures`, `Urban` |
 
 ### Habitats Spatial Risk
 
@@ -503,11 +1066,29 @@ Allowed values: `N/A`.
 
 Used by: Hedgerows Baseline / Baseline Condition, by Baseline Hedge Type; Hedgerows Post-Intervention / Baseline Condition, by Baseline Hedge Type; Hedgerows Post-Intervention / Proposed Condition, by Proposed Hedge Type.
 
-| Hedge Type | Allowed values |
-| --- | --- |
-| `Non-native and ornamental hedgerow` | `Poor` |
-| `Line of trees`, `Line of trees - associated with bank or ditch`, `Ecologically valuable line of trees`, `Ecologically valuable line of trees - associated with bank or ditch`, `Native hedgerow`, `Native hedgerow - associated with bank or ditch`, `Native hedgerow with trees`, `Native hedgerow with trees - associated with bank or ditch`, `Species-rich native hedgerow`, `Species-rich native hedgerow - associated with bank or ditch`, `Species-rich native hedgerow with trees`, `Species-rich native hedgerow with trees - associated with bank or ditch` | `Good`, `Moderate`, `Poor` |
-| `To be created`, `N/A` | `N/A` |
+**Allowed: `Poor`**, when Hedge Type is:
+
+- `Non-native and ornamental hedgerow`
+
+**Allowed: `N/A`**, when Hedge Type is one of these 2:
+
+- `N/A`
+- `To be created`
+
+**Allowed: `Good`, `Moderate`, `Poor`**, when Hedge Type is one of these 12:
+
+- `Ecologically valuable line of trees`
+- `Ecologically valuable line of trees - associated with bank or ditch`
+- `Line of trees`
+- `Line of trees - associated with bank or ditch`
+- `Native hedgerow`
+- `Native hedgerow - associated with bank or ditch`
+- `Native hedgerow with trees`
+- `Native hedgerow with trees - associated with bank or ditch`
+- `Species-rich native hedgerow`
+- `Species-rich native hedgerow - associated with bank or ditch`
+- `Species-rich native hedgerow with trees`
+- `Species-rich native hedgerow with trees - associated with bank or ditch`
 
 ### Hedgerow Habitat Options - post
 
@@ -561,10 +1142,25 @@ Used by: Hedgerows Post-Intervention / Proposed Hedge Type, by Baseline Hedge Ty
 
 Used by: Hedgerows Post-Intervention / Retention Category, by Baseline Hedge Type.
 
-| Baseline Hedge Type | Allowed values |
-| --- | --- |
-| blank | `Created` |
-| `Non-native and ornamental hedgerow`, `Line of trees`, `Line of trees - associated with bank or ditch`, `Ecologically valuable line of trees`, `Ecologically valuable line of trees - associated with bank or ditch`, `Native hedgerow`, `Native hedgerow - associated with bank or ditch`, `Native hedgerow with trees`, `Native hedgerow with trees - associated with bank or ditch`, `Species-rich native hedgerow`, `Species-rich native hedgerow - associated with bank or ditch`, `Species-rich native hedgerow with trees`, `Species-rich native hedgerow with trees - associated with bank or ditch` | `Created`, `Retained`, `Enhanced` |
+**Allowed: `Created`**, when Baseline Hedge Type is:
+
+- blank
+
+**Allowed: `Created`, `Retained`, `Enhanced`**, when Baseline Hedge Type is one of these 13:
+
+- `Ecologically valuable line of trees`
+- `Ecologically valuable line of trees - associated with bank or ditch`
+- `Line of trees`
+- `Line of trees - associated with bank or ditch`
+- `Native hedgerow`
+- `Native hedgerow - associated with bank or ditch`
+- `Native hedgerow with trees`
+- `Native hedgerow with trees - associated with bank or ditch`
+- `Non-native and ornamental hedgerow`
+- `Species-rich native hedgerow`
+- `Species-rich native hedgerow - associated with bank or ditch`
+- `Species-rich native hedgerow with trees`
+- `Species-rich native hedgerow with trees - associated with bank or ditch`
 
 ### Hedgerow Spatial Risk
 
@@ -585,7 +1181,7 @@ Used by: Individual Trees Post-Intervention / Proposed Condition, by Baseline Co
 | Baseline Condition | Retention Category | Allowed values |
 | --- | --- | --- |
 | `Good` | `Retained` | `Good` |
-| `N/A` or blank, `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` | `Created` | `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` |
+| `Fairly Good`, `Fairly Poor`, `Good`, `Moderate`, `N/A` or blank, `Poor` | `Created` | `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` |
 | `Fairly Good` | `Retained` | `Fairly Good` |
 | `Moderate` | `Retained` | `Moderate` |
 | `Fairly Poor` | `Retained` | `Fairly Poor` |
@@ -603,10 +1199,17 @@ Allowed values: `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor`.
 
 For Individual Trees Post-Intervention / Baseline Condition, by Category:
 
-| Category | Allowed values |
-| --- | --- |
-| `Existing` | `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` |
-| `Newly Planted` | `N/A` |
+**When Category is `Existing`**, allowed:
+
+- `Good`
+- `Fairly Good`
+- `Moderate`
+- `Fairly Poor`
+- `Poor`
+
+**When Category is `Newly Planted`**, allowed:
+
+- `N/A`
 
 ### Individual tree Retention
 
@@ -614,10 +1217,15 @@ For Individual Trees Post-Intervention / Baseline Condition, by Category:
 
 Used by: Individual Trees Post-Intervention / Retention Category, by Category.
 
-| Category | Allowed values |
-| --- | --- |
-| `Newly Planted` | `Created` |
-| `Existing` | `Retained`, `Enhanced`, `Created` |
+**When Category is `Existing`**, allowed:
+
+- `Retained`
+- `Enhanced`
+- `Created`
+
+**When Category is `Newly Planted`**, allowed:
+
+- `Created`
 
 The template also applies this rule, as a QGIS expression: `NOT ("Retention"='Enhanced' AND (coalesce(current_value('Baseline Condition'),'')='Good' OR coalesce(current_value('Irreplaceable Habitat'),'')='Yes'))`
 
@@ -643,10 +1251,14 @@ Allowed values: `Rural tree`, `Urban tree`.
 
 For Individual Trees Post-Intervention / Baseline Rural or Urban Tree, by Category:
 
-| Category | Allowed values |
-| --- | --- |
-| `Newly Planted` | `N/A` |
-| `Existing` | `Rural tree`, `Urban tree` |
+**When Category is `Existing`**, allowed:
+
+- `Rural tree`
+- `Urban tree`
+
+**When Category is `Newly Planted`**, allowed:
+
+- `N/A`
 
 ### Individual tree Size - options
 
@@ -676,10 +1288,16 @@ Allowed values: `Small`, `Medium`, `Large`, `Very large`.
 
 For Individual Trees Post-Intervention / Baseline Tree Size, by Category:
 
-| Category | Allowed values |
-| --- | --- |
-| `Newly Planted` | `N/A` |
-| `Existing` | `Small`, `Medium`, `Large`, `Very large` |
+**When Category is `Existing`**, allowed:
+
+- `Small`
+- `Medium`
+- `Large`
+- `Very large`
+
+**When Category is `Newly Planted`**, allowed:
+
+- `N/A`
 
 ### Individual tree Spatial Risk
 
@@ -715,75 +1333,134 @@ Allowed values: `Native`, `Non-native`.
 
 For Individual Trees Post-Intervention / Baseline Tree Type, by Category:
 
-| Category | Allowed values |
-| --- | --- |
-| `Newly Planted` | `N/A` |
-| `Existing` | `Native`, `Non-native` |
+**When Category is `Existing`**, allowed:
+
+- `Native`
+- `Non-native`
+
+**When Category is `Newly Planted`**, allowed:
+
+- `N/A`
 
 ### Vertical Area Habitat Condition
 
 Used by: Vertical Area Habitats Baseline / Baseline Condition, by Baseline Habitat Type; Vertical Area Habitats Post-Intervention / Baseline Condition, by Baseline Habitat Type; Vertical Area Habitats Post-Intervention / Proposed Condition, by Proposed Habitat Type.
 
-| Habitat Type | Allowed values |
-| --- | --- |
-| `Artificial features of hard structures`, `Artificial hard structures`, `Artificial hard structures with integrated greening of grey infrastructure (IGGI)`, `Facade-bound green wall`, `Ground based green wall` | `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` |
+**Allowed: `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor`**, when Habitat Type is one of these 5:
+
+- `Artificial features of hard structures`
+- `Artificial hard structures`
+- `Artificial hard structures with integrated greening of grey infrastructure (IGGI)`
+- `Facade-bound green wall`
+- `Ground based green wall`
 
 ### Vertical Area Habitat Options- post
 
 Used by: Vertical Area Habitats Post-Intervention / Proposed Habitat Type, by Proposed Broad Habitat Type.
 
-| Proposed Broad Habitat Type | Allowed values |
-| --- | --- |
-| `Intertidal hard structures` | `Artificial hard structures`, `Artificial features of hard structures`, `Artificial hard structures with integrated greening of grey infrastructure (IGGI)` |
-| `Urban` | `Facade-bound green wall`, `Ground based green wall` |
+**When Proposed Broad Habitat Type is `Intertidal hard structures`**, allowed:
+
+- `Artificial hard structures`
+- `Artificial features of hard structures`
+- `Artificial hard structures with integrated greening of grey infrastructure (IGGI)`
+
+**When Proposed Broad Habitat Type is `Urban`**, allowed:
+
+- `Facade-bound green wall`
+- `Ground based green wall`
 
 ### Vertical Area Habitat Options- pre
 
 Used by: Vertical Area Habitats Baseline / Baseline Habitat Type, by Baseline Broad Habitat Type; Vertical Area Habitats Post-Intervention / Baseline Habitat Type, by Baseline Broad Habitat Type.
 
-| Baseline Broad Habitat Type | Allowed values |
-| --- | --- |
-| `Intertidal hard structures` | `Artificial hard structures`, `Artificial features of hard structures`, `Artificial hard structures with integrated greening of grey infrastructure (IGGI)` |
-| `Urban` | `Facade-bound green wall`, `Ground based green wall` |
+**When Baseline Broad Habitat Type is `Intertidal hard structures`**, allowed:
+
+- `Artificial hard structures`
+- `Artificial features of hard structures`
+- `Artificial hard structures with integrated greening of grey infrastructure (IGGI)`
+
+**When Baseline Broad Habitat Type is `Urban`**, allowed:
+
+- `Facade-bound green wall`
+- `Ground based green wall`
 
 ### Riparian Encroachment
 
 Used by: Watercourses Baseline / Baseline Encroachment into riparian zone, by Baseline River Type; Watercourses Post-Intervention / Baseline Encroachment into riparian zone, by Baseline River Type; Watercourses Post-Intervention / Proposed Encroachment into riparian zone, by Proposed River Type.
 
-| River Type | Allowed values |
-| --- | --- |
-| `Canals`, `Ditches`, `Other rivers and streams`, `Priority habitat` | `Major/Major`, `Major/Minor`, `Major/Moderate`, `Major/No Encroachment`, `Moderate/ Minor`, `Moderate/ Moderate`, `Moderate/ No Encroachment`, `Minor/ Minor`, `Minor/ No Encroachment`, `No Encroachment/ No Encroachment` |
-| `Culvert` | `N/A - Culvert` |
-| `To be created`, `N/A` | `N/A` |
+**When River Type is `Canals`, `Ditches`, `Other rivers and streams`, `Priority habitat`**, allowed:
+
+- `Major/Major`
+- `Major/Minor`
+- `Major/Moderate`
+- `Major/No Encroachment`
+- `Moderate/ Minor`
+- `Moderate/ Moderate`
+- `Moderate/ No Encroachment`
+- `Minor/ Minor`
+- `Minor/ No Encroachment`
+- `No Encroachment/ No Encroachment`
+
+**When River Type is `Culvert`**, allowed:
+
+- `N/A - Culvert`
+
+**When River Type is `N/A`, `To be created`**, allowed:
+
+- `N/A`
 
 ### Watercourse Condition
 
 Used by: Watercourses Baseline / Baseline Condition, by Baseline River Type; Watercourses Post-Intervention / Baseline Condition, by Baseline River Type; Watercourses Post-Intervention / Proposed Condition, by Proposed River Type.
 
-| River Type | Allowed values |
-| --- | --- |
-| `Canals`, `Ditches`, `Other rivers and streams`, `Priority habitat` | `Good`, `Fairly Good`, `Moderate`, `Fairly Poor`, `Poor` |
-| `Culvert` | `Poor` |
-| `N/A`, `To be created` | `N/A` |
+**When River Type is `Canals`, `Ditches`, `Other rivers and streams`, `Priority habitat`**, allowed:
+
+- `Good`
+- `Fairly Good`
+- `Moderate`
+- `Fairly Poor`
+- `Poor`
+
+**When River Type is `Culvert`**, allowed:
+
+- `Poor`
+
+**When River Type is `N/A`, `To be created`**, allowed:
+
+- `N/A`
 
 ### Watercourse Encroachment
 
 Used by: Watercourses Baseline / Baseline Encroachment into Watercourse, by Baseline River Type; Watercourses Post-Intervention / Baseline Encroachment into Watercourse, by Baseline River Type; Watercourses Post-Intervention / Proposed Encroachment into Watercourse, by Proposed River Type.
 
-| River Type | Allowed values |
-| --- | --- |
-| `Canals`, `Ditches`, `Other rivers and streams`, `Priority habitat` | `No Encroachment`, `Minor`, `Major` |
-| `Culvert` | `N/A - Culvert` |
-| `To be created`, `N/A` | `N/A` |
+**Allowed: `N/A - Culvert`**, when River Type is:
+
+- `Culvert`
+
+**Allowed: `N/A`**, when River Type is one of these 2:
+
+- `N/A`
+- `To be created`
+
+**Allowed: `No Encroachment`, `Minor`, `Major`**, when River Type is one of these 4:
+
+- `Canals`
+- `Ditches`
+- `Other rivers and streams`
+- `Priority habitat`
 
 ### Watercourse Enhancement Options
 
 Used by: Watercourses Post-Intervention / Enhancement Type, by Retention Category.
 
-| Retention Category | Allowed values |
-| --- | --- |
-| `Created`, `Retained` | `N/A` |
-| `Enhanced` | `Standard Enhancement`, `Enhanced by Realignment` |
+**Allowed: `Standard Enhancement`, `Enhanced by Realignment`**, when Retention Category is:
+
+- `Enhanced`
+
+**Allowed: `N/A`**, when Retention Category is one of these 2:
+
+- `Created`
+- `Retained`
 
 ### Watercourse Habitat Options - post
 
@@ -814,10 +1491,17 @@ Allowed values: `Low`, `High`.
 
 Used by: Watercourses Post-Intervention / Retention Category, by Baseline River Type.
 
-| Baseline River Type | Allowed values |
-| --- | --- |
-| blank | `Created` |
-| `Canals`, `Culvert`, `Ditches`, `Other rivers and streams`, `Priority habitat` | `Retained`, `Enhanced`, `Created` |
+**Allowed: `Created`**, when Baseline River Type is:
+
+- blank
+
+**Allowed: `Retained`, `Enhanced`, `Created`**, when Baseline River Type is one of these 5:
+
+- `Canals`
+- `Culvert`
+- `Ditches`
+- `Other rivers and streams`
+- `Priority habitat`
 
 ### Watercourse Spatial Risk
 
