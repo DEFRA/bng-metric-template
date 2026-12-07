@@ -220,15 +220,46 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertIn(
             "\n```sh\nnpm install github:DEFRA/bng-library\n```\n", section)
 
-    def test_a_list_is_headed_by_its_name_and_names_its_file(self):
+    def test_a_list_is_headed_by_its_name_and_columns_point_at_it(self):
         markdown = gpkg_spec.render_markdown(self.spec)
         path = "CSV References/Hedgerows/Hedgerow Condition.csv"
-        self.assertNotIn(f"### {path}", markdown)
-        heading = markdown.index("### Hedgerow Condition\n")
-        self.assertIn(f"Template file: `{path}`.",
-                      markdown[heading:heading + 200])
-        self.assertIn("| List Hedgerow Condition, column `Condition`;",
-                      markdown)
+        self.assertNotIn(path, markdown)
+        self.assertIn("### Hedgerow Condition\n", markdown)
+        self.assertIn("| Allowed values: Hedgerow Condition; depends on "
+                      "Baseline Hedge Type |", markdown)
+
+    def test_allowed_values_follow_the_columns_they_depend_on(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Habitat Irreplaceable\n")
+        section = markdown[heading:markdown.index("\n### ", heading + 1)]
+        self.assertIn("| Baseline Habitat Type | Allowed values |", section)
+        self.assertIn("`Coastal sand dunes`, `Limestone pavement`, "
+                      "`Blanket bog` | `Yes` |", section)
+        both = next(line for line in section.splitlines()
+                    if "`Wet woodland`" in line)
+        self.assertTrue(both.endswith("| `Yes`, `No` |"))
+        self.assertEqual(3, section.count("\n| `"))
+
+    def test_the_json_keeps_each_list_s_rows_and_its_allowed_values(self):
+        described = next(
+            entry for entry in self.spec["lists"]
+            if entry["list"].endswith("Habitat Irreplaceable.csv"))
+        self.assertIn(["Wet woodland", "Yes"], described["rows"])
+        self.assertIn(["Wet woodland", "No"], described["rows"])
+        use = described["uses"][0]
+        self.assertEqual(["Baseline Habitat Type"], use["dependsOn"])
+        group = next(group for group in use["groups"]
+                     if "Wet woodland" in group["when"][0])
+        self.assertEqual(["Yes", "No"], group["values"])
+
+    def test_a_blank_column_the_values_follow_is_shown_as_blank(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Hedgerow Retention Options\n")
+        self.assertIn("| blank | `Created` |",
+                      markdown[heading:heading + 600])
+        heading = markdown.index("### Individual tree Condition - options\n")
+        self.assertIn("| `N/A` or blank, `Good`,",
+                      markdown[heading:heading + 1200])
 
     def test_a_list_s_note_is_shown_under_its_heading_and_in_the_json(self):
         described = next(
@@ -244,7 +275,7 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertEqual(heading + len("### Habitat Irreplaceable\n\n"),
                          markdown.index(quoted))
         self.assertLess(markdown.index(quoted),
-                        markdown.index("Template file:", heading))
+                        markdown.index("Used by:", heading))
 
     def test_a_hash_in_a_code_block_or_a_rule_is_not_a_heading(self):
         self.assertFalse(gpkg_spec.has_heading(

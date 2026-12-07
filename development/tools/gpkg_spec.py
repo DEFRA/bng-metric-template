@@ -47,6 +47,10 @@ sys.path.insert(0, str(PLUGIN_DIR))
 
 import gpkg_common                                             # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import allowed_values                                          # noqa: E402
+
 TEMPLATE_DIR = REPO_ROOT / "templates" / "bng-service"
 GPKG_PATH = TEMPLATE_DIR / "Layers" / "BNG Service Layers.gpkg"
 PROJECT_PATH = TEMPLATE_DIR / "BNG Service Habitat Mapping.qgz"
@@ -507,6 +511,40 @@ def check_list_names(paths):
                 "its name")
 
 
+def column_choices(table, lists):
+    """Every value each drop-down column of a table can hold: a fixed list's
+    values, or every value its list stores."""
+    choices = {}
+    for column in table["columns"]:
+        drop_down = column["dropDown"]
+        if not drop_down:
+            continue
+        if drop_down["kind"] == "fixed list":
+            choices[column["name"]] = [value["stored"]
+                                       for value in drop_down["values"]]
+        elif drop_down["kind"] == "list":
+            described = lists[drop_down["list"]]
+            at = described["columns"].index(drop_down["storedColumn"])
+            choices[column["name"]] = [row[at] for row in described["rows"]]
+    return choices
+
+
+def add_allowed_values(described, uses, choices):
+    """Give a list, for each drop-down that reads it, the values it allows
+    for the feature's other columns (allowed_values.py). choices maps each
+    table to column_choices of it."""
+    described["uses"] = []
+    for use in uses:
+        try:
+            allowed = allowed_values.allowed_values(
+                described, use, choices[use["table"]])
+        except allowed_values.FilterError as error:
+            raise SpecError(f"{use['table']} / {use['column']}: its "
+                            f"drop-down's filter: {error}") from error
+        described["uses"].append(
+            {"table": use["table"], "column": use["column"], **allowed})
+
+
 def collect_lists(tables):
     uses = {}
     for table in tables:
@@ -517,7 +555,13 @@ def collect_lists(tables):
                     dict(drop_down, table=table["name"],
                          column=column["name"]))
     check_list_names(uses)
-    return [describe_list(path, uses[path]) for path in sorted(uses)]
+    described = {path: describe_list(path, uses[path])
+                 for path in sorted(uses)}
+    choices = {table["name"]: column_choices(table, described)
+               for table in tables}
+    for path, entry in described.items():
+        add_allowed_values(entry, uses[path], choices)
+    return list(described.values())
 
 
 def has_heading(text):
@@ -687,8 +731,7 @@ def drop_down_text(column):
     if drop_down["kind"] == "fixed list":
         return ", ".join(code(value["stored"])
                          for value in drop_down["values"])
-    text = (f"List {list_name(drop_down['list'])}, "
-            f"column {code(drop_down['storedColumn'])}")
+    text = f"Allowed values: {list_name(drop_down['list'])}"
     if drop_down["dependsOn"]:
         text += "; depends on " + ", ".join(drop_down["dependsOn"])
     return text
@@ -743,16 +786,73 @@ def note_md(text):
     return [f"> {line}".rstrip() for line in text.splitlines()] + [""]
 
 
+def value_md(value):
+    return "blank" if value in (None, "") else code(value)
+
+
+def when_md(value, blank_as):
+    """A value of a column the allowed values follow."""
+    if value is not None and value == blank_as:
+        return f"{code(value)} or blank"
+    return value_md(value)
+
+
+def use_md(use):
+    by = f", by {' and '.join(use['dependsOn'])}" if use["dependsOn"] else ""
+    return f"{use['table']} / {use['column']}{by}"
+
+
+def views(uses):
+    """A list's drop-downs, those that allow the same values together."""
+    found = {}
+    for use in uses:
+        same = json.dumps([use["groups"], use["rule"], len(use["dependsOn"]),
+                           [use["blankAs"].get(name)
+                            for name in use["dependsOn"]]])
+        found.setdefault(same, []).append(use)
+    return list(found.values())
+
+
+def view_md(uses):
+    """The values the drop-downs of one view allow: a line, or a table of
+    the values allowed for each of the columns they follow."""
+    first = uses[0]
+    if not first["dependsOn"]:
+        values = first["groups"][0]["values"] if first["groups"] else []
+        lines = ["Allowed values: "
+                 + ", ".join(value_md(value) for value in values) + ".", ""]
+    else:
+        headings = allowed_values.shared_names(
+            [use["dependsOn"] for use in uses])
+        blank_as = [first["blankAs"].get(name) for name in first["dependsOn"]]
+        rows = []
+        for group in first["groups"]:
+            firsts, *rest = group["when"]
+            rows.append([
+                ", ".join(when_md(value, blank_as[0]) for value in firsts),
+                *(when_md(value, blank) for value, blank
+                  in zip(rest, blank_as[1:])),
+                ", ".join(value_md(value) for value in group["values"])])
+        lines = [*table_md([*headings, "Allowed values"], rows), ""]
+    if first["rule"]:
+        lines += ["The template also applies this rule, as a QGIS "
+                  f"expression: {code(first['rule'])}", ""]
+    return lines
+
+
 def list_md(described):
-    stored = ", ".join(code(name) for name in described["storedColumns"])
     notes = described.get("notes")
-    return [f"### {list_name(described['list'])}", "",
-            *(note_md(notes) if notes else []),
-            f"Template file: {code(described['list'])}. "
-            f"Stored column: {stored}. "
-            f"Used by: {'; '.join(described['usedBy'])}.", "",
-            *table_md([code(name) for name in described["columns"]],
-                      described["rows"]), ""]
+    lines = [f"### {list_name(described['list'])}", "",
+             *(note_md(notes) if notes else [])]
+    found = views(described["uses"])
+    if len(found) == 1:
+        lines += [f"Used by: {'; '.join(use_md(use) for use in found[0])}.",
+                  "", *view_md(found[0])]
+        return lines
+    for uses in found:
+        lines += [f"For {'; '.join(use_md(use) for use in uses)}:", "",
+                  *view_md(uses)]
+    return lines
 
 
 def version_md(record):
@@ -853,22 +953,27 @@ def render_markdown(spec):
         "**May be blank**: no when the file or the template requires a "
         "value. **Default**: a fixed value, or one the template works out "
         "(its expression is in the JSON). **Drop-down**: the values a fixed "
-        "list offers, or the list, under Drop-down lists, that a value "
-        "comes from; a list that depends on another column offers only the "
-        "rows that match it (its filter is in the JSON).", "",
+        "list offers, or the section, under Allowed values, that gives the "
+        "values the column allows, and the columns they depend on (the "
+        "template's filter is in the JSON).", "",
     ]
     for table in spec["tables"]:
         lines += columns_md(table)
-    lines += ["## Drop-down lists", "",
-              "The lists that drop-downs read their values from, each named "
-              "by its CSV file in the template's "
-              f"{code(LIST_FOLDER)} folder. The files are not part of the "
-              "GeoPackage format: a column holds the value from its list's "
-              "stored column, as text, and nothing else of the list.", "",
-              "Each list shows only the columns a drop-down stores, shows or "
-              "filters on, and each row once. A drop-down that depends on "
-              "another column offers only the rows that match that column's "
-              "value in the same feature.", ""]
+    lines += ["## Allowed values", "",
+              "A column with a drop-down holds one of the values below, as "
+              "text. Each section is named in the Drop-down column of the "
+              "tables above, and says which columns it is used by.", "",
+              "Where the values depend on other columns of the same feature, "
+              "a table gives the values allowed for each of theirs. Where it "
+              "allows more than one, the surveyor chooses. Where it allows "
+              "one, the column must hold it, and the template fills it in. "
+              "Blank means the column the values follow is blank.", "",
+              "A file should hold a value allowed for its feature's other "
+              "columns. The BNG service refuses a file with a value that is "
+              "not in its column's list at all.", "",
+              f"{code(f'spec/{JSON_NAME}')} holds each list as the template "
+              "keeps it, one row for each value it offers, and these values "
+              "as its uses.", ""]
     for described in spec["lists"]:
         lines += list_md(described)
     lines += ["## Extensions", "",

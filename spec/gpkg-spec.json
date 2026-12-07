@@ -8707,6 +8707,539 @@
           "N/A - Other"
         ]
       ],
+      "uses": [
+        {
+          "table": "Area Habitats Baseline",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Allotments",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Artificial littoral biogenic reefs",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral mud",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral sand",
+                  "Artificial littoral seagrass",
+                  "Artificial saltmarshes and saline reedbeds",
+                  "Bare ground",
+                  "Bioswale",
+                  "Blackthorn scrub",
+                  "Blanket bog",
+                  "Biodiverse green roof",
+                  "Calaminarian grasslands",
+                  "Cemeteries and churchyards",
+                  "Coastal lagoons",
+                  "Coastal sand dunes",
+                  "Coastal vegetated shingle",
+                  "Depressions on peat substrates (H7150)",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Features of littoral sediment",
+                  "Fens (upland and lowland)",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "High alkalinity lakes",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Inland rock outcrop and scree habitats",
+                  "Intensive green roof",
+                  "Limestone pavement",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Littoral coarse sediment",
+                  "Littoral mixed sediments",
+                  "Littoral mud",
+                  "Littoral muddy sand",
+                  "Littoral sand",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Low alkalinity lakes",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Lowland beech and yew woodland",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland heathland",
+                  "Lowland meadows",
+                  "Lowland mixed deciduous woodland",
+                  "Lowland raised bog",
+                  "Maritime cliff and slopes",
+                  "Marl lakes",
+                  "Mixed scrub",
+                  "Moderate alkalinity lakes",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Modified grassland",
+                  "Mountain heaths and willow scrub",
+                  "Native pine woodlands",
+                  "Open mosaic habitats on previously developed land",
+                  "Ornamental lake or pond",
+                  "Other coniferous woodland",
+                  "Other inland rock and scree",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Peat lakes",
+                  "Ponds (non-priority habitat)",
+                  "Ponds (priority habitat)",
+                  "Purple moor grass and rush pastures",
+                  "Rain garden",
+                  "Reedbeds",
+                  "Reservoirs",
+                  "Ruderal/Ephemeral",
+                  "Saltmarshes and saline reedbeds",
+                  "Sustainable drainage system",
+                  "Tall forbs",
+                  "Tall herb communities (H6430)",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Traditional orchards",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Upland acid grassland",
+                  "Upland birchwoods",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Upland heathland",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Vacant or derelict land",
+                  "Wet woodland",
+                  "Willow scrub",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Wood-pasture and parkland"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Felled",
+                  "Replacement for felled woodland"
+                ]
+              ],
+              "values": [
+                "Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Artificial unvegetated, unsealed surface",
+                  "Built linear features",
+                  "Developed land; sealed surface",
+                  "Unvegetated garden",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "N/A - Other"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Other sea buckthorn scrub",
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Bracken",
+                  "Bramble scrub",
+                  "Other green roof",
+                  "Ground level planters",
+                  "Introduced shrub",
+                  "Rhododendron scrub",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Vegetated garden"
+                ]
+              ],
+              "values": [
+                "Condition Assessment N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Allotments",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Artificial littoral biogenic reefs",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral mud",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral sand",
+                  "Artificial littoral seagrass",
+                  "Artificial saltmarshes and saline reedbeds",
+                  "Bare ground",
+                  "Bioswale",
+                  "Blackthorn scrub",
+                  "Blanket bog",
+                  "Biodiverse green roof",
+                  "Calaminarian grasslands",
+                  "Cemeteries and churchyards",
+                  "Coastal lagoons",
+                  "Coastal sand dunes",
+                  "Coastal vegetated shingle",
+                  "Depressions on peat substrates (H7150)",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Features of littoral sediment",
+                  "Fens (upland and lowland)",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "High alkalinity lakes",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Inland rock outcrop and scree habitats",
+                  "Intensive green roof",
+                  "Limestone pavement",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Littoral coarse sediment",
+                  "Littoral mixed sediments",
+                  "Littoral mud",
+                  "Littoral muddy sand",
+                  "Littoral sand",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Low alkalinity lakes",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Lowland beech and yew woodland",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland heathland",
+                  "Lowland meadows",
+                  "Lowland mixed deciduous woodland",
+                  "Lowland raised bog",
+                  "Maritime cliff and slopes",
+                  "Marl lakes",
+                  "Mixed scrub",
+                  "Moderate alkalinity lakes",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Modified grassland",
+                  "Mountain heaths and willow scrub",
+                  "Native pine woodlands",
+                  "Open mosaic habitats on previously developed land",
+                  "Ornamental lake or pond",
+                  "Other coniferous woodland",
+                  "Other inland rock and scree",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Peat lakes",
+                  "Ponds (non-priority habitat)",
+                  "Ponds (priority habitat)",
+                  "Purple moor grass and rush pastures",
+                  "Rain garden",
+                  "Reedbeds",
+                  "Reservoirs",
+                  "Ruderal/Ephemeral",
+                  "Saltmarshes and saline reedbeds",
+                  "Sustainable drainage system",
+                  "Tall forbs",
+                  "Tall herb communities (H6430)",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Traditional orchards",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Upland acid grassland",
+                  "Upland birchwoods",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Upland heathland",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Vacant or derelict land",
+                  "Wet woodland",
+                  "Willow scrub",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Wood-pasture and parkland"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Felled",
+                  "Replacement for felled woodland"
+                ]
+              ],
+              "values": [
+                "Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Artificial unvegetated, unsealed surface",
+                  "Built linear features",
+                  "Developed land; sealed surface",
+                  "Unvegetated garden",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "N/A - Other"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Other sea buckthorn scrub",
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Bracken",
+                  "Bramble scrub",
+                  "Other green roof",
+                  "Ground level planters",
+                  "Introduced shrub",
+                  "Rhododendron scrub",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Vegetated garden"
+                ]
+              ],
+              "values": [
+                "Condition Assessment N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Proposed Condition",
+          "dependsOn": [
+            "Proposed Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Allotments",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Artificial littoral biogenic reefs",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral mud",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral sand",
+                  "Artificial littoral seagrass",
+                  "Artificial saltmarshes and saline reedbeds",
+                  "Bare ground",
+                  "Bioswale",
+                  "Blackthorn scrub",
+                  "Blanket bog",
+                  "Biodiverse green roof",
+                  "Calaminarian grasslands",
+                  "Cemeteries and churchyards",
+                  "Coastal lagoons",
+                  "Coastal sand dunes",
+                  "Coastal vegetated shingle",
+                  "Depressions on peat substrates (H7150)",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Features of littoral sediment",
+                  "Fens (upland and lowland)",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "High alkalinity lakes",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Inland rock outcrop and scree habitats",
+                  "Intensive green roof",
+                  "Limestone pavement",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Littoral coarse sediment",
+                  "Littoral mixed sediments",
+                  "Littoral mud",
+                  "Littoral muddy sand",
+                  "Littoral sand",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Low alkalinity lakes",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Lowland beech and yew woodland",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland heathland",
+                  "Lowland meadows",
+                  "Lowland mixed deciduous woodland",
+                  "Lowland raised bog",
+                  "Maritime cliff and slopes",
+                  "Marl lakes",
+                  "Mixed scrub",
+                  "Moderate alkalinity lakes",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Modified grassland",
+                  "Mountain heaths and willow scrub",
+                  "Native pine woodlands",
+                  "Open mosaic habitats on previously developed land",
+                  "Ornamental lake or pond",
+                  "Other coniferous woodland",
+                  "Other inland rock and scree",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Peat lakes",
+                  "Ponds (non-priority habitat)",
+                  "Ponds (priority habitat)",
+                  "Purple moor grass and rush pastures",
+                  "Rain garden",
+                  "Reedbeds",
+                  "Reservoirs",
+                  "Ruderal/Ephemeral",
+                  "Saltmarshes and saline reedbeds",
+                  "Sustainable drainage system",
+                  "Tall forbs",
+                  "Tall herb communities (H6430)",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Traditional orchards",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Upland acid grassland",
+                  "Upland birchwoods",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Upland heathland",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Vacant or derelict land",
+                  "Wet woodland",
+                  "Willow scrub",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Wood-pasture and parkland"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Felled",
+                  "Replacement for felled woodland"
+                ]
+              ],
+              "values": [
+                "Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Artificial unvegetated, unsealed surface",
+                  "Built linear features",
+                  "Developed land; sealed surface",
+                  "Unvegetated garden",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "N/A - Other"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Other sea buckthorn scrub",
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Bracken",
+                  "Bramble scrub",
+                  "Other green roof",
+                  "Ground level planters",
+                  "Introduced shrub",
+                  "Rhododendron scrub",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Vegetated garden"
+                ]
+              ],
+              "values": [
+                "Condition Assessment N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -9338,7 +9871,697 @@
           "No"
         ]
       ],
-      "notes": "A habitat has one row for each answer it allows. Where it has two rows, `Yes` and `No`, the user chooses: woodland, for example, may or may not be ancient. Where it has one row, the template fills that answer in, as for `Limestone pavement` (always `Yes`) or `Modified grassland` (always `No`)."
+      "uses": [
+        {
+          "table": "Area Habitats Baseline",
+          "column": "Irreplaceable Habitat",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Traditional orchards",
+                  "Bracken",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland meadows",
+                  "Modified grassland",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Tall herb communities (H6430)",
+                  "Upland acid grassland",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Blackthorn scrub",
+                  "Bramble scrub",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "Lowland heathland",
+                  "Mixed scrub",
+                  "Mountain heaths and willow scrub",
+                  "Rhododendron scrub",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Other sea buckthorn scrub",
+                  "Willow scrub",
+                  "Upland heathland",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Ornamental lake or pond",
+                  "High alkalinity lakes",
+                  "Low alkalinity lakes",
+                  "Marl lakes",
+                  "Moderate alkalinity lakes",
+                  "Peat lakes",
+                  "Ponds (priority habitat)",
+                  "Ponds (non-priority habitat)",
+                  "Reservoirs",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Calaminarian grasslands",
+                  "Coastal vegetated shingle",
+                  "Ruderal/Ephemeral",
+                  "Tall forbs",
+                  "Inland rock outcrop and scree habitats",
+                  "Maritime cliff and slopes",
+                  "Other inland rock and scree",
+                  "Allotments",
+                  "Artificial unvegetated, unsealed surface",
+                  "Bioswale",
+                  "Intensive green roof",
+                  "Built linear features",
+                  "Cemeteries and churchyards",
+                  "Developed land; sealed surface",
+                  "Other green roof",
+                  "Facade-bound green wall",
+                  "Ground based green wall",
+                  "Ground level planters",
+                  "Biodiverse green roof",
+                  "Introduced shrub",
+                  "Open mosaic habitats on previously developed land",
+                  "Rain garden",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Sustainable drainage system",
+                  "Unvegetated garden",
+                  "Vacant or derelict land",
+                  "Bare ground",
+                  "Vegetated garden",
+                  "Depressions on peat substrates (H7150)",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Purple moor grass and rush pastures",
+                  "Reedbeds",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Coastal lagoons",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Littoral coarse sediment",
+                  "Littoral mud",
+                  "Littoral mixed sediments",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Features of littoral sediment",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mud",
+                  "Artificial littoral sand",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral seagrass",
+                  "Artificial littoral biogenic reefs",
+                  "Littoral sand",
+                  "Littoral muddy sand",
+                  "Artificial hard structures",
+                  "Artificial features of hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "No"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal sand dunes",
+                  "Limestone pavement",
+                  "Blanket bog"
+                ]
+              ],
+              "values": [
+                "Yes"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree",
+                  "Rural tree",
+                  "Fens (upland and lowland)",
+                  "Lowland raised bog",
+                  "Felled",
+                  "Lowland beech and yew woodland",
+                  "Lowland mixed deciduous woodland",
+                  "Native pine woodlands",
+                  "Other coniferous woodland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Upland birchwoods",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Wet woodland",
+                  "Wood-pasture and parkland",
+                  "Replacement for felled woodland",
+                  "Saltmarshes and saline reedbeds",
+                  "Artificial saltmarshes and saline reedbeds"
+                ]
+              ],
+              "values": [
+                "Yes",
+                "No"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Irreplaceable Habitat",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Traditional orchards",
+                  "Bracken",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland meadows",
+                  "Modified grassland",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Tall herb communities (H6430)",
+                  "Upland acid grassland",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Blackthorn scrub",
+                  "Bramble scrub",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "Lowland heathland",
+                  "Mixed scrub",
+                  "Mountain heaths and willow scrub",
+                  "Rhododendron scrub",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Other sea buckthorn scrub",
+                  "Willow scrub",
+                  "Upland heathland",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Ornamental lake or pond",
+                  "High alkalinity lakes",
+                  "Low alkalinity lakes",
+                  "Marl lakes",
+                  "Moderate alkalinity lakes",
+                  "Peat lakes",
+                  "Ponds (priority habitat)",
+                  "Ponds (non-priority habitat)",
+                  "Reservoirs",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Calaminarian grasslands",
+                  "Coastal vegetated shingle",
+                  "Ruderal/Ephemeral",
+                  "Tall forbs",
+                  "Inland rock outcrop and scree habitats",
+                  "Maritime cliff and slopes",
+                  "Other inland rock and scree",
+                  "Allotments",
+                  "Artificial unvegetated, unsealed surface",
+                  "Bioswale",
+                  "Intensive green roof",
+                  "Built linear features",
+                  "Cemeteries and churchyards",
+                  "Developed land; sealed surface",
+                  "Other green roof",
+                  "Facade-bound green wall",
+                  "Ground based green wall",
+                  "Ground level planters",
+                  "Biodiverse green roof",
+                  "Introduced shrub",
+                  "Open mosaic habitats on previously developed land",
+                  "Rain garden",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Sustainable drainage system",
+                  "Unvegetated garden",
+                  "Vacant or derelict land",
+                  "Bare ground",
+                  "Vegetated garden",
+                  "Depressions on peat substrates (H7150)",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Purple moor grass and rush pastures",
+                  "Reedbeds",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Coastal lagoons",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Littoral coarse sediment",
+                  "Littoral mud",
+                  "Littoral mixed sediments",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Features of littoral sediment",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mud",
+                  "Artificial littoral sand",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral seagrass",
+                  "Artificial littoral biogenic reefs",
+                  "Littoral sand",
+                  "Littoral muddy sand",
+                  "Artificial hard structures",
+                  "Artificial features of hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "No"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal sand dunes",
+                  "Limestone pavement",
+                  "Blanket bog"
+                ]
+              ],
+              "values": [
+                "Yes"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree",
+                  "Rural tree",
+                  "Fens (upland and lowland)",
+                  "Lowland raised bog",
+                  "Felled",
+                  "Lowland beech and yew woodland",
+                  "Lowland mixed deciduous woodland",
+                  "Native pine woodlands",
+                  "Other coniferous woodland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Upland birchwoods",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Wet woodland",
+                  "Wood-pasture and parkland",
+                  "Replacement for felled woodland",
+                  "Saltmarshes and saline reedbeds",
+                  "Artificial saltmarshes and saline reedbeds"
+                ]
+              ],
+              "values": [
+                "Yes",
+                "No"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Baseline",
+          "column": "Irreplaceable Habitat",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Traditional orchards",
+                  "Bracken",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland meadows",
+                  "Modified grassland",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Tall herb communities (H6430)",
+                  "Upland acid grassland",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Blackthorn scrub",
+                  "Bramble scrub",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "Lowland heathland",
+                  "Mixed scrub",
+                  "Mountain heaths and willow scrub",
+                  "Rhododendron scrub",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Other sea buckthorn scrub",
+                  "Willow scrub",
+                  "Upland heathland",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Ornamental lake or pond",
+                  "High alkalinity lakes",
+                  "Low alkalinity lakes",
+                  "Marl lakes",
+                  "Moderate alkalinity lakes",
+                  "Peat lakes",
+                  "Ponds (priority habitat)",
+                  "Ponds (non-priority habitat)",
+                  "Reservoirs",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Calaminarian grasslands",
+                  "Coastal vegetated shingle",
+                  "Ruderal/Ephemeral",
+                  "Tall forbs",
+                  "Inland rock outcrop and scree habitats",
+                  "Maritime cliff and slopes",
+                  "Other inland rock and scree",
+                  "Allotments",
+                  "Artificial unvegetated, unsealed surface",
+                  "Bioswale",
+                  "Intensive green roof",
+                  "Built linear features",
+                  "Cemeteries and churchyards",
+                  "Developed land; sealed surface",
+                  "Other green roof",
+                  "Facade-bound green wall",
+                  "Ground based green wall",
+                  "Ground level planters",
+                  "Biodiverse green roof",
+                  "Introduced shrub",
+                  "Open mosaic habitats on previously developed land",
+                  "Rain garden",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Sustainable drainage system",
+                  "Unvegetated garden",
+                  "Vacant or derelict land",
+                  "Bare ground",
+                  "Vegetated garden",
+                  "Depressions on peat substrates (H7150)",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Purple moor grass and rush pastures",
+                  "Reedbeds",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Coastal lagoons",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Littoral coarse sediment",
+                  "Littoral mud",
+                  "Littoral mixed sediments",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Features of littoral sediment",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mud",
+                  "Artificial littoral sand",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral seagrass",
+                  "Artificial littoral biogenic reefs",
+                  "Littoral sand",
+                  "Littoral muddy sand",
+                  "Artificial hard structures",
+                  "Artificial features of hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "No"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal sand dunes",
+                  "Limestone pavement",
+                  "Blanket bog"
+                ]
+              ],
+              "values": [
+                "Yes"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree",
+                  "Rural tree",
+                  "Fens (upland and lowland)",
+                  "Lowland raised bog",
+                  "Felled",
+                  "Lowland beech and yew woodland",
+                  "Lowland mixed deciduous woodland",
+                  "Native pine woodlands",
+                  "Other coniferous woodland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Upland birchwoods",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Wet woodland",
+                  "Wood-pasture and parkland",
+                  "Replacement for felled woodland",
+                  "Saltmarshes and saline reedbeds",
+                  "Artificial saltmarshes and saline reedbeds"
+                ]
+              ],
+              "values": [
+                "Yes",
+                "No"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Irreplaceable Habitat",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Arable field margins cultivated annually",
+                  "Arable field margins game bird mix",
+                  "Arable field margins pollen and nectar",
+                  "Arable field margins tussocky",
+                  "Cereal crops",
+                  "Winter stubble",
+                  "Horticulture",
+                  "Intensive orchards",
+                  "Non-cereal crops",
+                  "Temporary grass and clover leys",
+                  "Traditional orchards",
+                  "Bracken",
+                  "Floodplain wetland mosaic and CFGM",
+                  "Lowland calcareous grassland",
+                  "Lowland dry acid grassland",
+                  "Lowland meadows",
+                  "Modified grassland",
+                  "Other lowland acid grassland",
+                  "Other neutral grassland",
+                  "Tall herb communities (H6430)",
+                  "Upland acid grassland",
+                  "Upland calcareous grassland",
+                  "Upland hay meadows",
+                  "Blackthorn scrub",
+                  "Bramble scrub",
+                  "Gorse scrub",
+                  "Hawthorn scrub",
+                  "Hazel scrub",
+                  "Lowland heathland",
+                  "Mixed scrub",
+                  "Mountain heaths and willow scrub",
+                  "Rhododendron scrub",
+                  "Dunes with sea buckthorn (H2160)",
+                  "Other sea buckthorn scrub",
+                  "Willow scrub",
+                  "Upland heathland",
+                  "Aquifer fed naturally fluctuating water bodies",
+                  "Ornamental lake or pond",
+                  "High alkalinity lakes",
+                  "Low alkalinity lakes",
+                  "Marl lakes",
+                  "Moderate alkalinity lakes",
+                  "Peat lakes",
+                  "Ponds (priority habitat)",
+                  "Ponds (non-priority habitat)",
+                  "Reservoirs",
+                  "Temporary lakes ponds and pools (H3170)",
+                  "Calaminarian grasslands",
+                  "Coastal vegetated shingle",
+                  "Ruderal/Ephemeral",
+                  "Tall forbs",
+                  "Inland rock outcrop and scree habitats",
+                  "Maritime cliff and slopes",
+                  "Other inland rock and scree",
+                  "Allotments",
+                  "Artificial unvegetated, unsealed surface",
+                  "Bioswale",
+                  "Intensive green roof",
+                  "Built linear features",
+                  "Cemeteries and churchyards",
+                  "Developed land; sealed surface",
+                  "Other green roof",
+                  "Facade-bound green wall",
+                  "Ground based green wall",
+                  "Ground level planters",
+                  "Biodiverse green roof",
+                  "Introduced shrub",
+                  "Open mosaic habitats on previously developed land",
+                  "Rain garden",
+                  "Actively worked sand pit quarry or open cast mine",
+                  "Sustainable drainage system",
+                  "Unvegetated garden",
+                  "Vacant or derelict land",
+                  "Bare ground",
+                  "Vegetated garden",
+                  "Depressions on peat substrates (H7150)",
+                  "Oceanic valley mire[1] (D2.1)",
+                  "Purple moor grass and rush pastures",
+                  "Reedbeds",
+                  "Transition mires and quaking bogs (H7140)",
+                  "Coastal lagoons",
+                  "High energy littoral rock",
+                  "High energy littoral rock - on peat, clay or chalk",
+                  "Moderate energy littoral rock",
+                  "Moderate energy littoral rock - on peat, clay or chalk",
+                  "Low energy littoral rock",
+                  "Low energy littoral rock - on peat, clay or chalk",
+                  "Features of littoral rock",
+                  "Features of littoral rock - on peat, clay or chalk",
+                  "Littoral coarse sediment",
+                  "Littoral mud",
+                  "Littoral mixed sediments",
+                  "Littoral seagrass",
+                  "Littoral seagrass on peat, clay or chalk",
+                  "Littoral biogenic reefs - Mussels",
+                  "Littoral biogenic reefs - Sabellaria",
+                  "Features of littoral sediment",
+                  "Artificial littoral coarse sediment",
+                  "Artificial littoral mud",
+                  "Artificial littoral sand",
+                  "Artificial littoral muddy sand",
+                  "Artificial littoral mixed sediments",
+                  "Artificial littoral seagrass",
+                  "Artificial littoral biogenic reefs",
+                  "Littoral sand",
+                  "Littoral muddy sand",
+                  "Artificial hard structures",
+                  "Artificial features of hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "No"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal sand dunes",
+                  "Limestone pavement",
+                  "Blanket bog"
+                ]
+              ],
+              "values": [
+                "Yes"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree",
+                  "Rural tree",
+                  "Fens (upland and lowland)",
+                  "Lowland raised bog",
+                  "Felled",
+                  "Lowland beech and yew woodland",
+                  "Lowland mixed deciduous woodland",
+                  "Native pine woodlands",
+                  "Other coniferous woodland",
+                  "Other Scot's pine woodland",
+                  "Other woodland; broadleaved",
+                  "Other woodland; mixed",
+                  "Upland birchwoods",
+                  "Upland mixed ashwoods",
+                  "Upland oakwood",
+                  "Wet woodland",
+                  "Wood-pasture and parkland",
+                  "Replacement for felled woodland",
+                  "Saltmarshes and saline reedbeds",
+                  "Artificial saltmarshes and saline reedbeds"
+                ]
+              ],
+              "values": [
+                "Yes",
+                "No"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
+      "notes": "Where a habitat type allows both `Yes` and `No`, the surveyor decides for each feature: wet woodland, for example, is irreplaceable only if it is ancient woodland."
     },
     {
       "list": "CSV References/Habitats/Habitat Options- post.csv",
@@ -9853,6 +11076,261 @@
           "Watercourse footprint",
           "Watercourse footprint"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Proposed Habitat Type",
+          "dependsOn": [
+            "Proposed Broad Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Cropland"
+                ]
+              ],
+              "values": [
+                "Arable field margins cultivated annually",
+                "Arable field margins game bird mix",
+                "Arable field margins pollen and nectar",
+                "Arable field margins tussocky",
+                "Cereal crops",
+                "Winter stubble",
+                "Horticulture",
+                "Intensive orchards",
+                "Non-cereal crops",
+                "Temporary grass and clover leys"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Grassland"
+                ]
+              ],
+              "values": [
+                "Traditional orchards",
+                "Bracken",
+                "Floodplain wetland mosaic and CFGM",
+                "Lowland calcareous grassland",
+                "Lowland dry acid grassland",
+                "Lowland meadows",
+                "Modified grassland",
+                "Other lowland acid grassland",
+                "Other neutral grassland",
+                "Tall herb communities (H6430)",
+                "Upland acid grassland",
+                "Upland calcareous grassland",
+                "Upland hay meadows"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Heathland and shrub"
+                ]
+              ],
+              "values": [
+                "Blackthorn scrub",
+                "Bramble scrub",
+                "Gorse scrub",
+                "Hawthorn scrub",
+                "Hazel scrub",
+                "Lowland heathland",
+                "Mixed scrub",
+                "Mountain heaths and willow scrub",
+                "Rhododendron scrub",
+                "Dunes with sea buckthorn (H2160)",
+                "Other sea buckthorn scrub",
+                "Upland heathland",
+                "Willow scrub"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Lakes"
+                ]
+              ],
+              "values": [
+                "Aquifer fed naturally fluctuating water bodies",
+                "Ornamental lake or pond",
+                "High alkalinity lakes",
+                "Low alkalinity lakes",
+                "Marl lakes",
+                "Moderate alkalinity lakes",
+                "Peat lakes",
+                "Ponds (priority habitat)",
+                "Ponds (non-priority habitat)",
+                "Reservoirs",
+                "Temporary lakes ponds and pools (H3170)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Sparsely vegetated land"
+                ]
+              ],
+              "values": [
+                "Calaminarian grasslands",
+                "Coastal sand dunes",
+                "Coastal vegetated shingle",
+                "Ruderal/Ephemeral",
+                "Tall forbs",
+                "Inland rock outcrop and scree habitats",
+                "Limestone pavement",
+                "Maritime cliff and slopes",
+                "Other inland rock and scree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ]
+              ],
+              "values": [
+                "Allotments",
+                "Artificial unvegetated, unsealed surface",
+                "Bare ground",
+                "Bioswale",
+                "Biodiverse green roof",
+                "Built linear features",
+                "Cemeteries and churchyards",
+                "Developed land; sealed surface",
+                "Other green roof",
+                "Ground level planters",
+                "Intensive green roof",
+                "Introduced shrub",
+                "Open mosaic habitats on previously developed land",
+                "Rain garden",
+                "Actively worked sand pit quarry or open cast mine",
+                "Sustainable drainage system",
+                "Unvegetated garden",
+                "Vacant or derelict land",
+                "Vegetated garden"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Wetland"
+                ]
+              ],
+              "values": [
+                "Blanket bog",
+                "Depressions on peat substrates (H7150)",
+                "Fens (upland and lowland)",
+                "Lowland raised bog",
+                "Oceanic valley mire[1] (D2.1)",
+                "Purple moor grass and rush pastures",
+                "Reedbeds",
+                "Transition mires and quaking bogs (H7140)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Woodland and forest"
+                ]
+              ],
+              "values": [
+                "Lowland beech and yew woodland",
+                "Lowland mixed deciduous woodland",
+                "Native pine woodlands",
+                "Other coniferous woodland",
+                "Other Scot's pine woodland",
+                "Other woodland; broadleaved",
+                "Other woodland; mixed",
+                "Upland birchwoods",
+                "Upland mixed ashwoods",
+                "Upland oakwood",
+                "Wet woodland",
+                "Wood-pasture and parkland",
+                "Replacement for felled woodland"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal lagoons"
+                ]
+              ],
+              "values": [
+                "Coastal lagoons"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Rocky shore"
+                ]
+              ],
+              "values": [
+                "High energy littoral rock",
+                "High energy littoral rock - on peat, clay or chalk",
+                "Moderate energy littoral rock",
+                "Moderate energy littoral rock - on peat, clay or chalk",
+                "Low energy littoral rock",
+                "Low energy littoral rock - on peat, clay or chalk",
+                "Features of littoral rock",
+                "Features of littoral rock - on peat, clay or chalk"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal saltmarsh"
+                ]
+              ],
+              "values": [
+                "Saltmarshes and saline reedbeds",
+                "Artificial saltmarshes and saline reedbeds"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Intertidal sediment"
+                ]
+              ],
+              "values": [
+                "Littoral coarse sediment",
+                "Littoral mud",
+                "Littoral mixed sediments",
+                "Littoral seagrass",
+                "Littoral seagrass on peat, clay or chalk",
+                "Littoral biogenic reefs - Mussels",
+                "Littoral biogenic reefs - Sabellaria",
+                "Features of littoral sediment",
+                "Artificial littoral coarse sediment",
+                "Artificial littoral mud",
+                "Artificial littoral sand",
+                "Artificial littoral muddy sand",
+                "Artificial littoral mixed sediments",
+                "Artificial littoral seagrass",
+                "Artificial littoral biogenic reefs",
+                "Littoral sand",
+                "Littoral muddy sand"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "Watercourse footprint"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -10370,6 +11848,514 @@
           "Watercourse footprint",
           "Watercourse footprint"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Area Habitats Baseline",
+          "column": "Baseline Habitat Type",
+          "dependsOn": [
+            "Baseline Broad Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Cropland"
+                ]
+              ],
+              "values": [
+                "Arable field margins cultivated annually",
+                "Arable field margins game bird mix",
+                "Arable field margins pollen and nectar",
+                "Arable field margins tussocky",
+                "Cereal crops",
+                "Winter stubble",
+                "Horticulture",
+                "Intensive orchards",
+                "Non-cereal crops",
+                "Temporary grass and clover leys"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Grassland"
+                ]
+              ],
+              "values": [
+                "Traditional orchards",
+                "Bracken",
+                "Floodplain wetland mosaic and CFGM",
+                "Lowland calcareous grassland",
+                "Lowland dry acid grassland",
+                "Lowland meadows",
+                "Modified grassland",
+                "Other lowland acid grassland",
+                "Other neutral grassland",
+                "Tall herb communities (H6430)",
+                "Upland acid grassland",
+                "Upland calcareous grassland",
+                "Upland hay meadows"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Heathland and shrub"
+                ]
+              ],
+              "values": [
+                "Blackthorn scrub",
+                "Bramble scrub",
+                "Gorse scrub",
+                "Hawthorn scrub",
+                "Hazel scrub",
+                "Lowland heathland",
+                "Mixed scrub",
+                "Mountain heaths and willow scrub",
+                "Rhododendron scrub",
+                "Dunes with sea buckthorn (H2160)",
+                "Other sea buckthorn scrub",
+                "Upland heathland",
+                "Willow scrub"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Lakes"
+                ]
+              ],
+              "values": [
+                "Aquifer fed naturally fluctuating water bodies",
+                "Ornamental lake or pond",
+                "High alkalinity lakes",
+                "Low alkalinity lakes",
+                "Marl lakes",
+                "Moderate alkalinity lakes",
+                "Peat lakes",
+                "Ponds (priority habitat)",
+                "Ponds (non-priority habitat)",
+                "Reservoirs",
+                "Temporary lakes ponds and pools (H3170)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Sparsely vegetated land"
+                ]
+              ],
+              "values": [
+                "Calaminarian grasslands",
+                "Coastal sand dunes",
+                "Coastal vegetated shingle",
+                "Ruderal/Ephemeral",
+                "Tall forbs",
+                "Inland rock outcrop and scree habitats",
+                "Limestone pavement",
+                "Maritime cliff and slopes",
+                "Other inland rock and scree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ]
+              ],
+              "values": [
+                "Allotments",
+                "Artificial unvegetated, unsealed surface",
+                "Bare ground",
+                "Bioswale",
+                "Biodiverse green roof",
+                "Built linear features",
+                "Cemeteries and churchyards",
+                "Developed land; sealed surface",
+                "Other green roof",
+                "Ground level planters",
+                "Intensive green roof",
+                "Introduced shrub",
+                "Open mosaic habitats on previously developed land",
+                "Rain garden",
+                "Actively worked sand pit quarry or open cast mine",
+                "Sustainable drainage system",
+                "Unvegetated garden",
+                "Vacant or derelict land",
+                "Vegetated garden"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Wetland"
+                ]
+              ],
+              "values": [
+                "Blanket bog",
+                "Depressions on peat substrates (H7150)",
+                "Fens (upland and lowland)",
+                "Lowland raised bog",
+                "Oceanic valley mire[1] (D2.1)",
+                "Purple moor grass and rush pastures",
+                "Reedbeds",
+                "Transition mires and quaking bogs (H7140)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Woodland and forest"
+                ]
+              ],
+              "values": [
+                "Felled",
+                "Lowland beech and yew woodland",
+                "Lowland mixed deciduous woodland",
+                "Native pine woodlands",
+                "Other coniferous woodland",
+                "Other Scot's pine woodland",
+                "Other woodland; broadleaved",
+                "Other woodland; mixed",
+                "Upland birchwoods",
+                "Upland mixed ashwoods",
+                "Upland oakwood",
+                "Wet woodland",
+                "Wood-pasture and parkland"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal lagoons"
+                ]
+              ],
+              "values": [
+                "Coastal lagoons"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Rocky shore"
+                ]
+              ],
+              "values": [
+                "High energy littoral rock",
+                "High energy littoral rock - on peat, clay or chalk",
+                "Moderate energy littoral rock",
+                "Moderate energy littoral rock - on peat, clay or chalk",
+                "Low energy littoral rock",
+                "Low energy littoral rock - on peat, clay or chalk",
+                "Features of littoral rock",
+                "Features of littoral rock - on peat, clay or chalk"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal saltmarsh"
+                ]
+              ],
+              "values": [
+                "Saltmarshes and saline reedbeds",
+                "Artificial saltmarshes and saline reedbeds"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Intertidal sediment"
+                ]
+              ],
+              "values": [
+                "Littoral coarse sediment",
+                "Littoral mud",
+                "Littoral mixed sediments",
+                "Littoral seagrass",
+                "Littoral seagrass on peat, clay or chalk",
+                "Littoral biogenic reefs - Mussels",
+                "Littoral biogenic reefs - Sabellaria",
+                "Features of littoral sediment",
+                "Artificial littoral coarse sediment",
+                "Artificial littoral mud",
+                "Artificial littoral sand",
+                "Artificial littoral muddy sand",
+                "Artificial littoral mixed sediments",
+                "Artificial littoral seagrass",
+                "Artificial littoral biogenic reefs",
+                "Littoral sand",
+                "Littoral muddy sand"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "Watercourse footprint"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Baseline Habitat Type",
+          "dependsOn": [
+            "Baseline Broad Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Cropland"
+                ]
+              ],
+              "values": [
+                "Arable field margins cultivated annually",
+                "Arable field margins game bird mix",
+                "Arable field margins pollen and nectar",
+                "Arable field margins tussocky",
+                "Cereal crops",
+                "Winter stubble",
+                "Horticulture",
+                "Intensive orchards",
+                "Non-cereal crops",
+                "Temporary grass and clover leys"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Grassland"
+                ]
+              ],
+              "values": [
+                "Traditional orchards",
+                "Bracken",
+                "Floodplain wetland mosaic and CFGM",
+                "Lowland calcareous grassland",
+                "Lowland dry acid grassland",
+                "Lowland meadows",
+                "Modified grassland",
+                "Other lowland acid grassland",
+                "Other neutral grassland",
+                "Tall herb communities (H6430)",
+                "Upland acid grassland",
+                "Upland calcareous grassland",
+                "Upland hay meadows"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Heathland and shrub"
+                ]
+              ],
+              "values": [
+                "Blackthorn scrub",
+                "Bramble scrub",
+                "Gorse scrub",
+                "Hawthorn scrub",
+                "Hazel scrub",
+                "Lowland heathland",
+                "Mixed scrub",
+                "Mountain heaths and willow scrub",
+                "Rhododendron scrub",
+                "Dunes with sea buckthorn (H2160)",
+                "Other sea buckthorn scrub",
+                "Upland heathland",
+                "Willow scrub"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Lakes"
+                ]
+              ],
+              "values": [
+                "Aquifer fed naturally fluctuating water bodies",
+                "Ornamental lake or pond",
+                "High alkalinity lakes",
+                "Low alkalinity lakes",
+                "Marl lakes",
+                "Moderate alkalinity lakes",
+                "Peat lakes",
+                "Ponds (priority habitat)",
+                "Ponds (non-priority habitat)",
+                "Reservoirs",
+                "Temporary lakes ponds and pools (H3170)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Sparsely vegetated land"
+                ]
+              ],
+              "values": [
+                "Calaminarian grasslands",
+                "Coastal sand dunes",
+                "Coastal vegetated shingle",
+                "Ruderal/Ephemeral",
+                "Tall forbs",
+                "Inland rock outcrop and scree habitats",
+                "Limestone pavement",
+                "Maritime cliff and slopes",
+                "Other inland rock and scree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ]
+              ],
+              "values": [
+                "Allotments",
+                "Artificial unvegetated, unsealed surface",
+                "Bare ground",
+                "Bioswale",
+                "Biodiverse green roof",
+                "Built linear features",
+                "Cemeteries and churchyards",
+                "Developed land; sealed surface",
+                "Other green roof",
+                "Ground level planters",
+                "Intensive green roof",
+                "Introduced shrub",
+                "Open mosaic habitats on previously developed land",
+                "Rain garden",
+                "Actively worked sand pit quarry or open cast mine",
+                "Sustainable drainage system",
+                "Unvegetated garden",
+                "Vacant or derelict land",
+                "Vegetated garden"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Wetland"
+                ]
+              ],
+              "values": [
+                "Blanket bog",
+                "Depressions on peat substrates (H7150)",
+                "Fens (upland and lowland)",
+                "Lowland raised bog",
+                "Oceanic valley mire[1] (D2.1)",
+                "Purple moor grass and rush pastures",
+                "Reedbeds",
+                "Transition mires and quaking bogs (H7140)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Woodland and forest"
+                ]
+              ],
+              "values": [
+                "Felled",
+                "Lowland beech and yew woodland",
+                "Lowland mixed deciduous woodland",
+                "Native pine woodlands",
+                "Other coniferous woodland",
+                "Other Scot's pine woodland",
+                "Other woodland; broadleaved",
+                "Other woodland; mixed",
+                "Upland birchwoods",
+                "Upland mixed ashwoods",
+                "Upland oakwood",
+                "Wet woodland",
+                "Wood-pasture and parkland"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal lagoons"
+                ]
+              ],
+              "values": [
+                "Coastal lagoons"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Rocky shore"
+                ]
+              ],
+              "values": [
+                "High energy littoral rock",
+                "High energy littoral rock - on peat, clay or chalk",
+                "Moderate energy littoral rock",
+                "Moderate energy littoral rock - on peat, clay or chalk",
+                "Low energy littoral rock",
+                "Low energy littoral rock - on peat, clay or chalk",
+                "Features of littoral rock",
+                "Features of littoral rock - on peat, clay or chalk"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal saltmarsh"
+                ]
+              ],
+              "values": [
+                "Saltmarshes and saline reedbeds",
+                "Artificial saltmarshes and saline reedbeds"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Intertidal sediment"
+                ]
+              ],
+              "values": [
+                "Littoral coarse sediment",
+                "Littoral mud",
+                "Littoral mixed sediments",
+                "Littoral seagrass",
+                "Littoral seagrass on peat, clay or chalk",
+                "Littoral biogenic reefs - Mussels",
+                "Littoral biogenic reefs - Sabellaria",
+                "Features of littoral sediment",
+                "Artificial littoral coarse sediment",
+                "Artificial littoral mud",
+                "Artificial littoral sand",
+                "Artificial littoral muddy sand",
+                "Artificial littoral mixed sediments",
+                "Artificial littoral seagrass",
+                "Artificial littoral biogenic reefs",
+                "Littoral sand",
+                "Littoral muddy sand"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Watercourse footprint"
+                ]
+              ],
+              "values": [
+                "Watercourse footprint"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -11964,6 +13950,373 @@
           "Woodland and forest"
         ]
       ],
+      "uses": [
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Proposed Broad Habitat Type",
+          "dependsOn": [
+            "Baseline Broad Habitat Type",
+            "Retention Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Coastal lagoons",
+                  "Coastal saltmarsh",
+                  "Cropland",
+                  "Grassland",
+                  "Heathland and shrub",
+                  "Intertidal hard structures",
+                  "Intertidal sediment",
+                  "Lakes",
+                  "Rocky shore",
+                  "Sparsely vegetated land",
+                  "Urban",
+                  "Wetland",
+                  "Woodland and forest"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Coastal lagoons",
+                "Coastal saltmarsh",
+                "Cropland",
+                "Grassland",
+                "Heathland and shrub",
+                "Intertidal sediment",
+                "Lakes",
+                "Rocky shore",
+                "Sparsely vegetated land",
+                "Urban",
+                "Wetland",
+                "Woodland and forest",
+                "Watercourse footprint"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal lagoons"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Coastal lagoons"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal saltmarsh"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Coastal saltmarsh"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Cropland"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Cropland"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Grassland"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Grassland"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Heathland and shrub"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Heathland and shrub"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Intertidal sediment"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Intertidal sediment"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Lakes"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Lakes"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Rocky shore"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Rocky shore"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Sparsely vegetated land"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Sparsely vegetated land"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Urban"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Wetland"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Wetland"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Woodland and forest"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Woodland and forest"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal lagoons",
+                  "Coastal saltmarsh",
+                  "Cropland",
+                  "Grassland",
+                  "Heathland and shrub",
+                  "Intertidal sediment",
+                  "Intertidal hard structures",
+                  "Lakes",
+                  "Rocky shore",
+                  "Sparsely vegetated land",
+                  "Urban",
+                  "Wetland",
+                  "Woodland and forest"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Coastal lagoons",
+                "Coastal saltmarsh",
+                "Cropland",
+                "Grassland",
+                "Heathland and shrub",
+                "Intertidal sediment",
+                "Lakes",
+                "Rocky shore",
+                "Sparsely vegetated land",
+                "Urban",
+                "Wetland",
+                "Woodland and forest"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Watercourse footprint"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Watercourse footprint",
+                "Coastal lagoons",
+                "Coastal saltmarsh",
+                "Cropland",
+                "Grassland",
+                "Heathland and shrub",
+                "Intertidal sediment",
+                "Lakes",
+                "Rocky shore",
+                "Sparsely vegetated land",
+                "Urban",
+                "Wetland",
+                "Woodland and forest"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Watercourse footprint"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Watercourse footprint"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Watercourse footprint"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Watercourse footprint"
+              ]
+            },
+            {
+              "when": [
+                [
+                  ""
+                ],
+                "Created"
+              ],
+              "values": [
+                "Coastal lagoons",
+                "Coastal saltmarsh",
+                "Cropland",
+                "Grassland",
+                "Heathland and shrub",
+                "Intertidal sediment",
+                "Lakes",
+                "Rocky shore",
+                "Sparsely vegetated land",
+                "Urban",
+                "Watercourse footprint",
+                "Wetland",
+                "Woodland and forest"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Proposed Broad Habitat Type",
+          "dependsOn": [
+            "Baseline Broad Habitat Type",
+            "Retention Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Coastal lagoons",
+                  "Coastal saltmarsh",
+                  "Cropland",
+                  "Grassland",
+                  "Heathland and shrub",
+                  "Intertidal hard structures",
+                  "Intertidal sediment",
+                  "Lakes",
+                  "Rocky shore",
+                  "Sparsely vegetated land",
+                  "Urban",
+                  "Wetland",
+                  "Woodland and forest",
+                  "Watercourse footprint",
+                  ""
+                ],
+                "Created"
+              ],
+              "values": [
+                "Intertidal hard structures",
+                "Urban"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Intertidal hard structures"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Intertidal hard structures"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Urban"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Coastal lagoons",
+                  "Coastal saltmarsh",
+                  "Cropland",
+                  "Grassland",
+                  "Heathland and shrub",
+                  "Intertidal sediment",
+                  "Intertidal hard structures",
+                  "Lakes",
+                  "Rocky shore",
+                  "Sparsely vegetated land",
+                  "Urban",
+                  "Wetland",
+                  "Woodland and forest"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Intertidal hard structures",
+                "Urban"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -12012,6 +14365,38 @@
           "Off-site",
           "Intertidal habitats - Compensation outside Marine Plan Area of impact site and beyond neighbouring Marine Plan Area"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Area Habitats Post-Intervention",
+          "column": "Spatial risk category",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Spatial risk category",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -12186,6 +14571,173 @@
           "N/A",
           "N/A"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Hedgerows Baseline",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline Hedge Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow"
+                ]
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees",
+                  "Line of trees - associated with bank or ditch",
+                  "Ecologically valuable line of trees",
+                  "Ecologically valuable line of trees - associated with bank or ditch",
+                  "Native hedgerow",
+                  "Native hedgerow - associated with bank or ditch",
+                  "Native hedgerow with trees",
+                  "Native hedgerow with trees - associated with bank or ditch",
+                  "Species-rich native hedgerow",
+                  "Species-rich native hedgerow - associated with bank or ditch",
+                  "Species-rich native hedgerow with trees",
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Moderate",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Hedgerows Post-Intervention",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline Hedge Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow"
+                ]
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees",
+                  "Line of trees - associated with bank or ditch",
+                  "Ecologically valuable line of trees",
+                  "Ecologically valuable line of trees - associated with bank or ditch",
+                  "Native hedgerow",
+                  "Native hedgerow - associated with bank or ditch",
+                  "Native hedgerow with trees",
+                  "Native hedgerow with trees - associated with bank or ditch",
+                  "Species-rich native hedgerow",
+                  "Species-rich native hedgerow - associated with bank or ditch",
+                  "Species-rich native hedgerow with trees",
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Moderate",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Hedgerows Post-Intervention",
+          "column": "Proposed Condition",
+          "dependsOn": [
+            "Proposed Hedge Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow"
+                ]
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees",
+                  "Line of trees - associated with bank or ditch",
+                  "Ecologically valuable line of trees",
+                  "Ecologically valuable line of trees - associated with bank or ditch",
+                  "Native hedgerow",
+                  "Native hedgerow - associated with bank or ditch",
+                  "Native hedgerow with trees",
+                  "Native hedgerow with trees - associated with bank or ditch",
+                  "Species-rich native hedgerow",
+                  "Species-rich native hedgerow - associated with bank or ditch",
+                  "Species-rich native hedgerow with trees",
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Moderate",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -12543,6 +15095,515 @@
           ""
         ]
       ],
+      "uses": [
+        {
+          "table": "Hedgerows Post-Intervention",
+          "column": "Proposed Hedge Type",
+          "dependsOn": [
+            "Baseline Hedge Type",
+            "Retention Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "N/A"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Non-native and ornamental hedgerow"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Non-native and ornamental hedgerow"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees - associated with bank or ditch"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Line of trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees - associated with bank or ditch"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Line of trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees - associated with bank or ditch"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Line of trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ecologically valuable line of trees - associated with bank or ditch"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Ecologically valuable line of trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ecologically valuable line of trees - associated with bank or ditch"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Ecologically valuable line of trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ecologically valuable line of trees - associated with bank or ditch"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Ecologically valuable line of trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ecologically valuable line of trees"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Ecologically valuable line of trees",
+                "Ecologically valuable line of trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees",
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ecologically valuable line of trees"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Ecologically valuable line of trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ecologically valuable line of trees"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Ecologically valuable line of trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Line of trees",
+                "Line of trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees",
+                "Native hedgerow with trees - associated with bank or ditch",
+                "Native hedgerow with trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Line of trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Line of trees"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Line of trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow - associated with bank or ditch"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Native hedgerow - associated with bank or ditch",
+                "Species-rich native hedgerow - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow - associated with bank or ditch"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Native hedgerow - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow - associated with bank or ditch"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Native hedgerow - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow with trees - associated with bank or ditch"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Native hedgerow with trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow with trees - associated with bank or ditch"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow with trees - associated with bank or ditch"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow with trees"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Native hedgerow with trees",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Species-rich native hedgerow with trees",
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow with trees"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Native hedgerow with trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow with trees"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Native hedgerow with trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Native hedgerow",
+                "Native hedgerow with trees",
+                "Species-rich native hedgerow",
+                "Species-rich native hedgerow - associated with bank or ditch",
+                "Species-rich native hedgerow with trees",
+                "Species-rich native hedgerow with trees - associated with bank or ditch",
+                "Native hedgerow - associated with bank or ditch",
+                "Native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Native hedgerow"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native hedgerow"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Native hedgerow"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow - associated with bank or ditch"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Species-rich native hedgerow - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow - associated with bank or ditch"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Species-rich native hedgerow - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow - associated with bank or ditch"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Species-rich native hedgerow - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow with trees"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Species-rich native hedgerow with trees",
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow with trees"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Species-rich native hedgerow with trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow with trees"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Species-rich native hedgerow with trees"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Species-rich native hedgerow",
+                "Species-rich native hedgerow with trees",
+                "Species-rich native hedgerow - associated with bank or ditch",
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Species-rich native hedgerow"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Species-rich native hedgerow"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Species-rich native hedgerow"
+              ]
+            },
+            {
+              "when": [
+                [
+                  null
+                ],
+                "Created"
+              ],
+              "values": [
+                "Non-native and ornamental hedgerow",
+                "Line of trees",
+                "Line of trees - associated with bank or ditch",
+                "Ecologically valuable line of trees",
+                "Ecologically valuable line of trees - associated with bank or ditch",
+                "Native hedgerow",
+                "Native hedgerow - associated with bank or ditch",
+                "Native hedgerow with trees",
+                "Native hedgerow with trees - associated with bank or ditch",
+                "Species-rich native hedgerow",
+                "Species-rich native hedgerow - associated with bank or ditch",
+                "Species-rich native hedgerow with trees",
+                "Species-rich native hedgerow with trees - associated with bank or ditch"
+              ]
+            },
+            {
+              "when": [
+                [
+                  ""
+                ],
+                "Created"
+              ],
+              "values": [
+                ""
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -12719,6 +15780,53 @@
           "Enhanced"
         ]
       ],
+      "uses": [
+        {
+          "table": "Hedgerows Post-Intervention",
+          "column": "Retention Category",
+          "dependsOn": [
+            "Baseline Hedge Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  null
+                ]
+              ],
+              "values": [
+                "Created"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Non-native and ornamental hedgerow",
+                  "Line of trees",
+                  "Line of trees - associated with bank or ditch",
+                  "Ecologically valuable line of trees",
+                  "Ecologically valuable line of trees - associated with bank or ditch",
+                  "Native hedgerow",
+                  "Native hedgerow - associated with bank or ditch",
+                  "Native hedgerow with trees",
+                  "Native hedgerow with trees - associated with bank or ditch",
+                  "Species-rich native hedgerow",
+                  "Species-rich native hedgerow - associated with bank or ditch",
+                  "Species-rich native hedgerow with trees",
+                  "Species-rich native hedgerow with trees - associated with bank or ditch"
+                ]
+              ],
+              "values": [
+                "Created",
+                "Retained",
+                "Enhanced"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -12755,6 +15863,23 @@
           "This metric is being used by an off-site provider"
         ]
       ],
+      "uses": [
+        {
+          "table": "Hedgerows Post-Intervention",
+          "column": "Spatial risk category",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -12778,6 +15903,24 @@
           "High",
           "High"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Hedgerows Post-Intervention",
+          "column": "Proposed Strategic Significance",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Low",
+                "High"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -13021,6 +16164,147 @@
           "Fairly Poor"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Proposed Condition",
+          "dependsOn": [
+            "Baseline Condition",
+            "Retention Category"
+          ],
+          "blankAs": {
+            "Baseline Condition": "N/A"
+          },
+          "groups": [
+            {
+              "when": [
+                [
+                  "Good"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A",
+                  "Good",
+                  "Fairly Good",
+                  "Moderate",
+                  "Fairly Poor",
+                  "Poor"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Fairly Good"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Fairly Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Moderate"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Moderate"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Fairly Poor"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Fairly Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Poor"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Fairly Good"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Moderate"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Good",
+                "Fairly Good"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Fairly Poor"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Poor"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13069,6 +16353,62 @@
           "N/A"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Baseline",
+          "column": "Baseline Condition",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Existing"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Newly Planted"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13101,7 +16441,42 @@
           "Created"
         ]
       ],
-      "notes": null
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Retention Category",
+          "dependsOn": [
+            "Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Newly Planted"
+                ]
+              ],
+              "values": [
+                "Created"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Existing"
+                ]
+              ],
+              "values": [
+                "Retained",
+                "Enhanced",
+                "Created"
+              ]
+            }
+          ],
+          "rule": "NOT (\"Retention\"='Enhanced' AND (coalesce(current_value('Baseline Condition'),'')='Good' OR coalesce(current_value('Irreplaceable Habitat'),'')='Yes'))"
+        }
+      ],
+      "notes": "An existing tree in `Good` condition, or one marked irreplaceable (`Irreplaceable Habitat` is `Yes`), cannot be `Enhanced`. The rule below says so in the template's own terms."
     },
     {
       "list": "CSV References/Individual trees/Individual tree Rural or Urban - options.csv",
@@ -13149,6 +16524,100 @@
           "Urban tree"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Proposed Rural or Urban Tree",
+          "dependsOn": [
+            "Baseline Rural or Urban Tree",
+            "Retention Category"
+          ],
+          "blankAs": {
+            "Baseline Rural or Urban Tree": "N/A"
+          },
+          "groups": [
+            {
+              "when": [
+                [
+                  "Rural tree"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Rural tree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Rural tree"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Rural tree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Urban tree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Urban tree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Rural tree",
+                "Urban tree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Rural tree"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Rural tree"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban tree"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Urban tree"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13177,6 +16646,56 @@
           "Existing",
           "Urban tree"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Individual Trees Baseline",
+          "column": "Baseline Rural or Urban Tree",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Rural tree",
+                "Urban tree"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Baseline Rural or Urban Tree",
+          "dependsOn": [
+            "Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Newly Planted"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Existing"
+                ]
+              ],
+              "values": [
+                "Rural tree",
+                "Urban tree"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -13258,6 +16777,168 @@
           "Very large"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Proposed Tree Size",
+          "dependsOn": [
+            "Baseline Tree Size",
+            "Retention Category"
+          ],
+          "blankAs": {
+            "Baseline Tree Size": "N/A"
+          },
+          "groups": [
+            {
+              "when": [
+                [
+                  "Small"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Small"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Small"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Small"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Medium"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Medium"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Medium"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Medium"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Large"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Large"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Large"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Large"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Very large"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Very large"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Very large"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Very large"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Small",
+                "Medium",
+                "Large",
+                "Very large"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Small"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Small"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Medium"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Medium"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Large"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Large"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Very large"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Very large"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13295,6 +16976,60 @@
           "Very large"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Baseline",
+          "column": "Baseline Tree Size",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Small",
+                "Medium",
+                "Large",
+                "Very large"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Baseline Tree Size",
+          "dependsOn": [
+            "Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Newly Planted"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Existing"
+                ]
+              ],
+              "values": [
+                "Small",
+                "Medium",
+                "Large",
+                "Very large"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13331,6 +17066,23 @@
           "This metric is being used by an off-site provider"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Spatial risk category",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13354,6 +17106,24 @@
           "High",
           "High"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Proposed Strategic Significance",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Low",
+                "High"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -13403,6 +17173,100 @@
           "Non-native"
         ]
       ],
+      "uses": [
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Proposed Tree Type",
+          "dependsOn": [
+            "Baseline Tree Type",
+            "Retention Category"
+          ],
+          "blankAs": {
+            "Baseline Tree Type": "N/A"
+          },
+          "groups": [
+            {
+              "when": [
+                [
+                  "Native"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Native"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Native"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Non-native"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Non-native"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Non-native"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Non-native"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Native",
+                "Non-native"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Native"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Native"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Non-native"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Non-native"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13431,6 +17295,56 @@
           "Existing",
           "Non-native"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Individual Trees Baseline",
+          "column": "Baseline Tree Type",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Native",
+                "Non-native"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Individual Trees Post-Intervention",
+          "column": "Baseline Tree Type",
+          "dependsOn": [
+            "Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Newly Planted"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Existing"
+                ]
+              ],
+              "values": [
+                "Native",
+                "Non-native"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -13576,6 +17490,95 @@
           "Poor"
         ]
       ],
+      "uses": [
+        {
+          "table": "Vertical Area Habitats Baseline",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Artificial features of hard structures",
+                  "Artificial hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Facade-bound green wall",
+                  "Ground based green wall"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Artificial features of hard structures",
+                  "Artificial hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Facade-bound green wall",
+                  "Ground based green wall"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Proposed Condition",
+          "dependsOn": [
+            "Proposed Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Artificial features of hard structures",
+                  "Artificial hard structures",
+                  "Artificial hard structures with integrated greening of grey infrastructure (IGGI)",
+                  "Facade-bound green wall",
+                  "Ground based green wall"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -13611,6 +17614,42 @@
           "Urban",
           "Ground based green wall"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Proposed Habitat Type",
+          "dependsOn": [
+            "Proposed Broad Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Intertidal hard structures"
+                ]
+              ],
+              "values": [
+                "Artificial hard structures",
+                "Artificial features of hard structures",
+                "Artificial hard structures with integrated greening of grey infrastructure (IGGI)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ]
+              ],
+              "values": [
+                "Facade-bound green wall",
+                "Ground based green wall"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -13648,6 +17687,76 @@
           "Urban",
           "Ground based green wall"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Vertical Area Habitats Baseline",
+          "column": "Baseline Habitat Type",
+          "dependsOn": [
+            "Baseline Broad Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Intertidal hard structures"
+                ]
+              ],
+              "values": [
+                "Artificial hard structures",
+                "Artificial features of hard structures",
+                "Artificial hard structures with integrated greening of grey infrastructure (IGGI)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ]
+              ],
+              "values": [
+                "Facade-bound green wall",
+                "Ground based green wall"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Vertical Area Habitats Post-Intervention",
+          "column": "Baseline Habitat Type",
+          "dependsOn": [
+            "Baseline Broad Habitat Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Intertidal hard structures"
+                ]
+              ],
+              "values": [
+                "Artificial hard structures",
+                "Artificial features of hard structures",
+                "Artificial hard structures with integrated greening of grey infrastructure (IGGI)"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Urban"
+                ]
+              ],
+              "values": [
+                "Facade-bound green wall",
+                "Ground based green wall"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -13883,6 +17992,170 @@
           "N/A"
         ]
       ],
+      "uses": [
+        {
+          "table": "Watercourses Baseline",
+          "column": "Baseline Encroachment into riparian zone",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Major/Major",
+                "Major/Minor",
+                "Major/Moderate",
+                "Major/No Encroachment",
+                "Moderate/ Minor",
+                "Moderate/ Moderate",
+                "Moderate/ No Encroachment",
+                "Minor/ Minor",
+                "Minor/ No Encroachment",
+                "No Encroachment/ No Encroachment"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "N/A - Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Baseline Encroachment into riparian zone",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Major/Major",
+                "Major/Minor",
+                "Major/Moderate",
+                "Major/No Encroachment",
+                "Moderate/ Minor",
+                "Moderate/ Moderate",
+                "Moderate/ No Encroachment",
+                "Minor/ Minor",
+                "Minor/ No Encroachment",
+                "No Encroachment/ No Encroachment"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "N/A - Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Proposed Encroachment into riparian zone",
+          "dependsOn": [
+            "Proposed River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Major/Major",
+                "Major/Minor",
+                "Major/Moderate",
+                "Major/No Encroachment",
+                "Moderate/ Minor",
+                "Moderate/ Moderate",
+                "Moderate/ No Encroachment",
+                "Minor/ Minor",
+                "Minor/ No Encroachment",
+                "No Encroachment/ No Encroachment"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "N/A - Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -14017,6 +18290,155 @@
           "N/A"
         ]
       ],
+      "uses": [
+        {
+          "table": "Watercourses Baseline",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A",
+                  "To be created"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Baseline Condition",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A",
+                  "To be created"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Proposed Condition",
+          "dependsOn": [
+            "Proposed River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Good",
+                "Fairly Good",
+                "Moderate",
+                "Fairly Poor",
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "Poor"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "N/A",
+                  "To be created"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -14095,6 +18517,149 @@
           "N/A"
         ]
       ],
+      "uses": [
+        {
+          "table": "Watercourses Baseline",
+          "column": "Baseline Encroachment into Watercourse",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "No Encroachment",
+                "Minor",
+                "Major"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "N/A - Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Baseline Encroachment into Watercourse",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "No Encroachment",
+                "Minor",
+                "Major"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "N/A - Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        },
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Proposed Encroachment into Watercourse",
+          "dependsOn": [
+            "Proposed River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "No Encroachment",
+                "Minor",
+                "Major"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ]
+              ],
+              "values": [
+                "N/A - Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "To be created",
+                  "N/A"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -14126,6 +18691,41 @@
           "Enhanced",
           "Enhanced by Realignment"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Enhancement Type",
+          "dependsOn": [
+            "Retention Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Created",
+                  "Retained"
+                ]
+              ],
+              "values": [
+                "N/A"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Enhanced"
+                ]
+              ],
+              "values": [
+                "Standard Enhancement",
+                "Enhanced by Realignment"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -14283,6 +18883,163 @@
           "Priority habitat"
         ]
       ],
+      "uses": [
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Proposed River Type",
+          "dependsOn": [
+            "Baseline River Type",
+            "Retention Category"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Culvert",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ],
+                "Enhanced"
+              ],
+              "values": [
+                "Canals",
+                "Ditches",
+                "Other rivers and streams",
+                "Priority habitat"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Canals"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Canals"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Canals"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Canals"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Culvert"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Culvert"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ditches"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Ditches"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Ditches"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Ditches"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Other rivers and streams"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Other rivers and streams"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Other rivers and streams"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Other rivers and streams"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Priority habitat"
+                ],
+                "Created"
+              ],
+              "values": [
+                "Priority habitat"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Priority habitat"
+                ],
+                "Retained"
+              ],
+              "values": [
+                "Priority habitat"
+              ]
+            },
+            {
+              "when": [
+                [
+                  null
+                ],
+                "Created"
+              ],
+              "values": [
+                "Canals",
+                "Culvert",
+                "Ditches",
+                "Other rivers and streams",
+                "Priority habitat"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -14306,6 +19063,24 @@
           "High",
           "High"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Proposed Strategic Significance",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "Low",
+                "High"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     },
@@ -14404,6 +19179,45 @@
           "Created"
         ]
       ],
+      "uses": [
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Retention Category",
+          "dependsOn": [
+            "Baseline River Type"
+          ],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [
+                [
+                  null
+                ]
+              ],
+              "values": [
+                "Created"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "Canals",
+                  "Culvert",
+                  "Ditches",
+                  "Other rivers and streams",
+                  "Priority habitat"
+                ]
+              ],
+              "values": [
+                "Retained",
+                "Enhanced",
+                "Created"
+              ]
+            }
+          ],
+          "rule": null
+        }
+      ],
       "notes": null
     },
     {
@@ -14439,6 +19253,23 @@
           "Off-site",
           "This metric is being used by an off-site provider"
         ]
+      ],
+      "uses": [
+        {
+          "table": "Watercourses Post-Intervention",
+          "column": "Spatial risk category",
+          "dependsOn": [],
+          "blankAs": {},
+          "groups": [
+            {
+              "when": [],
+              "values": [
+                "N/A"
+              ]
+            }
+          ],
+          "rule": null
+        }
       ],
       "notes": null
     }
