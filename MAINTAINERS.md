@@ -474,12 +474,14 @@ them.** A list keeps one row for each value a drop-down offers, keyed on the
 feature's other columns by the drop-down's filter. A tool that writes a file
 uses neither, so `development/tools/allowed_values.py` reads each filter
 back into the feature's columns and groups the values each combination of
-them allows: the 110 habitat types that allow only `No` in Irreplaceable
-Habitat are one grid of three columns, A to Z down each column, under
-"Allowed: `No`". The grid's header is empty, and the page leaves it out.
-Where a column's values are the longer side, as a broad habitat's habitat
-types are, each value of the column it follows comes first instead, and
-values that follow two columns are a table. The JSON keeps each list's rows, and adds the same
+them allows. Where a column allows at most seven values, short enough to
+head a column each (`MAX_TICK_COLUMNS`, `MAX_TICK_HEADINGS`), it is a table
+of ticks: a row for each value of the columns it depends on, A to Z, and a
+column for each value it allows, so Irreplaceable Habitat is a row for each
+habitat type under `Yes` and `No`. Where it allows more, as a broad
+habitat's habitat types are, each value of the column it depends on is
+followed by them in a grid of three columns with an empty header, which the
+page leaves out. The site centres each tick. The JSON keeps each list's rows, and adds the same
 values as its `uses`. It reads the filters the template uses now: a list
 column equal to a feature column, a fixed value, feature columns joined end
 to end, a value in place of a blank column, and a test of the value itself.

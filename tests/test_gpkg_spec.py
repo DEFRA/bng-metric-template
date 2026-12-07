@@ -229,23 +229,43 @@ class SpecContentTest(support.TempDirTestCase):
         self.assertIn("| Allowed values: Hedgerow Condition; depends on "
                       "Baseline Hedge Type |", markdown)
 
-    def test_allowed_values_follow_the_columns_they_depend_on(self):
+    def test_few_allowed_values_are_a_table_of_ticks(self):
         markdown = gpkg_spec.render_markdown(self.spec)
         heading = markdown.index("### Habitat Irreplaceable\n")
         section = markdown[heading:markdown.index("\n### ", heading + 1)]
-        yes = section.index("**Allowed: `Yes`**, when Baseline Habitat Type "
-                            "is one of these 3:\n\n| | | |\n| --- | --- | "
-                            "--- |\n| `Blanket bog` | `Coastal sand dunes` | "
-                            "`Limestone pavement` |\n")
-        both = section.index("**Allowed: `Yes`, `No`**, when Baseline "
-                             "Habitat Type is one of these 20:")
-        no = section.index("**Allowed: `No`**, when Baseline Habitat Type "
-                           "is one of these 110:")
-        self.assertLess(yes, both)
-        self.assertLess(both, no)
-        self.assertLess(both, section.index("`Wet woodland`"))
-        self.assertLess(section.index("`Wet woodland`"), no)
-        self.assertNotIn("| Allowed values |", section)
+        lines = section.splitlines()
+        top = lines.index("| Baseline Habitat Type | `Yes` | `No` |")
+        rows = [line for line in lines[top + 2:] if line.startswith("| ")]
+        self.assertEqual(133, len(rows))
+        names = [row.split("`")[1] for row in rows]
+        self.assertEqual(names, sorted(names, key=str.casefold))
+        self.assertIn("| `Wet woodland` | ✓ | ✓ |", rows)
+        self.assertIn("| `Blanket bog` | ✓ | |", rows)
+        self.assertIn("| `Modified grassland` | | ✓ |", rows)
+
+    def test_a_scale_keeps_its_order_across_the_tick_columns(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        self.assertIn("| Habitat Type | `Good` | `Fairly Good` | `Moderate` "
+                      "| `Fairly Poor` | `Poor` |", markdown)
+
+    def test_tick_rows_follow_the_later_column_then_the_first(self):
+        groups = [{"when": [["Good"], "Retained"], "values": ["Good"]},
+                  {"when": [["Poor", "Good"], "Created"],
+                   "values": ["Good", "Poor"]},
+                  {"when": [["Poor"], "Retained"], "values": ["Poor"]}]
+        self.assertEqual(
+            [["| A | B | `Good` | `Poor` |", "| --- | --- | --- | --- |",
+              "| `Good` | `Retained` | ✓ | |",
+              "| `Poor` | `Retained` | | ✓ |",
+              "| `Good` | `Created` | ✓ | ✓ |",
+              "| `Poor` | `Created` | ✓ | ✓ |", ""]],
+            [gpkg_spec.ticks_md(groups, ["A", "B"], [None, None])])
+
+    def test_many_or_long_allowed_values_are_not_ticks(self):
+        markdown = gpkg_spec.render_markdown(self.spec)
+        heading = markdown.index("### Vertical Area Habitat Options- pre\n")
+        self.assertIn("**When Baseline Broad Habitat Type is",
+                      markdown[heading:heading + 600])
 
     def test_a_column_s_values_follow_it_where_they_are_the_longer(self):
         markdown = gpkg_spec.render_markdown(self.spec)
@@ -319,13 +339,10 @@ class SpecContentTest(support.TempDirTestCase):
     def test_a_blank_column_the_values_follow_is_shown_as_blank(self):
         markdown = gpkg_spec.render_markdown(self.spec)
         heading = markdown.index("### Hedgerow Retention Options\n")
-        self.assertIn("**Allowed: `Created`**, when Baseline Hedge Type "
-                      "is:\n\n| |\n| --- |\n| blank |\n",
-                      markdown[heading:heading + 600])
+        self.assertIn("| blank | ✓ | | |", markdown[heading:heading + 600])
         heading = markdown.index("### Individual tree Condition - options\n")
-        self.assertIn("| `Fairly Good`, `Fairly Poor`, `Good`, `Moderate`, "
-                      "`N/A` or blank, `Poor` | `Created` |",
-                      markdown[heading:heading + 1500])
+        self.assertIn("| `N/A` or blank | `Created` | ✓ | ✓ | ✓ | ✓ | ✓ |",
+                      markdown[heading:heading + 2500])
 
     def test_a_list_s_note_is_shown_under_its_heading_and_in_the_json(self):
         described = next(

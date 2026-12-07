@@ -65,6 +65,11 @@ JSON_NAME = "gpkg-spec.json"
 MARKDOWN_NAME = "gpkg-spec.md"
 # The columns of a grid of values, such as the habitat types that allow one.
 GRID_COLUMNS = 3
+# A column whose allowed values are few and short enough to head a column
+# each, such as conditions or Yes and No, is shown as a table of ticks.
+MAX_TICK_COLUMNS = 7
+MAX_TICK_HEADINGS = 90
+TICK = "✓"
 NOTES_DIR = SPEC_DIR / "list-notes"
 NOTES_FOLDER = NOTES_DIR.relative_to(REPO_ROOT).as_posix() + "/"
 NOTE_SUFFIX = ".md"
@@ -693,8 +698,8 @@ def render_json(spec):
 # Markdown
 # ---------------------------------------------------------------------------
 
-def cell(value):
-    text = "—" if value in (None, "") else str(value)
+def cell(value, blank="—"):
+    text = blank if value in (None, "") else str(value)
     return text.replace("|", "\\|").replace("\n", " ")
 
 
@@ -702,11 +707,14 @@ def code(value):
     return f"`{value}`"
 
 
-def table_md(header, rows):
+def table_md(header, rows, blank="—"):
+    """A Markdown table; an empty cell shows `blank`."""
     lines = [f"| {' | '.join(header)} |",
              f"| {' | '.join('---' for _ in header)} |"]
-    lines += [f"| {' | '.join(cell(value) for value in row)} |"
-              for row in rows]
+    for row in rows:
+        cells = [cell(value, blank) for value in row]
+        lines.append("|" + "|".join(f" {text} " if text else " "
+                                    for text in cells) + "|")
     return lines
 
 
@@ -872,6 +880,52 @@ def groups_md(groups, heading, blank_as):
     return lines
 
 
+def tick_columns(groups):
+    """Every value a view allows, in the template's order: those of the
+    group that allows the most first, so a scale such as Good to Poor
+    keeps its order and Yes comes before No."""
+    found = []
+    for group in sorted(groups, key=lambda group: -len(group["values"])):
+        found += [value for value in group["values"] if value not in found]
+    return found
+
+
+def suits_ticks(groups):
+    values = tick_columns(groups)
+    return (1 < len(values) <= MAX_TICK_COLUMNS
+            and sum(len(value or "") for value in values) <= MAX_TICK_HEADINGS)
+
+
+def tick_rows(groups):
+    """One row for each combination of the values a view follows, with the
+    values it allows: by one column, A to Z; by more, in the template's
+    order of the later columns, then of the first."""
+    rows = [([first, *group["when"][1:]], group["values"])
+            for group in groups for first in group["when"][0]]
+    if len(rows[0][0]) == 1:
+        order = {value: at for at, value in
+                 enumerate(a_to_z([when[0] for when, _ in rows]))}
+        return sorted(rows, key=lambda row: order[row[0][0]])
+    later, first = {}, {}
+    for when, _ in rows:
+        later.setdefault(tuple(when[1:]), len(later))
+        first.setdefault(when[0], len(first))
+    return sorted(rows, key=lambda row: (later[tuple(row[0][1:])],
+                                         first[row[0][0]]))
+
+
+def ticks_md(groups, headings, blank_as):
+    """A table with a column for each allowed value and a tick where the
+    values of the columns it follows allow it."""
+    columns = tick_columns(groups)
+    rows = [[*(when_md(value, blank) for value, blank
+               in zip(when, blank_as)),
+             *(TICK if column in values else "" for column in columns)]
+            for when, values in tick_rows(groups)]
+    return [*table_md([*headings, *(value_md(value) for value in columns)],
+                      rows, blank=""), ""]
+
+
 def view_md(uses):
     """The values the drop-downs of one view allow: a line; for one column
     they follow, each set of values with a list of that column's values;
@@ -884,6 +938,8 @@ def view_md(uses):
         values = first["groups"][0]["values"] if first["groups"] else []
         lines = ["Allowed values: "
                  + ", ".join(value_md(value) for value in values) + ".", ""]
+    elif suits_ticks(first["groups"]):
+        lines = ticks_md(first["groups"], headings, blank_as)
     elif len(headings) == 1:
         lines = groups_md(first["groups"], headings[0], blank_as[0])
     else:
@@ -1026,10 +1082,12 @@ def render_markdown(spec):
               "A column with a drop-down holds one of the values below, as "
               "text. Each section is named in the Drop-down column of the "
               "tables above, and says which columns it is used by.", "",
-              "Where the values depend on another column of the same feature, "
-              "each set of allowed values is followed by the values of that "
-              "column that allow it; where they depend on more than one, a "
-              "table gives them. Where more than one value is allowed, the "
+              "Where the values depend on other columns of the same feature "
+              "and are few, a table has a column for each value and a tick "
+              "where the other columns' values allow it. Where they are "
+              "many, each value of the column they depend on is followed by "
+              "the values it allows. Where more than one value is allowed, "
+              "the "
               "surveyor chooses. Where one is, the column must hold it, and "
               "the template fills it in. Blank means the column the values "
               "follow is blank.", "",
