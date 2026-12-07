@@ -458,8 +458,8 @@ holds:
 - every table, with its geometry type and coordinate system;
 - every column, with its type, its width, whether it may be blank, its
   default, the rule the form holds it to, and its drop-down;
-- the rows of each drop-down list, in the columns the drop-downs store, show
-  or filter on, so a list that depends on another column can be followed;
+- the values each drop-down column allows, under "Allowed values", and,
+  where they depend on other columns of the feature, which go with which;
 - the lineage columns, and the version record with the template version.
 
 It reads three parts of the template: the GeoPackage, the QGIS project and
@@ -469,14 +469,39 @@ lists are there for the values they allow. Each list is headed by its file name
 without `.csv`, so no two lists the drop-downs read may share a file name;
 the generator stops if they do.
 
-**A list can carry a note** for what its rows do not say on their own, such
-as why a habitat has two rows in `Habitat Irreplaceable`. Write it, in
+**Allowed values are shown as a third party needs them, not as QGIS keeps
+them.** A list keeps one row for each value a drop-down offers, keyed on the
+feature's other columns by the drop-down's filter. A tool that writes a file
+uses neither, so `development/tools/allowed_values.py` reads each filter
+back into the feature's columns and groups the values each combination of
+them allows. Where a column allows at most seven values, short enough to
+head a column each (`MAX_TICK_COLUMNS`, `MAX_TICK_HEADINGS`), it is a table
+of ticks: a row for each value of the column it depends on, A to Z, and a
+column for each value it allows; where it depends on two, the rows follow
+the template's order of the second, then of the first, with a scale such as
+Good to Poor kept in order and blank last, so Irreplaceable Habitat is a row for each
+habitat type under `Yes` and `No`. Where it allows more, as a broad
+habitat's habitat types are, each value of the column it depends on is
+followed by them in a grid of three columns with an empty header, which the
+page leaves out. The site centres each tick. Each list's section ends
+with a link to its CSV file on GitHub, for a reader who wants the rows as
+QGIS reads them. The JSON keeps each list's rows, and adds the same
+values as its `uses`. It reads the filters the template uses now: a list
+column equal to a feature column, a fixed value, feature columns joined end
+to end, a value in place of a blank column, and a test of the value itself.
+Anything else after `AND` is shown as a rule, in the template's own
+expression, which a note can put in plain words. A filter it cannot read
+stops the generator: teach `allowed_values.py` to read it.
+
+**A list can carry a note** for what its values do not say on their own,
+such as why a habitat type allows both `Yes` and `No` in `Habitat
+Irreplaceable`. Write it, in
 Markdown and without headings, in `spec/list-notes/`, named after the list:
 `spec/list-notes/Habitat Irreplaceable.md`. The generator puts it under the
-list's heading, above the table, as a blockquote, which the GitHub Pages
+list's heading, above its values, as a blockquote, which the GitHub Pages
 site shows as a highlighted "Note" box; and in the JSON as the list's `notes`; a
 list with no note has `notes: null`. The note is the only part of a list
-written by hand, so the rows still come from the CSV. The generator stops
+written by hand, so the values still come from the CSV. The generator stops
 on a note for a list no drop-down reads, so rename or remove the note when
 you rename or remove its list. Regenerate after editing a note, as after a
 template change.
