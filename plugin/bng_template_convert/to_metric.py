@@ -98,7 +98,7 @@ from collections import OrderedDict, defaultdict
 try:
     from .gpkg_common import (
         SQ_METRES_PER_HECTARE,
-        blob_matches_wkt,
+        blob_numbers,
         numeric,
         tree_count_warning,
         trees_counted_above_one,
@@ -107,13 +107,15 @@ try:
         plain_label,
         read_only_uri,
         require_service_tables,
+        same_numbers,
         split_into_parts,
         summarise_refs,
+        wkt_numbers,
     )
 except ImportError:  # pragma: no cover - running as a plain script
     from gpkg_common import (
         SQ_METRES_PER_HECTARE,
-        blob_matches_wkt,
+        blob_numbers,
         numeric,
         tree_count_warning,
         trees_counted_above_one,
@@ -122,8 +124,10 @@ except ImportError:  # pragma: no cover - running as a plain script
         plain_label,
         read_only_uri,
         require_service_tables,
+        same_numbers,
         split_into_parts,
         summarise_refs,
+        wkt_numbers,
     )
 
 try:
@@ -664,17 +668,31 @@ def _watercourse_sections(parts, sizes, whole):
     return sections
 
 
-def _parents_by_uuid(rows):
-    """Baseline rows by feature_uuid, as lists.
+class ParentsByUuid(dict):
+    """Baseline rows by feature_uuid, as lists, with their shapes.
 
     A list, because a feature_uuid is not always one feature's: QGIS copies
     it to both halves of a split feature, and to a duplicated or pasted one.
+    The shape of a feature that shares its uuid is read once, when a part
+    first needs it, and is kept only as long as this mapping.
     """
-    by_uuid = defaultdict(list)
-    for row in rows:
-        if row.get(FEATURE_UUID):
-            by_uuid[row.get(FEATURE_UUID)].append(row)
-    return by_uuid
+
+    def __init__(self, rows):
+        super().__init__()
+        self._shapes = {}
+        for row in rows:
+            if row.get(FEATURE_UUID):
+                self.setdefault(row.get(FEATURE_UUID), []).append(row)
+
+    def shape_of(self, row):
+        key = id(row)
+        if key not in self._shapes:
+            self._shapes[key] = blob_numbers(row.get("geom"))
+        return self._shapes[key]
+
+
+def _parents_by_uuid(rows):
+    return ParentsByUuid(rows)
 
 
 def parent_of(row, by_uuid, unmatched=None):
@@ -687,8 +705,9 @@ def parent_of(row, by_uuid, unmatched=None):
     named = by_uuid.get(row.get(PARENT_UUID), [])
     if len(named) <= 1:
         return named[0] if named else None
+    recorded = wkt_numbers(row.get(PARENT_GEOM))
     matches = [parent for parent in named
-               if blob_matches_wkt(parent.get("geom"), row.get(PARENT_GEOM))]
+               if same_numbers(recorded, by_uuid.shape_of(parent))]
     if len(matches) == 1:
         return matches[0]
     if unmatched is not None:
