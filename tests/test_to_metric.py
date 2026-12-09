@@ -1407,3 +1407,110 @@ class VerticalAreaHabitatsSplitTest(support.TempDirTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+SHARED_UUID = "2e65f251-9044-4f62-93fb-e3cda9d3a53b"
+
+
+def run_sql(gpkg, sql, params):
+    conn = support.open_for_writing(gpkg)
+    try:
+        conn.execute(sql, params)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def share_one_uuid(gpkg, base, pi):
+    """Give every baseline feature one feature_uuid, as a QGIS split does."""
+    run_sql(gpkg, f'UPDATE "{base}" SET feature_uuid = ?', (SHARED_UUID,))
+    run_sql(gpkg, f'UPDATE "{pi}" SET parent_uuid = ? '
+            "WHERE parent_uuid IS NOT NULL", (SHARED_UUID,))
+
+
+class SharedFeatureUuidTest(support.TempDirTestCase):
+    """Baseline features that share a feature_uuid (user research, Dec 2026).
+
+    A site whose 20 baseline parcels had all been split from one had 300
+    baseline rows written for its 25 post-intervention parts: each kept part
+    was written once against every parcel with the uuid it named.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.site_gpkg(site)
+        cls.blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.expected = to_metric.convert(cls.gpkg, cls.blank,
+                                         cls.tmp / "own.xlsx")
+        cls.shared = support.copy_to(cls.gpkg, cls.tmp, "shared.gpkg")
+        for base, pi in (TABLES["areas"], TABLES["trees"]):
+            share_one_uuid(cls.shared, base, pi)
+        cls.report = to_metric.convert(cls.shared, cls.blank,
+                                       cls.tmp / "shared.xlsx")
+
+    def test_each_part_is_written_once_against_its_own_parent(self):
+        for key in ("areas baseline", "areas creation", "areas enhancement",
+                    "trees baseline", "trees creation"):
+            with self.subTest(key=key):
+                self.assertEqual(self.expected.counts[key],
+                                 self.report.counts[key])
+
+    def test_baseline_sizes_are_the_same_as_with_their_own_uuids(self):
+        sheet, first, last, columns = to_metric.LAYOUT["areas"]["baseline"]
+        for out in ("own.xlsx", "shared.xlsx"):
+            with self.subTest(out=out):
+                sizes = numbers_in_column(sheet_xml(self.tmp / out, sheet),
+                                          columns["size"], first, last)
+                expected = sum(row["Area"] for row in support.read_rows(
+                    self.gpkg, AREA_BASELINE_TABLE))
+                expected += sum(
+                    to_metric.TREE_AREA_HA[row["Baseline Tree Size"]]
+                    for row in support.read_rows(self.gpkg, TREE_BASELINE))
+                self.assertAlmostEqual(expected, sum(sizes),
+                                       delta=AREA_TOLERANCE_HA)
+
+    def test_the_report_says_the_service_refuses_the_file(self):
+        for base in (AREA_BASELINE_TABLE, TREE_BASELINE):
+            with self.subTest(table=base):
+                found = [w for w in self.report.warnings
+                         if w.startswith(f"{base}:")
+                         and "share a feature_uuid" in w]
+                self.assertEqual(1, len(found))
+                self.assertIn("service refuses", found[0])
+                self.assertNotIn("match none", found[0])
+
+    def test_a_file_with_its_own_uuids_says_nothing_of_them(self):
+        self.assertFalse([w for w in self.expected.warnings
+                          if "share a feature_uuid" in w])
+
+
+class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
+    """A part that names a shared uuid and records no parent shape."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "shared.gpkg")
+        share_one_uuid(cls.gpkg, *TABLES["areas"])
+        kept = [row for row in support.read_rows(cls.gpkg, AREA_PI_TABLE)
+                if row["Retention Category"] in KEPT]
+        cls.ref = kept[0]["Habitat Ref"]
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_geom = NULL '
+                "WHERE fid = ?", (kept[0]["fid"],))
+        blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.report = to_metric.convert(cls.gpkg, blank,
+                                       cls.tmp / "shared.xlsx")
+
+    def test_it_is_named_and_written_as_created(self):
+        found = [w for w in self.report.warnings
+                 if "share a feature_uuid" in w]
+        self.assertEqual(1, len(found))
+        self.assertIn("1 that match none or several", found[0])
+        self.assertIn(self.ref, found[0])
+        self.assertIn(inline(self.ref),
+                      sheet_xml(self.tmp / "shared.xlsx",
+                                AREA_CREATION_SHEET))

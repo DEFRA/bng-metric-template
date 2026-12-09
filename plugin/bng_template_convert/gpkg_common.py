@@ -520,6 +520,37 @@ def blob_wkt(blob, decimals=COORD_DECIMALS):
     return geometry_wkt(type_name, coordinates, decimals)
 
 
+# A number in WKT, in any spelling QGIS or this module writes.
+_WKT_NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
+
+# How far apart two coordinates of the same shape can be after each was
+# rounded to COORD_DECIMALS on its own: half a millimetre either way, and a
+# little for floating point.
+SHAPE_TOLERANCE = 10 ** -COORD_DECIMALS + 1e-9
+
+
+def wkt_numbers(wkt):
+    """The coordinates of a WKT text, in order, or None if it has none."""
+    if not isinstance(wkt, str):
+        return None
+    numbers = [float(text) for text in _WKT_NUMBER.findall(wkt)]
+    return numbers or None
+
+
+def blob_matches_wkt(blob, wkt):
+    """True when a stored geometry is the shape a `parent_geom` text records.
+
+    The text is compared as numbers, each within SHAPE_TOLERANCE, so its
+    spelling (case, trailing zeros, Polygon or MultiPolygon) does not matter.
+    """
+    recorded = wkt_numbers(wkt)
+    stored = wkt_numbers(blob_wkt(blob))
+    if recorded is None or stored is None or len(recorded) != len(stored):
+        return False
+    return all(abs(a - b) <= SHAPE_TOLERANCE
+               for a, b in zip(recorded, stored))
+
+
 # ---------------------------------------------------------------------------
 # SQLite helpers
 # ---------------------------------------------------------------------------
