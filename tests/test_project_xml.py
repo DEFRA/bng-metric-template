@@ -7,6 +7,7 @@ that misbehaved could not write to templates/.
 """
 
 import shutil
+import sys
 import unittest
 import xml.etree.ElementTree as ET
 import zipfile
@@ -127,9 +128,23 @@ CHECK_TOOLS = ("set_field_rules.py", "reset_stale_dropdowns.py",
                "set_paste_defaults.py", "order_dropdowns.py",
                "allow_blank.py", "require_shape.py",
                "limit_vertical_habitats.py", "style_enhanced_trees.py",
-               "drop_to_be_created.py")
+               "drop_to_be_created.py", "set_uuid_policies.py")
 VERTICAL_BROAD_HABITATS = ["Intertidal hard structures", "Urban"]
 NO_CHANGE = "no change needed"
+
+FEATURE_UUID = "feature_uuid"
+NEW_UUID = "uuid('WithoutBraces')"
+DEFAULT_VALUE_POLICY = "DefaultValue"
+# QgsFieldConstraints: ConstraintUnique = 2.
+UNIQUE_CONSTRAINT = 2
+# Every BNG Service project: the template and the two copies built from it.
+SERVICE_PROJECTS = (
+    support.SERVICE_PROJECT,
+    support.TEMPLATES_DIR / "bng-service-labels"
+    / "BNG Service Habitat Mapping - Labels.qgz",
+    support.TEMPLATES_DIR / "bng-service-ukhab"
+    / "BNG Service Habitat Mapping - UKHab symbology.qgz",
+)
 
 
 def data_layers():
@@ -168,6 +183,12 @@ class Layer:
             c.get("name"): c
             for c in element.iterfind("attributetableconfig/columns/column")
             if c.get("name")}
+        self.split_policies = {
+            p.get("field"): p.get("policy")
+            for p in element.iterfind("splitPolicies/policy")}
+        self.duplicate_policies = {
+            p.get("field"): p.get("policy")
+            for p in element.iterfind("duplicatePolicies/policy")}
         self.alias_indexes = [int(a.get("index"))
                               for a in element.iterfind("aliases/alias")]
         self.aliases = {a.get("field"): a.get("name")
@@ -442,6 +463,104 @@ class ProjectXmlTest(unittest.TestCase):
         self.assertTrue(expression.endswith(
             "= 'Newly Planted', 'No', \"Irreplaceable Habitat\")"))
         self.assertEqual(APPLY_ON_UPDATE, on_update)
+
+
+class BaselineUuidTest(unittest.TestCase):
+    """No edit in QGIS gives two baseline features the same feature_uuid.
+
+    A post-intervention row names its parent by feature_uuid, and the
+    service refuses a baseline that holds one twice. QGIS fills a split part
+    and a duplicated or pasted feature from the policies and the unique
+    constraint, not only from the default (set_uuid_policies.py).
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.projects = {}
+        for path in SERVICE_PROJECTS:
+            root = ET.fromstring(read_project_xml(path))
+            cls.projects[path.name] = {
+                element.findtext("layername"): Layer(element)
+                for element in root.iter("maplayer")}
+
+    def each_baseline_layer(self):
+        for project, layers in self.projects.items():
+            for kind in KINDS:
+                yield project, kind, layers[f"{kind} {BASELINE}"]
+
+    def test_a_drawn_feature_gets_a_new_uuid(self):
+        for project, kind, layer in self.each_baseline_layer():
+            with self.subTest(project=project, layer=kind):
+                self.assertEqual((NEW_UUID, "0"), layer.default(FEATURE_UUID))
+                self.assertEqual(LOCKED, layer.editable[FEATURE_UUID])
+
+    def test_a_split_part_gets_a_new_uuid(self):
+        for project, kind, layer in self.each_baseline_layer():
+            with self.subTest(project=project, layer=kind):
+                self.assertEqual(DEFAULT_VALUE_POLICY,
+                                 layer.split_policies[FEATURE_UUID])
+
+    def test_a_duplicated_feature_gets_a_new_uuid(self):
+        """Duplicate Feature, and a paste into the layer it was copied from."""
+        for project, kind, layer in self.each_baseline_layer():
+            with self.subTest(project=project, layer=kind):
+                self.assertEqual(DEFAULT_VALUE_POLICY,
+                                 layer.duplicate_policies[FEATURE_UUID])
+
+    def test_a_pasted_uuid_the_layer_holds_is_replaced(self):
+        """A paste from elsewhere; soft, so an older file still saves."""
+        for project, kind, layer in self.each_baseline_layer():
+            with self.subTest(project=project, layer=kind):
+                constraint = layer.constraints[FEATURE_UUID]
+                flags = int(constraint.get("constraints"))
+                self.assertTrue(flags & UNIQUE_CONSTRAINT)
+                self.assertEqual(SOFT, constraint.get("unique_strength"))
+
+    def test_post_intervention_parts_keep_their_parent(self):
+        """A split post-intervention row still continues the same parent."""
+        for project, layers in self.projects.items():
+            for kind in KINDS:
+                layer = layers[f"{kind} {POST}"]
+                with self.subTest(project=project, layer=kind):
+                    self.assertNotIn(FEATURE_UUID, layer.widgets)
+                    self.assertEqual("Duplicate",
+                                     layer.split_policies["parent_uuid"])
+                    self.assertEqual("Duplicate",
+                                     layer.duplicate_policies["parent_uuid"])
+
+
+class SetUuidPoliciesTest(unittest.TestCase):
+    """set_uuid_policies.py changes only what it owns."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(support.TOOLS_DIR))
+        import set_uuid_policies
+        cls.tool = set_uuid_policies
+        cls.xml = read_project_xml(support.SERVICE_PROJECT)
+
+    def test_an_old_project_is_set_and_a_second_run_changes_nothing(self):
+        old = (self.xml
+               .replace('<policy policy="DefaultValue" field="feature_uuid"/>',
+                        '<policy policy="Duplicate" field="feature_uuid"/>')
+               .replace('constraints="2" unique_strength="2" '
+                        'notnull_strength="0" field="feature_uuid"',
+                        'constraints="0" unique_strength="0" '
+                        'notnull_strength="0" field="feature_uuid"'))
+        self.assertNotEqual(old, self.xml)
+        new, changed, errors = self.tool.rewrite(old)
+        self.assertEqual([], errors)
+        self.assertEqual(len(KINDS), len(changed))
+        self.assertEqual(self.xml, new)
+        self.assertEqual((self.xml, [], []), self.tool.rewrite(new))
+
+    def test_a_policy_someone_chose_is_not_replaced(self):
+        chosen = self.xml.replace(
+            '<policy policy="DefaultValue" field="feature_uuid"/>',
+            '<policy policy="UnsetField" field="feature_uuid"/>', 1)
+        _new, _changed, errors = self.tool.rewrite(chosen)
+        self.assertEqual(1, len(errors))
+        self.assertIn("UnsetField", errors[0])
 
 
 class MaintenanceToolCheckTest(support.TempDirTestCase):

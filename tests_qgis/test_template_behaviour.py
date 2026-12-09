@@ -10,8 +10,9 @@ import sys
 import tempfile
 import unittest
 
-from qgis.core import (QgsApplication, QgsFeature, QgsFieldConstraints,
-                       QgsGeometry, QgsProject, QgsVectorLayerUtils)
+from qgis.core import (Qgis, QgsApplication, QgsFeature, QgsFieldConstraints,
+                       QgsGeometry, QgsLineString, QgsPoint, QgsProject,
+                       QgsVectorLayerUtils)
 from qgis.gui import (QgsAttributeEditorContext, QgsAttributeForm, QgsGui,
                       QgsEditorWidgetWrapper)
 from qgis.PyQt import QtWidgets
@@ -527,6 +528,81 @@ class PasteLineage(TemplateCase):
         self.assertTrue(is_null(row["Parent Ref"]))
         self.assertTrue(is_null(row["parent_uuid"]))
 
+
+BASELINE_SHAPES = {
+    AREA_BASE: SQUARE,
+    "Vertical Area Habitats Baseline": HEDGE_LINE,
+    HEDGE_BASE: HEDGE_LINE,
+    "Watercourses Baseline": HEDGE_LINE,
+    "Individual Trees Baseline": TREE_POINT,
+}
+UUID = "feature_uuid"
+# Crosses the square and both lines, between their first two vertices.
+SPLIT_LINE = [QgsPoint(25, -10), QgsPoint(25, 110)]
+
+
+class BaselineUuids(TemplateCase):
+    """No edit gives two baseline features the same feature_uuid.
+
+    The service refuses a baseline that holds one twice, as it cannot tell
+    which feature a post-intervention row continues. The measured cases are
+    those that copied it before set_uuid_policies.py.
+    """
+
+    def saved_feature(self, name):
+        layer = self.layer(name)
+        self.add(layer, BASELINE_SHAPES[name], **{REF: "B-1"})
+        self.assertTrue(layer.commitChanges(), layer.commitErrors())
+        self.assertTrue(layer.startEditing())
+        return layer, next(layer.getFeatures())
+
+    def uuids(self, layer):
+        return [f[UUID] for f in layer.getFeatures()]
+
+    def assert_all_different(self, uuids, count):
+        self.assertEqual(count, len(uuids))
+        self.assertFalse(any(is_null(u) for u in uuids), uuids)
+        self.assertEqual(count, len(set(uuids)), uuids)
+
+    def test_a_split_gives_each_part_its_own_uuid(self):
+        for name, wkt in BASELINE_SHAPES.items():
+            if wkt == TREE_POINT:
+                continue
+            with self.subTest(layer=name):
+                layer, original = self.saved_feature(name)
+                result, _points = layer.splitFeatures(
+                    QgsLineString(SPLIT_LINE), preserveCircular=False)
+                self.assertEqual(Qgis.GeometryOperationResult.Success, result)
+                uuids = self.uuids(layer)
+                self.assert_all_different(uuids, 2)
+                # The feature that was split keeps its uuid, and with it
+                # any post-intervention row that names it.
+                self.assertIn(original[UUID], uuids)
+
+    def test_a_duplicate_gets_its_own_uuid(self):
+        """Duplicate Feature, and a paste into the layer it came from."""
+        for name in BASELINE_SHAPES:
+            with self.subTest(layer=name):
+                layer, original = self.saved_feature(name)
+                copy, _context = QgsVectorLayerUtils.duplicateFeature(
+                    layer, original, self.project)
+                self.assertEqual(original[REF], copy[REF])
+                self.assert_all_different(self.uuids(layer), 2)
+
+    def test_a_paste_from_elsewhere_gets_its_own_uuid(self):
+        """Every column of the copied row arrives with it, uuid included."""
+        for name in BASELINE_SHAPES:
+            with self.subTest(layer=name):
+                layer, original = self.saved_feature(name)
+                fid = layer.fields().indexOf("fid")
+                row = {i: original.attribute(i)
+                       for i in range(layer.fields().count()) if i != fid}
+                data = QgsVectorLayerUtils.QgsFeatureData(
+                    original.geometry(), row)
+                pasted = QgsVectorLayerUtils.createFeatures(
+                    layer, [data, data], layer.createExpressionContext())
+                self.assertTrue(layer.addFeatures(pasted))
+                self.assert_all_different(self.uuids(layer), 3)
 
 HABITAT_LAYERS = {
     AREA_BASE: SQUARE, AREA_PI: SQUARE,

@@ -38,6 +38,7 @@ the image pinned by digest.
 | `AdvanceOrDelay` | A table cell cannot leave both timing values above 0, on area habitats, hedgerows and trees; on a saved hedgerow or watercourse row, `N/A` or `Habitat already in target condition` from an older file is cleared when the row is edited, and does not blank a year in the other column |
 | `TheForm` | Picking one timing value greys out the other; Retained greys out proposed significance; distinctiveness and baseline significance are locked |
 | `EveryRowNeedsAShape` | A row with no shape breaks the hard constraint, so a mistaken paste is refused |
+| `BaselineUuids` | A split part, a duplicated feature and a feature pasted from elsewhere, twice, each get their own `feature_uuid` on every baseline layer; the feature that was split keeps its own |
 | `PasteLineage` | A feature with exactly a baseline feature's shape gets its `Parent Ref` and `parent_uuid`; a new shape gets neither |
 | `TextLimits` | The fields have the declared widths; typing stops at 99 characters in `Habitat Ref` and at 999 in `Comment` on every habitat layer, and at the site detail widths; a longer value from outside the form is cut to the width when an edit of the row is saved |
 | `RefButtons` | `Tidy PI refs after splitting` adds a letter up to 99 characters and names a ref that has no space for it; `Rename a ref` refuses a new ref over 99 characters, and with one of 99 keeps the lettered refs, names them and updates `Parent Ref` |
