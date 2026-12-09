@@ -6,6 +6,7 @@ library alone: geometry is read straight out of the stored blobs and, wherever
 a feature is copied between files, the blob's bytes are reused untouched.
 """
 
+import functools
 import json
 import math
 import os
@@ -537,6 +538,16 @@ def wkt_numbers(wkt):
     return numbers or None
 
 
+@functools.lru_cache(maxsize=4096)
+def _blob_numbers(blob):
+    """wkt_numbers of a stored geometry, worked out once per shape.
+
+    One baseline feature is compared with every part that names its uuid,
+    so its blob is read once, not once per part.
+    """
+    return wkt_numbers(blob_wkt(blob))
+
+
 def blob_matches_wkt(blob, wkt):
     """True when a stored geometry is the shape a `parent_geom` text records.
 
@@ -544,7 +555,7 @@ def blob_matches_wkt(blob, wkt):
     spelling (case, trailing zeros, Polygon or MultiPolygon) does not matter.
     """
     recorded = wkt_numbers(wkt)
-    stored = wkt_numbers(blob_wkt(blob))
+    stored = _blob_numbers(blob) if isinstance(blob, bytes) else None
     if recorded is None or stored is None or len(recorded) != len(stored):
         return False
     return all(abs(a - b) <= SHAPE_TOLERANCE

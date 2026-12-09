@@ -730,7 +730,10 @@ def _sort_post_intervention(pi_rows, by_uuid, size_field, type_field,
     creation = []
     for row in pi_rows:
         retention = retention_of(row)
-        parent = parent_of(row, by_uuid, unmatched)
+        # Only a part that would carry its parent forward is worth naming:
+        # a Created part is written the same with a parent or without.
+        parent = parent_of(row, by_uuid, unmatched if retention in (
+            RETAINED, ENHANCED) else None)
         if parent is not None and retention in (RETAINED, ENHANCED):
             kept[id(parent)].append(row)
         elif retention == CREATED or parent is None:
@@ -884,9 +887,14 @@ def row_label(row, ref_field):
 
 
 def needed_columns(kind, row, parents, size_field):
-    """The columns a post-intervention part needs, given what it does."""
+    """The columns a post-intervention part needs, given what it does.
+
+    `parents` is the baseline rows by feature_uuid. A part is taken to have
+    a parent as the export takes it (parent_of), so a part it writes as
+    created habitat needs what a created part needs.
+    """
     retention = retention_of(row)
-    has_parent = row.get(PARENT_UUID) in parents
+    has_parent = parent_of(row, parents) is not None
     needs = [RETENTION_FIELD, size_field]
     if retention in (ENHANCED, CREATED) or not has_parent:
         needs.extend(PROPOSED_NEEDS[kind])
@@ -920,10 +928,6 @@ def report_gaps(table, gaps, report, consequence=METRIC_GAP_CONSEQUENCE):
             "baseline feature it came from, so that share is counted as "
             "lost.")
     report.warn(message)
-
-
-def _feature_uuids(rows):
-    return {row.get(FEATURE_UUID) for row in rows if row.get(FEATURE_UUID)}
 
 
 def _columns_of(columns):
@@ -979,7 +983,7 @@ def check_needed_values(staged, report, consequence=METRIC_GAP_CONSEQUENCE,
     for kind, base_table, pi_table, size_field, needs in _checked_layers(
             staged):
         tables = staged[kind]
-        parents = _feature_uuids(tables[BASELINE])
+        parents = _parents_by_uuid(tables[BASELINE])
         report_gaps(base_table, _column_gaps(
             tables[BASELINE], _columns_of(BASELINE_NEEDS[needs]), skip),
             report, consequence)

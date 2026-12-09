@@ -1405,9 +1405,6 @@ class VerticalAreaHabitatsSplitTest(support.TempDirTestCase):
                                total(self.split.paths), places=5)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 SHARED_UUID = "2e65f251-9044-4f62-93fb-e3cda9d3a53b"
 
@@ -1499,8 +1496,17 @@ class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
         kept = [row for row in support.read_rows(cls.gpkg, AREA_PI_TABLE)
                 if row["Retention Category"] in KEPT]
         cls.ref = kept[0]["Habitat Ref"]
-        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_geom = NULL '
-                "WHERE fid = ?", (kept[0]["fid"],))
+        # A kept part with no parent shape and no proposed habitat, and a
+        # Created part that names the shared uuid and records no shape.
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_geom = NULL, '
+                '"Proposed Habitat Type" = NULL WHERE fid = ?',
+                (kept[0]["fid"],))
+        created = [row for row in support.read_rows(cls.gpkg, AREA_PI_TABLE)
+                   if row["Retention Category"] == "Created"]
+        cls.created_ref = created[0]["Habitat Ref"]
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_uuid = ?, '
+                "parent_geom = NULL WHERE fid = ?",
+                (SHARED_UUID, created[0]["fid"]))
         blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
         cls.report = to_metric.convert(cls.gpkg, blank,
                                        cls.tmp / "shared.xlsx")
@@ -1514,3 +1520,19 @@ class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
         self.assertIn(inline(self.ref),
                       sheet_xml(self.tmp / "shared.xlsx",
                                 AREA_CREATION_SHEET))
+
+    def test_a_created_part_is_not_counted_as_unmatched(self):
+        found = [w for w in self.report.warnings
+                 if "share a feature_uuid" in w]
+        self.assertNotIn(self.created_ref, found[0].split("match none")[1])
+
+    def test_its_blank_proposed_habitat_is_reported(self):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{AREA_PI_TABLE}:")
+                 and "Proposed Habitat Type" in w]
+        self.assertEqual(1, len(found))
+        self.assertIn(self.ref, found[0])
+
+
+if __name__ == "__main__":
+    unittest.main()
