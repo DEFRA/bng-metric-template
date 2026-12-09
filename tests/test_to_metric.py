@@ -1407,6 +1407,10 @@ class VerticalAreaHabitatsSplitTest(support.TempDirTestCase):
 
 
 SHARED_UUID = "2e65f251-9044-4f62-93fb-e3cda9d3a53b"
+# Every layer whose parts are linked to their parent, so every rule that
+# writes a kept part (areas and trees by shortfall, hedgerows, watercourses by
+# sections) meets a shared uuid.
+SHARED_KINDS = ("areas", "trees", "hedgerows", "watercourses")
 
 
 def run_sql(gpkg, sql, params):
@@ -1425,6 +1429,32 @@ def share_one_uuid(gpkg, base, pi):
             "WHERE parent_uuid IS NOT NULL", (SHARED_UUID,))
 
 
+def _line_wkt(points):
+    return "LINESTRING (%s)" % ", ".join(
+        f"{x:.3f} {y:.3f}" for x, y in points)
+
+
+def add_two_watercourses(gpkg):
+    """Two watercourses, one Retained and one Enhanced, each its own uuid."""
+    for number, (retention, shift) in enumerate(
+            (("Retained", 0.0), ("Enhanced", 100.0)), start=1):
+        ref = f"WC-0{number}"
+        uuid = f"c0ffee00-0000-4000-8000-00000000000{number}"
+        points = [(x, y + shift) for x, y in WATERCOURSE_LINE]
+        support.insert_feature(gpkg, "Watercourses Baseline",
+                               support.line(points),
+                               {"Habitat Ref": ref, "Length": 51.0,
+                                "feature_uuid": uuid, **WATERCOURSE})
+        support.insert_feature(gpkg, "Watercourses Post-Intervention",
+                               support.line(points),
+                               {"Habitat Ref": ref, "Parent Ref": ref,
+                                "parent_uuid": uuid,
+                                "parent_geom": _line_wkt(points),
+                                "Length": 51.0, **WATERCOURSE,
+                                **WATERCOURSE_PROPOSED,
+                                "Retention Category": retention})
+
+
 class SharedFeatureUuidTest(support.TempDirTestCase):
     """Baseline features that share a feature_uuid (user research, Dec 2026).
 
@@ -1437,19 +1467,28 @@ class SharedFeatureUuidTest(support.TempDirTestCase):
     def setUpClass(cls):
         super().setUpClass()
         site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
-        cls.gpkg = support.site_gpkg(site)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "own.gpkg")
+        add_two_watercourses(cls.gpkg)
         cls.blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
         cls.expected = to_metric.convert(cls.gpkg, cls.blank,
                                          cls.tmp / "own.xlsx")
         cls.shared = support.copy_to(cls.gpkg, cls.tmp, "shared.gpkg")
-        for base, pi in (TABLES["areas"], TABLES["trees"]):
-            share_one_uuid(cls.shared, base, pi)
+        for kind in SHARED_KINDS:
+            share_one_uuid(cls.shared, *TABLES[kind])
         cls.report = to_metric.convert(cls.shared, cls.blank,
                                        cls.tmp / "shared.xlsx")
 
     def test_each_part_is_written_once_against_its_own_parent(self):
-        for key in ("areas baseline", "areas creation", "areas enhancement",
-                    "trees baseline", "trees creation"):
+        keys = [f"{kind} {stage}" for kind in SHARED_KINDS
+                for stage in ("baseline", "creation", "enhancement")
+                if f"{kind} {stage}" in self.expected.counts]
+        for kind in ("hedgerows", "watercourses"):
+            with self.subTest(kind=kind):
+                self.assertGreaterEqual(
+                    self.expected.counts[f"{kind} baseline"], 2)
+        self.assertEqual(1, self.expected.counts["watercourses enhancement"])
+        for key in keys:
             with self.subTest(key=key):
                 self.assertEqual(self.expected.counts[key],
                                  self.report.counts[key])
@@ -1469,7 +1508,7 @@ class SharedFeatureUuidTest(support.TempDirTestCase):
                                        delta=AREA_TOLERANCE_HA)
 
     def test_the_report_says_the_service_refuses_the_file(self):
-        for base in (AREA_BASELINE_TABLE, TREE_BASELINE):
+        for base in (TABLES[kind][0] for kind in SHARED_KINDS):
             with self.subTest(table=base):
                 found = [w for w in self.report.warnings
                          if w.startswith(f"{base}:")
