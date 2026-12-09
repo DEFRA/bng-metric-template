@@ -21,9 +21,12 @@ ignores them and loads the project.
 A paste from elsewhere follows neither policy. It follows the unique
 constraint: QGIS replaces a pasted value that the layer already holds, or
 that an earlier row of the same paste brought, with the default. This gives
-`feature_uuid` a soft unique constraint, which also covers a split or a copy
-in a QGIS that ignores the policies. Soft, so a file that already holds a
+`feature_uuid` a soft unique constraint. Soft, so a file that already holds a
 shared uuid shows a warning on the row and still saves.
+
+The constraint also covers a split or a copy in a QGIS that ignores the
+policies. Measured on QGIS 3.22.16: the project loads with every layer valid,
+and a split part, a duplicate and a paste each get a new uuid.
 
     python3 development/tools/set_uuid_policies.py [--check] <project.qgz>
 
