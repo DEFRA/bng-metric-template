@@ -706,10 +706,12 @@ def _gap_warnings(report):
 class SharedFeatureUuidToLegacyTest(support.TempDirTestCase):
     """Baseline features that share a feature_uuid, as a QGIS split leaves.
 
-    The gap check that Export to legacy shares with Export to the metric
-    matches a part to one of them by its parent shape. The legacy rows hold
-    the geometry under another key, so the shape has to be read from it,
-    or every kept part looks unlinked and is said to need Proposed values.
+    Export to legacy shares the missing-value check with Export to the
+    metric, but carries a part forward by its Parent Ref. So it counts a
+    part as linked when its parent_uuid names any baseline feature
+    (names_a_parent), whatever its parent shape. Taken as the export
+    links it, a kept part with no matching shape would be said to need
+    Proposed values.
     """
 
     @classmethod

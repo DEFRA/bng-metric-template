@@ -685,12 +685,9 @@ class ParentsByUuid(dict):
                 self.setdefault(row.get(FEATURE_UUID), []).append(row)
 
     def shape_of(self, row):
-        # The export reads the geometry as "geom". Export to legacy shares
-        # the gap check and reads it as "_geom" (read_feature_table).
         key = id(row)
         if key not in self._shapes:
-            self._shapes[key] = blob_numbers(
-                row.get("geom", row.get("_geom")))
+            self._shapes[key] = blob_numbers(row.get("geom"))
         return self._shapes[key]
 
 

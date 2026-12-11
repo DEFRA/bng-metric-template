@@ -6,6 +6,8 @@ tools are run with --check against a copy of the template folder, so a tool
 that misbehaved could not write to templates/.
 """
 
+import contextlib
+import io
 import shutil
 import sys
 import unittest
@@ -534,19 +536,11 @@ class SetUuidPoliciesTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        sys.path.insert(0, str(support.TOOLS_DIR))
-        import set_uuid_policies
-        cls.tool = set_uuid_policies
+        cls.tool = _uuid_policies_tool()
         cls.xml = read_project_xml(support.SERVICE_PROJECT)
 
     def test_an_old_project_is_set_and_a_second_run_changes_nothing(self):
-        old = (self.xml
-               .replace('<policy policy="DefaultValue" field="feature_uuid"/>',
-                        '<policy policy="Duplicate" field="feature_uuid"/>')
-               .replace('constraints="2" unique_strength="2" '
-                        'notnull_strength="0" field="feature_uuid"',
-                        'constraints="0" unique_strength="0" '
-                        'notnull_strength="0" field="feature_uuid"'))
+        old = _with_old_uuid_settings(self.xml)
         self.assertNotEqual(old, self.xml)
         new, changed, errors = self.tool.rewrite(old)
         self.assertEqual([], errors)
@@ -561,6 +555,82 @@ class SetUuidPoliciesTest(unittest.TestCase):
         _new, _changed, errors = self.tool.rewrite(chosen)
         self.assertEqual(1, len(errors))
         self.assertIn("UnsetField", errors[0])
+
+
+def _uuid_policies_tool():
+    sys.path.insert(0, str(support.TOOLS_DIR))
+    import set_uuid_policies
+    return set_uuid_policies
+
+
+def _with_old_uuid_settings(xml):
+    """The project as it was before set_uuid_policies.py ran on it."""
+    return (xml
+            .replace('<policy policy="DefaultValue" field="feature_uuid"/>',
+                     '<policy policy="Duplicate" field="feature_uuid"/>')
+            .replace('constraints="2" unique_strength="2" '
+                     'notnull_strength="0" field="feature_uuid"',
+                     'constraints="0" unique_strength="0" '
+                     'notnull_strength="0" field="feature_uuid"'))
+
+
+class SetUuidPoliciesCommandTest(support.TempDirTestCase):
+    """The command writes a project only when it is asked to and can."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.tool = _uuid_policies_tool()
+        cls.xml = read_project_xml(support.SERVICE_PROJECT)
+
+    def project(self, name, xml):
+        """A copy of the template project holding `xml`, in its own folder."""
+        folder = self.tmp / name
+        folder.mkdir()
+        path = folder / "project.qgz"
+        with zipfile.ZipFile(support.SERVICE_PROJECT) as source, \
+                zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as out:
+            for entry in source.namelist():
+                data = source.read(entry)
+                if entry.endswith(".qgs"):
+                    data = xml.encode("utf-8")
+                out.writestr(entry, data)
+        return path
+
+    def run_tool(self, *argv):
+        with contextlib.redirect_stdout(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()):
+            return self.tool.main([str(arg) for arg in argv])
+
+    def assert_untouched(self, path, before):
+        self.assertEqual(before, path.read_bytes())
+        self.assertEqual([path.name],
+                         sorted(entry.name for entry in path.parent.iterdir()))
+
+    def test_check_reports_old_settings_and_writes_nothing(self):
+        path = self.project("check", _with_old_uuid_settings(self.xml))
+        before = path.read_bytes()
+        self.assertEqual(1, self.run_tool(self.tool.CHECK, path))
+        self.assert_untouched(path, before)
+
+    def test_a_policy_someone_chose_stops_the_write(self):
+        chosen = _with_old_uuid_settings(self.xml).replace(
+            '<policy policy="Duplicate" field="feature_uuid"/>',
+            '<policy policy="UnsetField" field="feature_uuid"/>', 1)
+        path = self.project("chosen", chosen)
+        before = path.read_bytes()
+        self.assertEqual(1, self.run_tool(path))
+        self.assert_untouched(path, before)
+
+    def test_old_settings_are_written_with_a_backup(self):
+        path = self.project("write", _with_old_uuid_settings(self.xml))
+        before = path.read_bytes()
+        self.assertEqual(0, self.run_tool(path))
+        self.assertEqual(self.xml, read_project_xml(path))
+        backups = [entry for entry in path.parent.iterdir()
+                   if entry.name.startswith("project.qgz.backup-")]
+        self.assertEqual(1, len(backups))
+        self.assertEqual(before, backups[0].read_bytes())
 
 
 class MaintenanceToolCheckTest(support.TempDirTestCase):

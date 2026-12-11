@@ -1650,5 +1650,84 @@ class SharedFeatureUuidSameShapeTest(support.TempDirTestCase):
                         xml, columns["ref"], ref, columns[kept]))
 
 
+SHARED_TREE_UUID = "7ee5f251-9044-4f62-93fb-e3cda9d3a53b"
+# Two trees that share a uuid and differ in everything an Enhanced tree is
+# checked against: (ref, point, condition, size, irreplaceable).
+TWO_TREES = (
+    ("TS-A", (455870.0, 285310.0), "Poor", "Small", "No"),
+    ("TS-B", (455880.0, 285310.0), "Good", "Medium", "Yes"),
+)
+TREE_VALUES = {
+    "Baseline Tree Type": "Native",
+    "Baseline Rural or Urban Tree": "Rural tree",
+    "Baseline Strategic Significance": "Low",
+}
+
+
+def add_two_trees_with_one_uuid(gpkg):
+    """Two baseline trees with one uuid, and 1 Enhanced part of each.
+
+    Each part moves to Moderate at the Small size class. That is right for
+    TS-A, a Small tree in Poor condition, and wrong three ways for TS-B, an
+    irreplaceable Medium tree in Good condition.
+    """
+    for ref, point, condition, size, irreplaceable in TWO_TREES:
+        x, y = point
+        baseline = {**TREE_VALUES, "Baseline Condition": condition,
+                    "Baseline Tree Size": size,
+                    "Irreplaceable Habitat": irreplaceable}
+        support.insert_feature(gpkg, TREE_BASELINE,
+                               gpkg_write.point_blob(point),
+                               {"Habitat Ref": ref,
+                                "feature_uuid": SHARED_TREE_UUID,
+                                **baseline})
+        support.insert_feature(gpkg, TREE_PI, gpkg_write.point_blob(point), {
+            "Habitat Ref": f"{ref}1", "Parent Ref": ref,
+            "parent_uuid": SHARED_TREE_UUID,
+            "parent_geom": f"POINT ({x:.3f} {y:.3f})",
+            **baseline, "Irreplaceable Habitat": "No",
+            "Retention Category": "Enhanced", "Category": "Existing",
+            "Proposed Tree Size": "Small", "Proposed Tree Type": "Native",
+            "Proposed Rural or Urban Tree": "Rural tree",
+            "Proposed Condition": "Moderate",
+            "Proposed Strategic Significance": "Low",
+            "Spatial risk category": "N/A"})
+
+
+class SharedTreeUuidWarningsTest(support.TempDirTestCase):
+    """Each Enhanced tree is checked against its own parent, by shape."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "trees.gpkg")
+        add_two_trees_with_one_uuid(cls.gpkg)
+        blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.report = to_metric.convert(cls.gpkg, blank,
+                                       cls.tmp / "trees.xlsx")
+
+    def warning(self, text):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{TREE_PI}:") and text in w]
+        return found[0] if found else ""
+
+    def test_only_the_tree_that_does_not_improve_is_named(self):
+        found = self.warning("do not move to a better condition")
+        self.assertIn("TS-B1", found)
+        self.assertNotIn("TS-A1", found)
+
+    def test_only_the_tree_whose_parent_is_irreplaceable_is_named(self):
+        found = self.warning("Enhanced tree(s) are irreplaceable")
+        self.assertIn("TS-B1", found)
+        self.assertNotIn("TS-A1", found)
+
+    def test_only_the_tree_that_changes_size_is_named(self):
+        found = self.warning("proposed size class")
+        self.assertIn("TS-B1", found)
+        self.assertNotIn("TS-A1", found)
+
+
 if __name__ == "__main__":
     unittest.main()
