@@ -1565,6 +1565,13 @@ class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
         run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_uuid = ?, '
                 "parent_geom = NULL WHERE fid = ?",
                 (SHARED_UUID, created[0]["fid"]))
+        # A part with no retention yet, no shape and no proposed habitat,
+        # as on a site part-way through.
+        cls.blank_ref = kept[1]["Habitat Ref"]
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_uuid = ?, '
+                'parent_geom = NULL, "Retention Category" = NULL, '
+                '"Proposed Habitat Type" = NULL WHERE fid = ?',
+                (SHARED_UUID, kept[1]["fid"]))
         blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
         cls.report = to_metric.convert(cls.gpkg, blank,
                                        cls.tmp / "shared.xlsx")
@@ -1590,6 +1597,18 @@ class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
                  and "Proposed Habitat Type" in w]
         self.assertEqual(1, len(found))
         self.assertIn(self.ref, found[0])
+
+    def test_a_part_with_no_retention_is_not_written_as_created(self):
+        self.assertNotIn(inline(self.blank_ref),
+                         sheet_xml(self.tmp / "shared.xlsx",
+                                   AREA_CREATION_SHEET))
+
+    def test_a_part_with_no_retention_needs_no_proposed_habitat(self):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{AREA_PI_TABLE}:")
+                 and "Proposed Habitat Type" in w]
+        proposed = found[0].split("Proposed Habitat Type")[1].split(";")[0]
+        self.assertNotIn(self.blank_ref, proposed)
 
 
 class SharedFeatureUuidSameShapeTest(support.TempDirTestCase):

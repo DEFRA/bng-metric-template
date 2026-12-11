@@ -715,6 +715,24 @@ def parent_of(row, by_uuid, unmatched=None):
     return None
 
 
+def written_as_created(row, parent, by_uuid):
+    """True when the export writes the part as a creation line.
+
+    A Retained or Enhanced part with no parent is, so that what it keeps is
+    still counted. A part with no retention the metric knows keeps nothing,
+    so it is written only when its parent_uuid names no baseline row: when
+    the uuid is shared and the shape matches none or several, it still came
+    from one of them.
+    """
+    retention = retention_of(row)
+    if retention == CREATED:
+        return True
+    if parent is not None:
+        return False
+    return (retention in (RETAINED, ENHANCED)
+            or row.get(PARENT_UUID) not in by_uuid)
+
+
 def shared_uuid_refs(rows):
     """The baseline rows whose feature_uuid another baseline row also has."""
     return [row_label(row, REF_FIELD)
@@ -755,7 +773,7 @@ def _sort_post_intervention(pi_rows, by_uuid, size_field, type_field,
             RETAINED, ENHANCED) else None)
         if parent is not None and retention in (RETAINED, ENHANCED):
             kept[id(parent)].append(row)
-        elif retention == CREATED or parent is None:
+        elif written_as_created(row, parent, by_uuid):
             creation.append(_creation_line(
                 row, size_field, type_field, text_years))
     return kept, creation
@@ -906,12 +924,14 @@ def row_label(row, ref_field):
 
 
 def linked_as_exported(row, parents):
-    """True when the export links the part to a baseline row (parent_of).
+    """True when the export does not write the part as created habitat.
 
-    A part it cannot link is written as created habitat, so it needs what a
-    created part needs.
+    A part it cannot link (parent_of) is written as created habitat, so it
+    needs what a created part needs, unless it keeps nothing and names a
+    baseline row (written_as_created).
     """
-    return parent_of(row, parents) is not None
+    parent = parent_of(row, parents)
+    return parent is not None or not written_as_created(row, parent, parents)
 
 
 def names_a_parent(row, parents):
