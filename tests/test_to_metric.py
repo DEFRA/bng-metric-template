@@ -1592,5 +1592,63 @@ class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
         self.assertIn(self.ref, found[0])
 
 
+class SharedFeatureUuidSameShapeTest(support.TempDirTestCase):
+    """Two baseline features with one uuid and one shape, as a duplicate is.
+
+    A part's parent shape matches both, so the part cannot be linked to
+    either: it is written as created habitat and named, and both features
+    are written as wholly lost.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "same-shape.gpkg")
+        parts = support.read_rows(cls.gpkg, AREA_PI_TABLE)
+        baseline = support.read_rows(cls.gpkg, AREA_BASELINE_TABLE)
+        cls.parent = next(
+            row for row in baseline
+            if any(part["parent_uuid"] == row["feature_uuid"]
+                   and part["Retention Category"] in KEPT for part in parts))
+        cls.kept = [part["Habitat Ref"] for part in parts
+                    if part["parent_uuid"] == cls.parent["feature_uuid"]
+                    and part["Retention Category"] in KEPT]
+        twin = {name: value for name, value in cls.parent.items()
+                if name not in ("fid", "geom")}
+        twin["Habitat Ref"] = "DUP-1"
+        support.insert_feature(cls.gpkg, AREA_BASELINE_TABLE,
+                               cls.parent["geom"], twin)
+        blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.out = cls.tmp / "same-shape.xlsx"
+        cls.report = to_metric.convert(cls.gpkg, blank, cls.out)
+
+    def test_each_kept_part_is_named_as_unmatched(self):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{AREA_BASELINE_TABLE}:")
+                 and "share a feature_uuid" in w]
+        self.assertEqual(1, len(found))
+        unmatched = found[0].split("match none or several")[1]
+        for ref in self.kept:
+            with self.subTest(ref=ref):
+                self.assertIn(ref, unmatched)
+
+    def test_each_kept_part_is_written_as_created(self):
+        xml = sheet_xml(self.out, AREA_CREATION_SHEET)
+        for ref in self.kept:
+            with self.subTest(ref=ref):
+                self.assertIn(inline(ref), xml)
+
+    def test_both_features_are_written_as_wholly_lost(self):
+        xml = sheet_xml(self.out, AREA_BASELINE_SHEET)
+        columns = AREA_COLUMNS["baseline"]
+        for ref in (self.parent["Habitat Ref"], "DUP-1"):
+            for kept in ("retained", "enhanced"):
+                with self.subTest(ref=ref, column=kept):
+                    self.assertEqual(0, typed_on_row_of(
+                        xml, columns["ref"], ref, columns[kept]))
+
+
 if __name__ == "__main__":
     unittest.main()
