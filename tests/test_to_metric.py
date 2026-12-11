@@ -1405,5 +1405,348 @@ class VerticalAreaHabitatsSplitTest(support.TempDirTestCase):
                                total(self.split.paths), places=5)
 
 
+
+SHARED_UUID = "2e65f251-9044-4f62-93fb-e3cda9d3a53b"
+# Every layer whose parts are linked to their parent, so every rule that
+# writes a kept part (areas and trees by shortfall, hedgerows, watercourses by
+# sections) meets a shared uuid.
+SHARED_KINDS = ("areas", "trees", "hedgerows", "watercourses")
+
+
+def run_sql(gpkg, sql, params):
+    conn = support.open_for_writing(gpkg)
+    try:
+        conn.execute(sql, params)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def share_one_uuid(gpkg, base, pi):
+    """Give every baseline feature one feature_uuid, as a QGIS split does."""
+    run_sql(gpkg, f'UPDATE "{base}" SET feature_uuid = ?', (SHARED_UUID,))
+    run_sql(gpkg, f'UPDATE "{pi}" SET parent_uuid = ? '
+            "WHERE parent_uuid IS NOT NULL", (SHARED_UUID,))
+
+
+def _line_wkt(points):
+    return "LINESTRING (%s)" % ", ".join(
+        f"{x:.3f} {y:.3f}" for x, y in points)
+
+
+# Two watercourses that differ in length and condition, so a part written
+# against the other one's baseline shows in the workbook.
+TWO_WATERCOURSES = (
+    ("Retained", [(455900.0, 285300.0), (455950.0, 285310.0)], 51.0,
+     "Fairly Poor"),
+    ("Enhanced", [(455900.0, 285400.0), (455980.0, 285410.0)], 80.6,
+     "Poor"),
+)
+
+
+def add_two_watercourses(gpkg):
+    """Two watercourses, one Retained and one Enhanced, each its own uuid."""
+    for number, (retention, points, length, condition) in enumerate(
+            TWO_WATERCOURSES, start=1):
+        ref = f"WC-0{number}"
+        uuid = f"c0ffee00-0000-4000-8000-00000000000{number}"
+        baseline = {**WATERCOURSE, "Baseline Condition": condition}
+        support.insert_feature(gpkg, "Watercourses Baseline",
+                               support.line(points),
+                               {"Habitat Ref": ref, "Length": length,
+                                "feature_uuid": uuid, **baseline})
+        support.insert_feature(gpkg, "Watercourses Post-Intervention",
+                               support.line(points),
+                               {"Habitat Ref": ref, "Parent Ref": ref,
+                                "parent_uuid": uuid,
+                                "parent_geom": _line_wkt(points),
+                                "Length": length, **baseline,
+                                **WATERCOURSE_PROPOSED,
+                                "Retention Category": retention})
+
+
+class SharedFeatureUuidTest(support.TempDirTestCase):
+    """Baseline features that share a feature_uuid (user research, Dec 2026).
+
+    A site whose 20 baseline parcels had all been split from one had 300
+    baseline rows written for its 25 post-intervention parts: each kept part
+    was written once against every parcel with the uuid it named.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "own.gpkg")
+        add_two_watercourses(cls.gpkg)
+        cls.blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.expected = to_metric.convert(cls.gpkg, cls.blank,
+                                         cls.tmp / "own.xlsx")
+        cls.shared = support.copy_to(cls.gpkg, cls.tmp, "shared.gpkg")
+        for kind in SHARED_KINDS:
+            share_one_uuid(cls.shared, *TABLES[kind])
+        cls.report = to_metric.convert(cls.shared, cls.blank,
+                                       cls.tmp / "shared.xlsx")
+
+    def test_each_part_is_written_once_against_its_own_parent(self):
+        keys = [f"{kind} {stage}" for kind in SHARED_KINDS
+                for stage in ("baseline", "creation", "enhancement")
+                if f"{kind} {stage}" in self.expected.counts]
+        for kind in ("hedgerows", "watercourses"):
+            with self.subTest(kind=kind):
+                self.assertGreaterEqual(
+                    self.expected.counts[f"{kind} baseline"], 2)
+        self.assertEqual(1, self.expected.counts["watercourses enhancement"])
+        for key in keys:
+            with self.subTest(key=key):
+                self.assertEqual(self.expected.counts[key],
+                                 self.report.counts[key])
+
+    def test_every_sheet_is_the_same_as_with_their_own_uuids(self):
+        """Each part takes its own parent's values, not another's."""
+        for kind in ("areas", "hedgerows", "watercourses"):
+            for stage, (sheet, *_rest) in to_metric.LAYOUT[kind].items():
+                with self.subTest(sheet=sheet):
+                    self.assertEqual(sheet_xml(self.tmp / "own.xlsx", sheet),
+                                     sheet_xml(self.tmp / "shared.xlsx",
+                                               sheet))
+
+    def test_baseline_sizes_are_the_same_as_with_their_own_uuids(self):
+        sheet, first, last, columns = to_metric.LAYOUT["areas"]["baseline"]
+        for out in ("own.xlsx", "shared.xlsx"):
+            with self.subTest(out=out):
+                sizes = numbers_in_column(sheet_xml(self.tmp / out, sheet),
+                                          columns["size"], first, last)
+                expected = sum(row["Area"] for row in support.read_rows(
+                    self.gpkg, AREA_BASELINE_TABLE))
+                expected += sum(
+                    to_metric.TREE_AREA_HA[row["Baseline Tree Size"]]
+                    for row in support.read_rows(self.gpkg, TREE_BASELINE))
+                self.assertAlmostEqual(expected, sum(sizes),
+                                       delta=AREA_TOLERANCE_HA)
+
+    def test_the_report_says_the_service_refuses_the_file(self):
+        for base in (TABLES[kind][0] for kind in SHARED_KINDS):
+            with self.subTest(table=base):
+                found = [w for w in self.report.warnings
+                         if w.startswith(f"{base}:")
+                         and "share a feature_uuid" in w]
+                self.assertEqual(1, len(found))
+                self.assertIn("service refuses", found[0])
+                self.assertNotIn("match none", found[0])
+
+    def test_a_file_with_its_own_uuids_says_nothing_of_them(self):
+        self.assertFalse([w for w in self.expected.warnings
+                          if "share a feature_uuid" in w])
+
+
+class SharedFeatureUuidNoShapeTest(support.TempDirTestCase):
+    """A part that names a shared uuid and records no parent shape."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "shared.gpkg")
+        share_one_uuid(cls.gpkg, *TABLES["areas"])
+        kept = [row for row in support.read_rows(cls.gpkg, AREA_PI_TABLE)
+                if row["Retention Category"] in KEPT]
+        cls.ref = kept[0]["Habitat Ref"]
+        # A kept part with no parent shape and no proposed habitat, and a
+        # Created part that names the shared uuid and records no shape.
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_geom = NULL, '
+                '"Proposed Habitat Type" = NULL WHERE fid = ?',
+                (kept[0]["fid"],))
+        created = [row for row in support.read_rows(cls.gpkg, AREA_PI_TABLE)
+                   if row["Retention Category"] == "Created"]
+        cls.created_ref = created[0]["Habitat Ref"]
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_uuid = ?, '
+                "parent_geom = NULL WHERE fid = ?",
+                (SHARED_UUID, created[0]["fid"]))
+        # A part with no retention yet, no shape and no proposed habitat,
+        # as on a site part-way through.
+        cls.blank_ref = kept[1]["Habitat Ref"]
+        run_sql(cls.gpkg, f'UPDATE "{AREA_PI_TABLE}" SET parent_uuid = ?, '
+                'parent_geom = NULL, "Retention Category" = NULL, '
+                '"Proposed Habitat Type" = NULL WHERE fid = ?',
+                (SHARED_UUID, kept[1]["fid"]))
+        blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.report = to_metric.convert(cls.gpkg, blank,
+                                       cls.tmp / "shared.xlsx")
+
+    def test_it_is_named_and_written_as_created(self):
+        found = [w for w in self.report.warnings
+                 if "share a feature_uuid" in w]
+        self.assertEqual(1, len(found))
+        self.assertIn("1 that match none or several", found[0])
+        self.assertIn(self.ref, found[0])
+        self.assertIn(inline(self.ref),
+                      sheet_xml(self.tmp / "shared.xlsx",
+                                AREA_CREATION_SHEET))
+
+    def test_a_created_part_is_not_counted_as_unmatched(self):
+        found = [w for w in self.report.warnings
+                 if "share a feature_uuid" in w]
+        self.assertNotIn(self.created_ref, found[0].split("match none")[1])
+
+    def test_its_blank_proposed_habitat_is_reported(self):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{AREA_PI_TABLE}:")
+                 and "Proposed Habitat Type" in w]
+        self.assertEqual(1, len(found))
+        self.assertIn(self.ref, found[0])
+
+    def test_a_part_with_no_retention_is_not_written_as_created(self):
+        self.assertNotIn(inline(self.blank_ref),
+                         sheet_xml(self.tmp / "shared.xlsx",
+                                   AREA_CREATION_SHEET))
+
+    def test_a_part_with_no_retention_needs_no_proposed_habitat(self):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{AREA_PI_TABLE}:")
+                 and "Proposed Habitat Type" in w]
+        proposed = found[0].split("Proposed Habitat Type")[1].split(";")[0]
+        self.assertNotIn(self.blank_ref, proposed)
+
+
+class SharedFeatureUuidSameShapeTest(support.TempDirTestCase):
+    """Two baseline features with one uuid and one shape, as a duplicate is.
+
+    A part's parent shape matches both, so the part cannot be linked to
+    either: it is written as created habitat and named, and both features
+    are written as wholly lost.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "same-shape.gpkg")
+        parts = support.read_rows(cls.gpkg, AREA_PI_TABLE)
+        baseline = support.read_rows(cls.gpkg, AREA_BASELINE_TABLE)
+        cls.parent = next(
+            row for row in baseline
+            if any(part["parent_uuid"] == row["feature_uuid"]
+                   and part["Retention Category"] in KEPT for part in parts))
+        cls.kept = [part["Habitat Ref"] for part in parts
+                    if part["parent_uuid"] == cls.parent["feature_uuid"]
+                    and part["Retention Category"] in KEPT]
+        twin = {name: value for name, value in cls.parent.items()
+                if name not in ("fid", "geom")}
+        twin["Habitat Ref"] = "DUP-1"
+        support.insert_feature(cls.gpkg, AREA_BASELINE_TABLE,
+                               cls.parent["geom"], twin)
+        blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.out = cls.tmp / "same-shape.xlsx"
+        cls.report = to_metric.convert(cls.gpkg, blank, cls.out)
+
+    def test_each_kept_part_is_named_as_unmatched(self):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{AREA_BASELINE_TABLE}:")
+                 and "share a feature_uuid" in w]
+        self.assertEqual(1, len(found))
+        unmatched = found[0].split("match none or several")[1]
+        for ref in self.kept:
+            with self.subTest(ref=ref):
+                self.assertIn(ref, unmatched)
+
+    def test_each_kept_part_is_written_as_created(self):
+        xml = sheet_xml(self.out, AREA_CREATION_SHEET)
+        for ref in self.kept:
+            with self.subTest(ref=ref):
+                self.assertIn(inline(ref), xml)
+
+    def test_both_features_are_written_as_wholly_lost(self):
+        xml = sheet_xml(self.out, AREA_BASELINE_SHEET)
+        columns = AREA_COLUMNS["baseline"]
+        for ref in (self.parent["Habitat Ref"], "DUP-1"):
+            for kept in ("retained", "enhanced"):
+                with self.subTest(ref=ref, column=kept):
+                    self.assertEqual(0, typed_on_row_of(
+                        xml, columns["ref"], ref, columns[kept]))
+
+
+SHARED_TREE_UUID = "7ee5f251-9044-4f62-93fb-e3cda9d3a53b"
+# Two trees that share a uuid and differ in everything an Enhanced tree is
+# checked against: (ref, point, condition, size, irreplaceable).
+TWO_TREES = (
+    ("TS-A", (455870.0, 285310.0), "Poor", "Small", "No"),
+    ("TS-B", (455880.0, 285310.0), "Good", "Medium", "Yes"),
+)
+TREE_VALUES = {
+    "Baseline Tree Type": "Native",
+    "Baseline Rural or Urban Tree": "Rural tree",
+    "Baseline Strategic Significance": "Low",
+}
+
+
+def add_two_trees_with_one_uuid(gpkg):
+    """Two baseline trees with one uuid, and 1 Enhanced part of each.
+
+    Each part moves to Moderate at the Small size class. That is right for
+    TS-A, a Small tree in Poor condition, and wrong three ways for TS-B, an
+    irreplaceable Medium tree in Good condition.
+    """
+    for ref, point, condition, size, irreplaceable in TWO_TREES:
+        x, y = point
+        baseline = {**TREE_VALUES, "Baseline Condition": condition,
+                    "Baseline Tree Size": size,
+                    "Irreplaceable Habitat": irreplaceable}
+        support.insert_feature(gpkg, TREE_BASELINE,
+                               gpkg_write.point_blob(point),
+                               {"Habitat Ref": ref,
+                                "feature_uuid": SHARED_TREE_UUID,
+                                **baseline})
+        support.insert_feature(gpkg, TREE_PI, gpkg_write.point_blob(point), {
+            "Habitat Ref": f"{ref}1", "Parent Ref": ref,
+            "parent_uuid": SHARED_TREE_UUID,
+            "parent_geom": f"POINT ({x:.3f} {y:.3f})",
+            **baseline, "Irreplaceable Habitat": "No",
+            "Retention Category": "Enhanced", "Category": "Existing",
+            "Proposed Tree Size": "Small", "Proposed Tree Type": "Native",
+            "Proposed Rural or Urban Tree": "Rural tree",
+            "Proposed Condition": "Moderate",
+            "Proposed Strategic Significance": "Low",
+            "Spatial risk category": "N/A"})
+
+
+class SharedTreeUuidWarningsTest(support.TempDirTestCase):
+    """Each Enhanced tree is checked against its own parent, by shape."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
+                                   "trees.gpkg")
+        add_two_trees_with_one_uuid(cls.gpkg)
+        blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
+        cls.report = to_metric.convert(cls.gpkg, blank,
+                                       cls.tmp / "trees.xlsx")
+
+    def warning(self, text):
+        found = [w for w in self.report.warnings
+                 if w.startswith(f"{TREE_PI}:") and text in w]
+        return found[0] if found else ""
+
+    def test_only_the_tree_that_does_not_improve_is_named(self):
+        found = self.warning("do not move to a better condition")
+        self.assertIn("TS-B1", found)
+        self.assertNotIn("TS-A1", found)
+
+    def test_only_the_tree_whose_parent_is_irreplaceable_is_named(self):
+        found = self.warning("Enhanced tree(s) are irreplaceable")
+        self.assertIn("TS-B1", found)
+        self.assertNotIn("TS-A1", found)
+
+    def test_only_the_tree_that_changes_size_is_named(self):
+        found = self.warning("proposed size class")
+        self.assertIn("TS-B1", found)
+        self.assertNotIn("TS-A1", found)
+
+
 if __name__ == "__main__":
     unittest.main()
