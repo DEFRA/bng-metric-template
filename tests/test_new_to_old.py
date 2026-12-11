@@ -726,25 +726,35 @@ class SharedFeatureUuidToLegacyTest(support.TempDirTestCase):
             conn.commit()
         finally:
             conn.close()
-        shared = support.copy_to(own, cls.tmp, "shared.gpkg")
-        conn = support.open_for_writing(shared)
-        try:
-            conn.execute(f'UPDATE "{AREA_BASELINE}" SET feature_uuid = ?',
-                         (SHARED_UUID,))
-            conn.execute(f'UPDATE "{AREA_PI}" SET parent_uuid = ? '
-                         "WHERE parent_uuid IS NOT NULL", (SHARED_UUID,))
-            conn.commit()
-        finally:
-            conn.close()
         cls.own = new_to_old.convert(own, cls.tmp / "own-out",
                                      carry_lineage=False, dry_run=False)
-        cls.shared = new_to_old.convert(shared, cls.tmp / "shared-out",
-                                        carry_lineage=False, dry_run=False)
+        # With each part's parent shape, and with none: the legacy rows
+        # carry a part forward by its Parent Ref, so neither matters there.
+        cls.shared = {}
+        for name, blank_shape in (("shapes", False), ("no-shapes", True)):
+            shared = support.copy_to(own, cls.tmp, f"{name}.gpkg")
+            conn = support.open_for_writing(shared)
+            try:
+                conn.execute(f'UPDATE "{AREA_BASELINE}" SET feature_uuid = ?',
+                             (SHARED_UUID,))
+                conn.execute(f'UPDATE "{AREA_PI}" SET parent_uuid = ? '
+                             "WHERE parent_uuid IS NOT NULL", (SHARED_UUID,))
+                if blank_shape:
+                    conn.execute(f'UPDATE "{AREA_PI}" SET parent_geom = NULL')
+                conn.commit()
+            finally:
+                conn.close()
+            cls.shared[name] = new_to_old.convert(
+                shared, cls.tmp / f"{name}-out", carry_lineage=False,
+                dry_run=False)
 
     def test_kept_parts_are_not_said_to_need_proposed_values(self):
         self.assertFalse([line for line in _gap_warnings(self.own)
                           if "Proposed Habitat Type" in line])
-        self.assertEqual(_gap_warnings(self.own), _gap_warnings(self.shared))
+        for name, report in self.shared.items():
+            with self.subTest(shared=name):
+                self.assertEqual(_gap_warnings(self.own),
+                                 _gap_warnings(report))
 
 
 if __name__ == "__main__":

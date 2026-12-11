@@ -908,15 +908,33 @@ def row_label(row, ref_field):
     return str(ref) if not is_blank(ref) else f"fid {row.get('fid')}"
 
 
-def needed_columns(kind, row, parents, size_field):
+def linked_as_exported(row, parents):
+    """True when the export links the part to a baseline row (parent_of).
+
+    A part it cannot link is written as created habitat, so it needs what a
+    created part needs.
+    """
+    return parent_of(row, parents) is not None
+
+
+def names_a_parent(row, parents):
+    """True when the part's parent_uuid names any baseline row.
+
+    The legacy conversion links a part by its Parent Ref, so a part whose
+    parent_uuid several baseline rows share is still carried forward there.
+    """
+    return row.get(PARENT_UUID) in parents
+
+
+def needed_columns(kind, row, parents, size_field,
+                   has_parent_rule=linked_as_exported):
     """The columns a post-intervention part needs, given what it does.
 
-    `parents` is the baseline rows by feature_uuid. A part is taken to have
-    a parent as the export takes it (parent_of), so a part it writes as
-    created habitat needs what a created part needs.
+    `parents` is the baseline rows by feature_uuid, and `has_parent_rule`
+    decides whether the caller carries the part's parent forward.
     """
     retention = retention_of(row)
-    has_parent = parent_of(row, parents) is not None
+    has_parent = has_parent_rule(row, parents)
     needs = [RETENTION_FIELD, size_field]
     if retention in (ENHANCED, CREATED) or not has_parent:
         needs.extend(PROPOSED_NEEDS[kind])
@@ -959,9 +977,10 @@ def _columns_of(columns):
     return columns_for
 
 
-def _pi_columns(kind, parents, size_field):
+def _pi_columns(kind, parents, size_field, has_parent_rule):
     def columns_for(row):
-        return needed_columns(kind, row, parents, size_field)
+        return needed_columns(kind, row, parents, size_field,
+                              has_parent_rule)
     return columns_for
 
 
@@ -989,7 +1008,7 @@ def _checked_layers(staged):
 
 
 def check_needed_values(staged, report, consequence=METRIC_GAP_CONSEQUENCE,
-                        skip=()):
+                        skip=(), has_parent_rule=linked_as_exported):
     """Warn, one summary per layer, about blanks the metric cannot score.
 
     Nothing is refused for a gap. A site part-way through is normal, and the
@@ -1000,7 +1019,10 @@ def check_needed_values(staged, report, consequence=METRIC_GAP_CONSEQUENCE,
 
     `staged` maps each module to its "baseline" and "pi" rows under the
     BNG Service template's column names. `skip` leaves out columns a caller
-    has already warned about in its own terms.
+    has already warned about in its own terms. `has_parent_rule` says when
+    the caller carries a part's parent forward: the export as it links the
+    part (linked_as_exported), the legacy conversion by name
+    (names_a_parent).
     """
     for kind, base_table, pi_table, size_field, needs in _checked_layers(
             staged):
@@ -1010,7 +1032,8 @@ def check_needed_values(staged, report, consequence=METRIC_GAP_CONSEQUENCE,
             tables[BASELINE], _columns_of(BASELINE_NEEDS[needs]), skip),
             report, consequence)
         report_gaps(pi_table, _column_gaps(
-            tables["pi"], _pi_columns(needs, parents, size_field), skip),
+            tables["pi"], _pi_columns(needs, parents, size_field,
+                                      has_parent_rule), skip),
             report, consequence)
 
 

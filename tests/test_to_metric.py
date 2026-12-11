@@ -1434,23 +1434,33 @@ def _line_wkt(points):
         f"{x:.3f} {y:.3f}" for x, y in points)
 
 
+# Two watercourses that differ in length and condition, so a part written
+# against the other one's baseline shows in the workbook.
+TWO_WATERCOURSES = (
+    ("Retained", [(455900.0, 285300.0), (455950.0, 285310.0)], 51.0,
+     "Fairly Poor"),
+    ("Enhanced", [(455900.0, 285400.0), (455980.0, 285410.0)], 80.6,
+     "Poor"),
+)
+
+
 def add_two_watercourses(gpkg):
     """Two watercourses, one Retained and one Enhanced, each its own uuid."""
-    for number, (retention, shift) in enumerate(
-            (("Retained", 0.0), ("Enhanced", 100.0)), start=1):
+    for number, (retention, points, length, condition) in enumerate(
+            TWO_WATERCOURSES, start=1):
         ref = f"WC-0{number}"
         uuid = f"c0ffee00-0000-4000-8000-00000000000{number}"
-        points = [(x, y + shift) for x, y in WATERCOURSE_LINE]
+        baseline = {**WATERCOURSE, "Baseline Condition": condition}
         support.insert_feature(gpkg, "Watercourses Baseline",
                                support.line(points),
-                               {"Habitat Ref": ref, "Length": 51.0,
-                                "feature_uuid": uuid, **WATERCOURSE})
+                               {"Habitat Ref": ref, "Length": length,
+                                "feature_uuid": uuid, **baseline})
         support.insert_feature(gpkg, "Watercourses Post-Intervention",
                                support.line(points),
                                {"Habitat Ref": ref, "Parent Ref": ref,
                                 "parent_uuid": uuid,
                                 "parent_geom": _line_wkt(points),
-                                "Length": 51.0, **WATERCOURSE,
+                                "Length": length, **baseline,
                                 **WATERCOURSE_PROPOSED,
                                 "Retention Category": retention})
 
@@ -1492,6 +1502,15 @@ class SharedFeatureUuidTest(support.TempDirTestCase):
             with self.subTest(key=key):
                 self.assertEqual(self.expected.counts[key],
                                  self.report.counts[key])
+
+    def test_every_sheet_is_the_same_as_with_their_own_uuids(self):
+        """Each part takes its own parent's values, not another's."""
+        for kind in ("areas", "hedgerows", "watercourses"):
+            for stage, (sheet, *_rest) in to_metric.LAYOUT[kind].items():
+                with self.subTest(sheet=sheet):
+                    self.assertEqual(sheet_xml(self.tmp / "own.xlsx", sheet),
+                                     sheet_xml(self.tmp / "shared.xlsx",
+                                               sheet))
 
     def test_baseline_sizes_are_the_same_as_with_their_own_uuids(self):
         sheet, first, last, columns = to_metric.LAYOUT["areas"]["baseline"]
