@@ -541,7 +541,8 @@ class SetUuidPoliciesTest(unittest.TestCase):
 
     def test_an_old_project_is_set_and_a_second_run_changes_nothing(self):
         old = _with_old_uuid_settings(self.xml)
-        self.assertNotEqual(old, self.xml)
+        for now, _before, _count in UUID_SETTINGS:
+            self.assertNotIn(now, old)
         new, changed, errors = self.tool.rewrite(old)
         self.assertEqual([], errors)
         self.assertEqual(len(KINDS), len(changed))
@@ -563,15 +564,33 @@ def _uuid_policies_tool():
     return set_uuid_policies
 
 
+# What set_uuid_policies.py writes on each baseline layer, and what was
+# there before it: (now, before, how many in the project).
+UUID_SETTINGS = (
+    ('<policy policy="DefaultValue" field="feature_uuid"/>',
+     '<policy policy="Duplicate" field="feature_uuid"/>',
+     2 * len(KINDS)),
+    ('constraints="2" unique_strength="2" notnull_strength="0" '
+     'field="feature_uuid"',
+     'constraints="0" unique_strength="0" notnull_strength="0" '
+     'field="feature_uuid"',
+     len(KINDS)),
+)
+
+
 def _with_old_uuid_settings(xml):
-    """The project as it was before set_uuid_policies.py ran on it."""
-    return (xml
-            .replace('<policy policy="DefaultValue" field="feature_uuid"/>',
-                     '<policy policy="Duplicate" field="feature_uuid"/>')
-            .replace('constraints="2" unique_strength="2" '
-                     'notnull_strength="0" field="feature_uuid"',
-                     'constraints="0" unique_strength="0" '
-                     'notnull_strength="0" field="feature_uuid"'))
+    """The project as it was before set_uuid_policies.py ran on it.
+
+    Each setting must be found as often as there are places for it, so a
+    project saved with its attributes in another order fails here, not in
+    a test that would then prove nothing.
+    """
+    for now, before, count in UUID_SETTINGS:
+        if xml.count(now) != count:
+            raise AssertionError(
+                f"expected {count} of {now!r}, found {xml.count(now)}")
+        xml = xml.replace(now, before)
+    return xml
 
 
 class SetUuidPoliciesCommandTest(support.TempDirTestCase):
