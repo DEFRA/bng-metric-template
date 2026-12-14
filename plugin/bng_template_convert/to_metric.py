@@ -98,6 +98,7 @@ from collections import OrderedDict, defaultdict
 try:
     from .gpkg_common import (
         SQ_METRES_PER_HECTARE,
+        blob_numbers,
         numeric,
         tree_count_warning,
         trees_counted_above_one,
@@ -106,12 +107,15 @@ try:
         plain_label,
         read_only_uri,
         require_service_tables,
+        same_numbers,
         split_into_parts,
         summarise_refs,
+        wkt_numbers,
     )
 except ImportError:  # pragma: no cover - running as a plain script
     from gpkg_common import (
         SQ_METRES_PER_HECTARE,
+        blob_numbers,
         numeric,
         tree_count_warning,
         trees_counted_above_one,
@@ -120,8 +124,10 @@ except ImportError:  # pragma: no cover - running as a plain script
         plain_label,
         read_only_uri,
         require_service_tables,
+        same_numbers,
         split_into_parts,
         summarise_refs,
+        wkt_numbers,
     )
 
 try:
@@ -166,6 +172,8 @@ RETAINED_SIZE, ENHANCED_SIZE = "retained", "enhanced"
 WHOLLY_LOST, PARTLY_LOST = "wholly lost", "partly lost"
 IRREPLACEABLE_LOST, OVERSUBSCRIBED = "irreplaceable lost", "oversubscribed"
 NOTHING_TO_ENHANCE = "nothing to enhance"
+SHARED_UUID, UNMATCHED_PARTS = "shared feature_uuid", "unmatched parts"
+PARENT_GEOM = "parent_geom"
 MERGED_COMMENTS = "_comments"
 UTF8 = "utf-8"
 WORKBOOK_XML = "xl/workbook.xml"
@@ -484,6 +492,8 @@ def tree_as_area_baseline(row):
         "fid": row.get("fid"),
         REF_FIELD: row.get(REF_FIELD),
         FEATURE_UUID: row.get(FEATURE_UUID),
+        # Kept so a part can be matched to it when feature_uuids are shared.
+        "geom": row.get("geom"),
         BASELINE_BROAD_HABITAT: TREES_BROAD,
         "Baseline Habitat Type": row.get("Baseline Rural or Urban Tree"),
         BASELINE_CONDITION: row.get(BASELINE_CONDITION),
@@ -505,6 +515,7 @@ def tree_as_area_part(row, parent):
         "fid": row.get("fid"),
         REF_FIELD: row.get(REF_FIELD),
         PARENT_UUID: row.get(PARENT_UUID),
+        PARENT_GEOM: row.get(PARENT_GEOM),
         RETENTION_FIELD: row.get(RETENTION_FIELD),
         IRREPLACEABLE_COLUMN: row.get(IRREPLACEABLE_COLUMN),
         PROPOSED_BROAD_HABITAT: TREES_BROAD,
@@ -525,11 +536,10 @@ def trees_as_areas(trees):
     every other area habitat, so the tree wording of the legacy template is
     not used here.
     """
-    parents = {row.get(FEATURE_UUID): row for row in trees[BASELINE]
-               if row.get(FEATURE_UUID)}
+    parents = _parents_by_uuid(trees[BASELINE])
     tables = {
         BASELINE: [tree_as_area_baseline(row) for row in trees[BASELINE]],
-        "pi": [tree_as_area_part(row, parents.get(row.get(PARENT_UUID)))
+        "pi": [tree_as_area_part(row, parent_of(row, parents))
                for row in trees["pi"]],
     }
     to_legacy_significance({AREAS: tables})
@@ -658,9 +668,76 @@ def _watercourse_sections(parts, sizes, whole):
     return sections
 
 
+class ParentsByUuid(dict):
+    """Baseline rows by feature_uuid, as lists, with their shapes.
+
+    A list, because a feature_uuid is not always one feature's: QGIS copies
+    it to both halves of a split feature, and to a duplicated or pasted one.
+    The shape of a feature that shares its uuid is read once, when a part
+    first needs it, and is kept only as long as this mapping.
+    """
+
+    def __init__(self, rows):
+        super().__init__()
+        self._shapes = {}
+        for row in rows:
+            if row.get(FEATURE_UUID):
+                self.setdefault(row.get(FEATURE_UUID), []).append(row)
+
+    def shape_of(self, row):
+        key = id(row)
+        if key not in self._shapes:
+            self._shapes[key] = blob_numbers(row.get("geom"))
+        return self._shapes[key]
+
+
 def _parents_by_uuid(rows):
-    return {row.get(FEATURE_UUID): row
-            for row in rows if row.get(FEATURE_UUID)}
+    return ParentsByUuid(rows)
+
+
+def parent_of(row, by_uuid, unmatched=None):
+    """The baseline row a post-intervention row continues, or None.
+
+    When its parent_uuid names more than one baseline row, the one whose
+    shape is the row's parent_geom is taken, as long as exactly one is. A
+    row that cannot be matched that way is named in `unmatched`.
+    """
+    named = by_uuid.get(row.get(PARENT_UUID), [])
+    if len(named) <= 1:
+        return named[0] if named else None
+    recorded = wkt_numbers(row.get(PARENT_GEOM))
+    matches = [parent for parent in named
+               if same_numbers(recorded, by_uuid.shape_of(parent))]
+    if len(matches) == 1:
+        return matches[0]
+    if unmatched is not None:
+        unmatched.append(row_label(row, REF_FIELD))
+    return None
+
+
+def written_as_created(row, parent, by_uuid):
+    """True when the export writes the part as a creation line.
+
+    A Retained or Enhanced part with no parent is, so that what it keeps is
+    still counted. A part with no retention the metric knows keeps nothing,
+    so it is written only when its parent_uuid names no baseline row: when
+    the uuid is shared and the shape matches none or several, it still came
+    from one of them.
+    """
+    retention = retention_of(row)
+    if retention == CREATED:
+        return True
+    if parent is not None:
+        return False
+    return (retention in (RETAINED, ENHANCED)
+            or row.get(PARENT_UUID) not in by_uuid)
+
+
+def shared_uuid_refs(rows):
+    """The baseline rows whose feature_uuid another baseline row also has."""
+    return [row_label(row, REF_FIELD)
+            for named in _parents_by_uuid(rows).values() if len(named) > 1
+            for row in named]
 
 
 def _creation_line(row, size_field, type_field, text_years):
@@ -676,8 +753,12 @@ def _creation_line(row, size_field, type_field, text_years):
 
 
 def _sort_post_intervention(pi_rows, by_uuid, size_field, type_field,
-                            text_years):
+                            text_years, unmatched=None):
     """Kept parts by parent, and the creation lines.
+
+    The parts are keyed by the parent row itself (its id), not its
+    feature_uuid, because several baseline rows can share one: keyed by the
+    uuid, every part would be written once against each of them.
 
     A part with a parent and no retention the metric knows carries nothing
     forward, so its share falls into the parent's lost line.
@@ -686,10 +767,13 @@ def _sort_post_intervention(pi_rows, by_uuid, size_field, type_field,
     creation = []
     for row in pi_rows:
         retention = retention_of(row)
-        parent = by_uuid.get(row.get(PARENT_UUID))
+        # Only a part that would carry its parent forward is worth naming:
+        # a Created part is written the same with a parent or without.
+        parent = parent_of(row, by_uuid, unmatched if retention in (
+            RETAINED, ENHANCED) else None)
         if parent is not None and retention in (RETAINED, ENHANCED):
-            kept[row.get(PARENT_UUID)].append(row)
-        elif retention == CREATED or parent is None:
+            kept[id(parent)].append(row)
+        elif written_as_created(row, parent, by_uuid):
             creation.append(_creation_line(
                 row, size_field, type_field, text_years))
     return kept, creation
@@ -789,7 +873,7 @@ def _baseline_from_kept(baseline_rows, kept, size_field, type_field, rule,
                   IRREPLACEABLE_LOST: [], NOTHING_TO_ENHANCE: []}
     for parent in baseline_rows:
         # Only a parent with an identifier can have parts in `kept`.
-        parts = kept.get(parent.get(FEATURE_UUID), [])
+        parts = kept.get(id(parent), [])
         whole = numeric(parent.get(size_field)) or 0.0
         sections = kept_sizes(parent, parts, size_field, rule)
         carried = _append_kept_parts(
@@ -810,12 +894,15 @@ def build_lines(tables, size_field, type_field, consolidate,
     oversubscribed, and the Enhanced parts left nothing to enhance, for the
     report.
     """
+    unmatched = []
     kept, creation = _sort_post_intervention(
         tables["pi"], _parents_by_uuid(tables[BASELINE]),
-        size_field, type_field, text_years)
+        size_field, type_field, text_years, unmatched)
     baseline, accounting = _baseline_from_kept(
         tables[BASELINE], kept, size_field, type_field, rule, tolerance,
         text_years)
+    accounting[SHARED_UUID] = shared_uuid_refs(tables[BASELINE])
+    accounting[UNMATCHED_PARTS] = unmatched
     if consolidate:
         baseline = consolidate_lines(baseline)
         creation = consolidate_lines(creation)
@@ -836,10 +923,35 @@ def row_label(row, ref_field):
     return str(ref) if not is_blank(ref) else f"fid {row.get('fid')}"
 
 
-def needed_columns(kind, row, parents, size_field):
-    """The columns a post-intervention part needs, given what it does."""
+def linked_as_exported(row, parents):
+    """True when the export does not write the part as created habitat.
+
+    A part it cannot link (parent_of) is written as created habitat, so it
+    needs what a created part needs, unless it keeps nothing and names a
+    baseline row (written_as_created).
+    """
+    parent = parent_of(row, parents)
+    return parent is not None or not written_as_created(row, parent, parents)
+
+
+def names_a_parent(row, parents):
+    """True when the part's parent_uuid names any baseline row.
+
+    The legacy conversion links a part by its Parent Ref, so a part whose
+    parent_uuid several baseline rows share is still carried forward there.
+    """
+    return row.get(PARENT_UUID) in parents
+
+
+def needed_columns(kind, row, parents, size_field,
+                   has_parent_rule=linked_as_exported):
+    """The columns a post-intervention part needs, given what it does.
+
+    `parents` is the baseline rows by feature_uuid, and `has_parent_rule`
+    decides whether the caller carries the part's parent forward.
+    """
     retention = retention_of(row)
-    has_parent = row.get(PARENT_UUID) in parents
+    has_parent = has_parent_rule(row, parents)
     needs = [RETENTION_FIELD, size_field]
     if retention in (ENHANCED, CREATED) or not has_parent:
         needs.extend(PROPOSED_NEEDS[kind])
@@ -875,10 +987,6 @@ def report_gaps(table, gaps, report, consequence=METRIC_GAP_CONSEQUENCE):
     report.warn(message)
 
 
-def _feature_uuids(rows):
-    return {row.get(FEATURE_UUID) for row in rows if row.get(FEATURE_UUID)}
-
-
 def _columns_of(columns):
     """A row function that always names the same columns."""
     def columns_for(_row):
@@ -886,9 +994,10 @@ def _columns_of(columns):
     return columns_for
 
 
-def _pi_columns(kind, parents, size_field):
+def _pi_columns(kind, parents, size_field, has_parent_rule):
     def columns_for(row):
-        return needed_columns(kind, row, parents, size_field)
+        return needed_columns(kind, row, parents, size_field,
+                              has_parent_rule)
     return columns_for
 
 
@@ -916,7 +1025,7 @@ def _checked_layers(staged):
 
 
 def check_needed_values(staged, report, consequence=METRIC_GAP_CONSEQUENCE,
-                        skip=()):
+                        skip=(), has_parent_rule=linked_as_exported):
     """Warn, one summary per layer, about blanks the metric cannot score.
 
     Nothing is refused for a gap. A site part-way through is normal, and the
@@ -927,17 +1036,21 @@ def check_needed_values(staged, report, consequence=METRIC_GAP_CONSEQUENCE,
 
     `staged` maps each module to its "baseline" and "pi" rows under the
     BNG Service template's column names. `skip` leaves out columns a caller
-    has already warned about in its own terms.
+    has already warned about in its own terms. `has_parent_rule` says when
+    the caller carries a part's parent forward: the export as it links the
+    part (linked_as_exported), the legacy conversion by name
+    (names_a_parent).
     """
     for kind, base_table, pi_table, size_field, needs in _checked_layers(
             staged):
         tables = staged[kind]
-        parents = _feature_uuids(tables[BASELINE])
+        parents = _parents_by_uuid(tables[BASELINE])
         report_gaps(base_table, _column_gaps(
             tables[BASELINE], _columns_of(BASELINE_NEEDS[needs]), skip),
             report, consequence)
         report_gaps(pi_table, _column_gaps(
-            tables["pi"], _pi_columns(needs, parents, size_field), skip),
+            tables["pi"], _pi_columns(needs, parents, size_field,
+                                      has_parent_rule), skip),
             report, consequence)
 
 
@@ -1023,7 +1136,7 @@ def _inspect_tree_parts(rows, parents):
     gaps = OrderedDict()
     not_better, resized, irreplaceable = [], [], []
     for row in rows:
-        parent = parents.get(row.get(PARENT_UUID))
+        parent = parent_of(row, parents)
         for column in _tree_part_needs(row, parent):
             if is_blank(row.get(column)):
                 gaps.setdefault(column, []).append(row_label(row, REF_FIELD))
@@ -1095,6 +1208,31 @@ def report_text_timing(table, refs, report):
     )
 
 
+def _report_shared_uuids(base_table, accounting, report):
+    """Baseline features that share a feature_uuid, and parts left unmatched.
+
+    Splitting, duplicating or pasting a baseline feature in QGIS copies its
+    feature_uuid, so the post-intervention rows cannot say by that alone
+    which of the features they continue. The service refuses such a file.
+    """
+    shared = accounting.get(SHARED_UUID)
+    if not shared:
+        return
+    unmatched = accounting.get(UNMATCHED_PARTS) or []
+    report.warn(
+        f"{base_table}: {len(shared)} feature(s) share a feature_uuid with "
+        f"another feature ({summarise_refs(shared)}), as splitting, "
+        "duplicating or pasting a feature in QGIS leaves them. The service "
+        "refuses a file like this. Here each post-intervention part was "
+        "matched to its baseline feature by the parent shape it recorded"
+        + (f", except {len(unmatched)} that match none or several "
+           f"({summarise_refs(unmatched)}), which are written as created "
+           "habitat, so their baseline features are written as lost"
+           if unmatched else "")
+        + ". Before uploading, give each baseline feature its own "
+        "feature_uuid, and set each part's parent_uuid to its feature's.")
+
+
 def report_accounting(base_table, accounting, report):
     """What the baseline sheet counts as lost, and anything that cannot be."""
     wholly, partly = accounting[WHOLLY_LOST], accounting[PARTLY_LOST]
@@ -1121,6 +1259,7 @@ def report_accounting(base_table, accounting, report):
             "They are left out of the workbook, and the service leaves them "
             "Incomplete. Draw each Retained part only as long as the stretch "
             "it keeps.")
+    _report_shared_uuids(base_table, accounting, report)
     if accounting[OVERSUBSCRIBED]:
         refs = accounting[OVERSUBSCRIBED]
         report.warn(

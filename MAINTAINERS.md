@@ -299,7 +299,7 @@ only `Poor` and no encroachment, so a `Created` culvert is never worse.
 lists, and `CreatedExistingWatercourseTest` in `tests/test_to_metric.py`
 checks what the Metric makes of such a watercourse.
 
-After any change to the template, check that the nine generated settings,
+After any change to the template, check that the ten generated settings,
 the Enhanced tree style, the text widths and the template version record are in step. Each command gives "no change
 needed" on a template that is in step, and exits with 1 otherwise:
 
@@ -314,6 +314,7 @@ python3 development/tools/require_shape.py --check "$P"
 python3 development/tools/limit_vertical_habitats.py --check "$P"
 python3 development/tools/style_enhanced_trees.py --check "$P"
 python3 development/tools/drop_to_be_created.py --check "$P"
+python3 development/tools/set_uuid_policies.py --check "$P"
 python3 development/tools/set_text_widths.py --check "templates/bng-service/Layers/BNG Service Layers.gpkg"
 python3 development/tools/set_template_version.py --check "templates/bng-service/Layers/BNG Service Layers.gpkg"
 ```

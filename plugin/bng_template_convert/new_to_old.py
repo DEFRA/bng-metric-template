@@ -83,10 +83,10 @@ except ImportError:  # pragma: no cover - running as a plain script
 
 try:
     from .reference_lists import to_legacy_labels, to_legacy_significance
-    from .to_metric import check_needed_values
+    from .to_metric import check_needed_values, names_a_parent
 except ImportError:  # pragma: no cover - running as a plain script
     from reference_lists import to_legacy_labels, to_legacy_significance
-    from to_metric import check_needed_values
+    from to_metric import check_needed_values, names_a_parent
 
 # Sizes below this are treated as "no shortfall" when deciding whether a
 # baseline feature was partly removed. Legacy stores whole metres, and the
@@ -1128,7 +1128,9 @@ def convert(input_path, out_dir, carry_lineage, dry_run, formats=("gpkg",),
     checked = (staged if "csv" in formats else
                {key: rows for key, rows in staged.items()
                 if key != "verticalAreas"})
-    check_needed_values(checked, report, LEGACY_GAP_CONSEQUENCE)
+    # Legacy rows carry a part forward by its Parent Ref, whatever its shape.
+    check_needed_values(checked, report, LEGACY_GAP_CONSEQUENCE,
+                        has_parent_rule=names_a_parent)
     # Area habitats account for every square metre of the red line, so on a
     # finished site nothing falls short and this is empty. On a site part-way
     # through it names the parcels not yet carried forward.

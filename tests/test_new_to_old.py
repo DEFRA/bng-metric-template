@@ -693,5 +693,71 @@ class NewLinearFeatureToLegacyTest(support.TempDirTestCase):
                                     f"{legacy[column]!r} rejected")
 
 
+SHARED_UUID = "2e65f251-9044-4f62-93fb-e3cda9d3a53b"
+AREA_BASELINE = "Area Habitats Baseline"
+AREA_PI = "Area Habitats Post-Intervention"
+
+
+def _gap_warnings(report):
+    return sorted(line for line in report.warnings
+                  if new_to_old.LEGACY_GAP_CONSEQUENCE in line)
+
+
+class SharedFeatureUuidToLegacyTest(support.TempDirTestCase):
+    """Baseline features that share a feature_uuid, as a QGIS split leaves.
+
+    Export to legacy shares the missing-value check with Export to the
+    metric, but carries a part forward by its Parent Ref. So it counts a
+    part as linked when its parent_uuid names any baseline feature
+    (names_a_parent), whatever its parent shape. Taken as the export
+    links it, a kept part with no matching shape would be said to need
+    Proposed values.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        site = support.generate_site(cls.tmp / "site", *SITE_ARGS)
+        own = support.copy_to(support.site_gpkg(site), cls.tmp, "own.gpkg")
+        # A Retained part carries its parent forward, so it needs no
+        # Proposed habitat. Blank, it shows whether it is taken as linked.
+        conn = support.open_for_writing(own)
+        try:
+            conn.execute(f'UPDATE "{AREA_PI}" SET "Proposed Habitat Type" = '
+                         "NULL WHERE \"Retention Category\" = 'Retained'")
+            conn.commit()
+        finally:
+            conn.close()
+        cls.own = new_to_old.convert(own, cls.tmp / "own-out",
+                                     carry_lineage=False, dry_run=False)
+        # With each part's parent shape, and with none: the legacy rows
+        # carry a part forward by its Parent Ref, so neither matters there.
+        cls.shared = {}
+        for name, blank_shape in (("shapes", False), ("no-shapes", True)):
+            shared = support.copy_to(own, cls.tmp, f"{name}.gpkg")
+            conn = support.open_for_writing(shared)
+            try:
+                conn.execute(f'UPDATE "{AREA_BASELINE}" SET feature_uuid = ?',
+                             (SHARED_UUID,))
+                conn.execute(f'UPDATE "{AREA_PI}" SET parent_uuid = ? '
+                             "WHERE parent_uuid IS NOT NULL", (SHARED_UUID,))
+                if blank_shape:
+                    conn.execute(f'UPDATE "{AREA_PI}" SET parent_geom = NULL')
+                conn.commit()
+            finally:
+                conn.close()
+            cls.shared[name] = new_to_old.convert(
+                shared, cls.tmp / f"{name}-out", carry_lineage=False,
+                dry_run=False)
+
+    def test_kept_parts_are_not_said_to_need_proposed_values(self):
+        self.assertFalse([line for line in _gap_warnings(self.own)
+                          if "Proposed Habitat Type" in line])
+        for name, report in self.shared.items():
+            with self.subTest(shared=name):
+                self.assertEqual(_gap_warnings(self.own),
+                                 _gap_warnings(report))
+
+
 if __name__ == "__main__":
     unittest.main()
