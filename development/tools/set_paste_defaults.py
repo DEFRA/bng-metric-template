@@ -39,9 +39,6 @@ from reset_stale_dropdowns import default_element               # noqa: E402
 
 CHECK = "--check"
 NULL = "NULL"
-# The Copy button rounds Baseline Length to the millimetre.
-LENGTH_DECIMALS = 3
-LENGTH = f"round(length($geometry), {LENGTH_DECIMALS})"
 # The reset rules of reset_stale_dropdowns.py all contain this. A default
 # that has it belongs to that tool.
 RESET_MARKER = "attribute(@parent"
@@ -59,13 +56,12 @@ LOOKUPS = (
 
 # Layer -> (column, value when pasted from the baseline, value otherwise).
 # Copy writes the same values, except where Copy has no "otherwise".
+# Hedgerows and watercourses have none: their Retention Category is a
+# filtered drop-down, pre-filled by reset_stale_dropdowns.py.
 AREA = (("Retention Category", RETAINED, NULL),)
-LINEAR = (("Baseline Length", LENGTH, NULL),)
 GATED = {
     "Area Habitats Post-Intervention": AREA,
     "Vertical Area Habitats Post-Intervention": AREA,
-    "Hedgerows Post-Intervention": LINEAR,
-    "Watercourses Post-Intervention": LINEAR,
     "Individual Trees Post-Intervention":
         (("Category", "'Existing'", "'Newly Planted'"),),
 }

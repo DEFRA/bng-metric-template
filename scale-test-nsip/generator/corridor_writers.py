@@ -57,7 +57,29 @@ def uid(seed):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f'bng-scale-test/{seed}'))
 
 
+def is_baseline_value(column):
+    """A column of a baseline feature that a version 1.0 post-intervention
+    row repeated."""
+    return column.startswith('Baseline ') or column == 'Irreplaceable Habitat'
+
+
 def insert_many(conn, table, columns, rows):
+    """Insert rows, each a tuple in the order of columns.
+
+    The writers build a post-intervention row with its parent's baseline
+    values, as template version 1.0 holds them. From version 1.1 a
+    post-intervention table holds none, and reads them from the parent, so a
+    baseline value the table does not have is left out. Any other column the
+    table does not have is an error.
+    """
+    held = {row[1] for row in conn.execute(f'PRAGMA table_info("{table}")')}
+    # A table the connection cannot describe keeps every column: the insert
+    # then says what is wrong with it.
+    keep = [index for index, name in enumerate(columns)
+            if not held or name in held or not is_baseline_value(name)]
+    if len(keep) < len(columns):
+        columns = [columns[index] for index in keep]
+        rows = [tuple(row[index] for index in keep) for row in rows]
     placeholders = ', '.join('?' * len(columns))
     quoted = ', '.join(f'"{name}"' for name in columns)
     conn.executemany(

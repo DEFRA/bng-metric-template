@@ -14,6 +14,12 @@ mapping template**:
 
 The tools run inside QGIS, with no internet connection.
 
+They read versions 1.0 and 1.1 of the template. In version 1.1 a
+post-intervention row holds no baseline values: the tools take them from the
+row's parent, the baseline feature that its `parent_uuid` (or else its
+`Parent Ref`) names, and give the same results for a 1.0 file and its 1.1
+twin. Convert from legacy writes version 1.1.
+
 **How to use the tools is in the user guide,**
 `BNG Service template - User Guide.docx`, which ships in the template folder
 (`templates/bng-service/` in this repository). Section 3 covers the export to

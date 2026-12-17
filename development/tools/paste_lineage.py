@@ -81,6 +81,50 @@ def lookup(baseline_id, expression):
             f"if(array_length(@m) = 1, @m[0], NULL)), NULL)")
 
 
+# A post-intervention row holds no baseline values (template version 1.1). A
+# rule that needs one reads it from the row's parent: the baseline feature
+# whose feature_uuid is the row's parent_uuid. While QGIS creates a feature,
+# parent_uuid, near the end of the table, is still NULL to the defaults of
+# the columns before it (see gate). Parent Ref is the second column, so it
+# already holds the parent's ref, pasted, split or duplicated with the row, or
+# looked up from the one baseline feature of the same shape. The parent is
+# then the baseline feature of that ref, as the Copy button finds it for a
+# row made before parent_uuid existed. A row with neither has no parent, and
+# each of its baseline values is NULL: its drop-downs offer every value the
+# Metric allows for a habitat created where there was none.
+PARENT_UUID = "parent_uuid"
+PARENT_REF = "Parent Ref"
+PARENT_VARIABLE = "bng_parent"
+
+
+def parent_feature(baseline_id, uuid, ref):
+    """The parent baseline feature, or NULL. uuid and ref are expressions."""
+    return (f"if({uuid} IS NOT NULL, "
+            f"get_feature('{baseline_id}', 'feature_uuid', {uuid}), "
+            f"if({ref} IS NOT NULL, "
+            f"get_feature('{baseline_id}', 'Habitat Ref', {ref}), NULL))")
+
+
+def parent_value(baseline_id, column, form=False):
+    """The value of a column of the row's parent baseline feature, or NULL.
+
+    With form=True the expression reads the row through current_value(), as
+    a drop-down's filter must; otherwise it reads the row's own columns, as a
+    default or a constraint does. get_feature caches the parent in the
+    expression context, so an expression that reads several of its values
+    looks it up once.
+    """
+    if form:
+        uuid = f"current_value('{PARENT_UUID}')"
+        ref = f"current_value('{PARENT_REF}')"
+    else:
+        uuid, ref = f'"{PARENT_UUID}"', f'"{PARENT_REF}"'
+    return (f"with_variable('{PARENT_VARIABLE}', "
+            f"{parent_feature(baseline_id, uuid, ref)}, "
+            f"if(@{PARENT_VARIABLE} IS NULL, NULL, "
+            f"attribute(@{PARENT_VARIABLE}, '{column}')))")
+
+
 def gate(baseline_id):
     """True while a feature that equals one baseline feature is created.
 
@@ -126,18 +170,18 @@ def prefill_gate(baseline_id, field):
     return when
 
 
-def copy_value(field, names, baseline_names):
+def copy_value(field, baseline_id, baseline_names):
     """What the Copy button writes into a filtered drop-down, or None.
 
-    It writes Retained into Retention Category, and the Baseline twin into
-    each Proposed value whose twin both layers have.
+    It writes Retained into Retention Category, and the parent's Baseline
+    twin into each Proposed value whose twin the baseline layer has.
     """
     if field == RETENTION:
         return RETAINED
     if field.startswith(PROPOSED):
         twin = BASELINE + field[len(PROPOSED):]
-        if twin in names and twin in baseline_names:
-            return f'"{twin}"'
+        if twin in baseline_names:
+            return parent_value(baseline_id, twin)
     return None
 
 

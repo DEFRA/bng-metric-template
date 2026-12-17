@@ -101,15 +101,23 @@ class TemplateSchemaTest(unittest.TestCase):
                     self.assertEqual(names.index(hidden[0]) - 1,
                                      names.index(COMMENT))
 
-    def test_trees_record_irreplaceable_habitat_on_both_stages(self):
-        """Ancient and veteran trees are irreplaceable habitat."""
-        for stage in STAGES:
-            table = f"Individual Trees {stage}"
+    def test_trees_record_irreplaceable_habitat_on_the_baseline(self):
+        """Ancient and veteran trees are irreplaceable habitat. A
+        post-intervention tree reads it from its parent."""
+        names = self.columns["Individual Trees Baseline"]
+        self.assertEqual(
+            names.index("Baseline Strategic Significance") + 1,
+            names.index("Irreplaceable Habitat"))
+
+    def test_post_intervention_tables_hold_no_baseline_values(self):
+        """Version 1.1: a row's baseline values are its parent's."""
+        for table in habitat_tables("Post-Intervention"):
             with self.subTest(table=table):
-                names = self.columns[table]
-                self.assertEqual(
-                    names.index("Baseline Strategic Significance") + 1,
-                    names.index("Irreplaceable Habitat"))
+                held = [name for name in self.columns[table]
+                        if gpkg_common.is_baseline_value(name)]
+                self.assertEqual([], held)
+                for name in POST_ONLY:
+                    self.assertIn(name, self.columns[table])
 
     def test_retired_columns_are_gone(self):
         for table, names in self.columns.items():

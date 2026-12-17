@@ -33,8 +33,9 @@ the image pinned by digest.
 | `FilledColumns` | New rows get Low significance and N/A spatial risk; distinctiveness follows the habitat type; a single allowed condition or Irreplaceable Habitat answer fills itself in |
 | `RetainedSignificance` | A Retained row stays Low, whether set to High or cleared; a Created row can be High |
 | `Comments` | Every habitat layer, on both stages, saves a comment and lets the form edit it |
-| `EnhancedTrees` | An existing tree can be Enhanced to a better condition; the same condition, another size, a newly planted tree, a tree already in Good condition or an irreplaceable tree is refused, and marking an Enhanced tree irreplaceable clears Enhanced; the only better condition fills itself in |
-| `IrreplaceableTrees` | A surveyed tree's Irreplaceable Habitat starts blank and takes Yes or No; a planted tree's is always No |
+| `EnhancedTrees` | An existing tree can be Enhanced to a better condition; the same condition, another size, a newly planted tree, a tree already in Good condition or an irreplaceable tree is refused, and marking its parent irreplaceable clears Enhanced at the next edit; the only better condition fills itself in |
+| `IrreplaceableTrees` | A surveyed tree's Irreplaceable Habitat starts blank and takes Yes or No; a post-intervention tree reads it from its parent, and a planted tree, with no parent, has none |
+| `ParentBaseline` | A post-intervention row reads its baseline values from its parent: a copied Grassland row offers the broad habitats version 1.0 offered, Retained, Enhanced or Created; a Created row with no parent offers every broad habitat; the form shows the parent's values read-only, and the table hides them; a split row's parts keep their Proposed values |
 | `AdvanceOrDelay` | A table cell cannot leave both timing values above 0, on area habitats, hedgerows and trees; on a saved hedgerow or watercourse row, `N/A` or `Habitat already in target condition` from an older file is cleared when the row is edited, and does not blank a year in the other column |
 | `TheForm` | Picking one timing value greys out the other; Retained greys out proposed significance; distinctiveness and baseline significance are locked |
 | `EveryRowNeedsAShape` | A row with no shape breaks the hard constraint, so a mistaken paste is refused |
@@ -42,4 +43,4 @@ the image pinned by digest.
 | `PasteLineage` | A feature with exactly a baseline feature's shape gets its `Parent Ref` and `parent_uuid`; a new shape gets neither |
 | `TextLimits` | The fields have the declared widths; typing stops at 99 characters in `Habitat Ref` and at 999 in `Comment` on every habitat layer, and at the site detail widths; a longer value from outside the form is cut to the width when an edit of the row is saved |
 | `RefButtons` | `Tidy PI refs after splitting` adds a letter up to 99 characters and names a ref that has no space for it; `Rename a ref` refuses a new ref over 99 characters, and with one of 99 keeps the lettered refs, names them and updates `Parent Ref` |
-| `CopyBaselineButton` | The Copy baseline to post-intervention button, run headless, links every baseline hedge as Retained |
+| `CopyBaselineButton` | The Copy baseline to post-intervention button, run headless, links every baseline hedge as Retained, and writes no baseline value |

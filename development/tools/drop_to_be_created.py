@@ -2,17 +2,19 @@
 
 The Natural England template recorded a new hedgerow or watercourse as a
 baseline row whose type was "To be created". The BNG Service template does
-not: a new feature is drawn on the Post-Intervention layer as "Created", and
-its baseline columns stay blank. The BNG service and bng-library read
+not: a new feature is drawn on the Post-Intervention layer as "Created", with
+no baseline parent. The BNG service and bng-library read
 "To be created" as no habitat type, so a baseline feature that holds it is
 not a habitat at all. This removes the value from the Value Map of:
 
-- Baseline Hedge Type, on both hedgerow layers;
-- Baseline River Type, on both watercourse layers.
+- Baseline Hedge Type, on the baseline hedgerow layer;
+- Baseline River Type, on the baseline watercourse layer.
+
+The post-intervention layers hold no baseline type (template version 1.1).
 
 The reference lists in `CSV References/` keep "To be created". The Proposed
 type and Retention Category drop-downs of a "Created" feature look up their
-values under it when the baseline type is blank.
+values under it when the row has no parent.
 
     python3 development/tools/drop_to_be_created.py [--check] <project.qgz>
 
@@ -34,9 +36,7 @@ TO_BE_CREATED = "To be created"
 # Layer -> the column whose Value Map loses the value.
 TARGETS = {
     "Hedgerows Baseline": "Baseline Hedge Type",
-    "Hedgerows Post-Intervention": "Baseline Hedge Type",
     "Watercourses Baseline": "Baseline River Type",
-    "Watercourses Post-Intervention": "Baseline River Type",
 }
 
 MAPLAYER = re.compile(r"<maplayer\b.*?</maplayer>", re.S)

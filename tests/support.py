@@ -129,8 +129,75 @@ def read_rows(gpkg, table):
         conn.close()
 
 
+POST_INTERVENTION = " Post-Intervention"
+
+
+def read_rows_as_read(gpkg, table):
+    """Every row of a table, as a reader of the template sees it.
+
+    A version 1.1 post-intervention row holds no baseline values: a reader
+    takes them from the row's parent (gpkg_common.with_parent_baseline). Any
+    other table, and a version 1.0 one, reads as read_rows reads it.
+    """
+    rows = read_rows(gpkg, table)
+    if not table.endswith(POST_INTERVENTION):
+        return rows
+    baseline = table[:-len(POST_INTERVENTION)] + " Baseline"
+    return gpkg_common.with_parent_baseline(read_rows(gpkg, baseline), rows)
+
+
+def held_values(conn, table, values):
+    """The values, less any baseline value a post-intervention table does
+    not hold.
+
+    The tests build their rows as template version 1.0 holds them. From
+    version 1.1 a post-intervention row holds no baseline values, and reads
+    them from its parent, so the parent must hold them.
+    """
+    held = {row[1] for row in conn.execute(
+        f"PRAGMA table_info({gpkg_common.quote_ident(table)})")}
+    return {name: value for name, value in values.items()
+            if name in held or not gpkg_common.is_baseline_value(name)}
+
+
 def by_ref(rows, ref_column):
     return {row[ref_column]: row for row in rows}
+
+
+def as_version_1_0(gpkg):
+    """Make a version 1.1 GeoPackage its version 1.0 twin, in place.
+
+    Version 1.0 repeated each parent's baseline values on its
+    post-intervention rows. The twin holds them again, as a reader of 1.1
+    takes them from the parent, and records version 1.0.
+    """
+    tables = [table for table in feature_tables(gpkg)
+              if table.endswith(POST_INTERVENTION)]
+    read = {table: read_rows_as_read(gpkg, table) for table in tables}
+    conn = open_for_writing(gpkg)
+    try:
+        for table in tables:
+            baseline = table[:-len(POST_INTERVENTION)] + " Baseline"
+            types = {row[1]: row[2] for row in conn.execute(
+                f"PRAGMA table_info({gpkg_common.quote_ident(baseline)})")}
+            held = set(gpkg_common.table_column_names(conn, table))
+            added = sorted({name for row in read[table] for name in row
+                            if name not in held})
+            for name in added:
+                conn.execute(
+                    f"ALTER TABLE {gpkg_common.quote_ident(table)} ADD COLUMN "
+                    f"{gpkg_common.quote_ident(name)} {types.get(name, 'REAL')}")
+            for row in read[table]:
+                for name in added:
+                    conn.execute(
+                        f"UPDATE {gpkg_common.quote_ident(table)} SET "
+                        f"{gpkg_common.quote_ident(name)} = ? WHERE fid = ?",
+                        (row[name], row["fid"]))
+        gpkg_common.write_template_version(conn, "1.0")
+        conn.commit()
+    finally:
+        conn.close()
+    return gpkg
 
 
 def open_for_writing(gpkg):
@@ -142,10 +209,13 @@ def open_for_writing(gpkg):
 
 def update(gpkg, table, values, where_column, where_value):
     """Set `values` on the rows of `table` whose column matches."""
-    assignments = ", ".join(
-        f"{gpkg_common.quote_ident(name)} = ?" for name in values)
     conn = open_for_writing(gpkg)
     try:
+        values = held_values(conn, table, values)
+        if not values:
+            return
+        assignments = ", ".join(
+            f"{gpkg_common.quote_ident(name)} = ?" for name in values)
         conn.execute(
             f"UPDATE {gpkg_common.quote_ident(table)} SET {assignments} "
             f"WHERE {gpkg_common.quote_ident(where_column)} = ?",
@@ -157,11 +227,12 @@ def update(gpkg, table, values, where_column, where_value):
 
 def insert_feature(gpkg, table, geometry, values):
     """Add one feature, with its geometry in the `geom` column."""
-    names = ["geom", *values]
-    quoted = ", ".join(gpkg_common.quote_ident(name) for name in names)
-    marks = ", ".join("?" for _ in names)
     conn = open_for_writing(gpkg)
     try:
+        values = held_values(conn, table, values)
+        names = ["geom", *values]
+        quoted = ", ".join(gpkg_common.quote_ident(name) for name in names)
+        marks = ", ".join("?" for _ in names)
         conn.execute(
             f"INSERT INTO {gpkg_common.quote_ident(table)} ({quoted}) "
             f"VALUES ({marks})", [geometry, *values.values()])
@@ -202,7 +273,7 @@ def enhance_a_tree(gpkg):
     one whatever the seed.
     """
     table = "Individual Trees Post-Intervention"
-    rows = read_rows(gpkg, table)
+    rows = read_rows_as_read(gpkg, table)
     for row in rows:
         if row["Retention Category"] == "Enhanced":
             return row["Habitat Ref"]
@@ -221,7 +292,10 @@ def enhance_a_tree(gpkg):
 
 def make_a_tree_irreplaceable(gpkg):
     """Mark one kept baseline tree, and its post-intervention row, as
-    irreplaceable. Returns the post-intervention row's ref."""
+    irreplaceable. Returns the post-intervention row's ref.
+
+    A version 1.1 post-intervention row reads it from its parent, so the
+    update to the row changes nothing there."""
     table = "Individual Trees Post-Intervention"
     row = next(r for r in read_rows(gpkg, table)
                if r["Retention Category"] in ("Retained", "Enhanced"))

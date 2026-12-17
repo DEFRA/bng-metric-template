@@ -359,11 +359,13 @@ class CommentsAndTreesTest(support.TempDirTestCase):
         add_watercourse(cls.gpkg)
         support.comment_every_row(cls.gpkg)
         cls.tree = support.enhance_a_tree(cls.gpkg)
-        cls.irreplaceable_tree = next(
-            row["Habitat Ref"] for row in support.read_rows(cls.gpkg, TREE_PI)
-            if row["Retention Category"] == "Retained")
-        support.update(cls.gpkg, TREE_PI, {"Irreplaceable Habitat": "Yes"},
-                       "Habitat Ref", cls.irreplaceable_tree)
+        kept = next(row for row in support.read_rows(cls.gpkg, TREE_PI)
+                    if row["Retention Category"] == "Retained")
+        cls.irreplaceable_tree = kept["Habitat Ref"]
+        # A post-intervention tree reads it from its parent.
+        support.update(cls.gpkg, TREE_BASELINE,
+                       {"Irreplaceable Habitat": "Yes"},
+                       "feature_uuid", kept["parent_uuid"])
         cls.blank = support.copy_to(support.METRIC_XLSX, cls.tmp / "blank")
         cls.out = cls.tmp / "commented.xlsx"
         cls.report = to_metric.convert(cls.gpkg, cls.blank, cls.out)
@@ -501,10 +503,12 @@ class TreeWarningsTest(support.TempDirTestCase):
         cls.gpkg = support.copy_to(support.site_gpkg(site), cls.tmp,
                                    "trees.gpkg")
         cls.tree = support.enhance_a_tree(cls.gpkg)
-        part = next(row for row in support.read_rows(cls.gpkg, TREE_PI)
+        part = next(row for row in support.read_rows_as_read(cls.gpkg, TREE_PI)
                     if row["Habitat Ref"] == cls.tree)
-        support.update(cls.gpkg, TREE_PI, {"Irreplaceable Habitat": "Yes"},
-                       "fid", part["fid"])
+        # A post-intervention tree reads it from its parent.
+        support.update(cls.gpkg, TREE_BASELINE,
+                       {"Irreplaceable Habitat": "Yes"},
+                       "feature_uuid", part["parent_uuid"])
         support.update(cls.gpkg, TREE_PI,
                        {"Proposed Condition": part["Baseline Condition"],
                         "Proposed Tree Size": "Very large",

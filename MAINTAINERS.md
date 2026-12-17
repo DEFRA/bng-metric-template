@@ -211,6 +211,7 @@ generated: the first run of the generator copies the whole folder.
 | Change a filtered drop-down, or a field of a post-intervention layer | `reset_stale_dropdowns.py`, then `set_paste_defaults.py` |
 | Add an `Order` column to a reference list | `order_dropdowns.py` |
 | Change which habitats the Vertical Area Habitats layers offer | The lists in `CSV References/Vertical Area Habitats/`, then `limit_vertical_habitats.py`, then `reset_stale_dropdowns.py`. Keep those habitats out of the area habitat lists in `CSV References/Habitats/` (Options, Distinctiveness and Condition); the tests check it |
+| Read a baseline value on a post-intervention layer | `paste_lineage.parent_value()` in the tool that writes the rule, then `read_parent_baseline.py` for the drop-down filters and the read-only `Parent` fields of the form. From version 1.1 those layers hold no baseline values |
 | Keep `To be created` off the baseline hedgerow and watercourse type lists | `drop_to_be_created.py`. The reference lists keep it, as the key of a Created feature's lists |
 | Change a reference list of either template | `plugin/build_plugin.py`, then send the new zip to the users of the plugin |
 | Test a button against a site | `run_actions_headless.py`, with the Python that comes with QGIS |
@@ -235,8 +236,8 @@ same area and habitat type as created in a lower condition" and "set the
 'habitat created in advance' function to 30 plus years". The rule covers
 the area and hedgerow modules. So `set_field_rules.py` fills a blank **Habitat created in advance/years** with
 `30+` on an area, vertical area, hedgerow or individual tree row that is `Created`, has a
-baseline type, keeps that type, and has a Proposed Condition ranked below
-its Baseline Condition (Good, Fairly Good, Moderate, Fairly Poor, Poor;
+parent with a baseline type, keeps that type, and has a Proposed Condition
+ranked below its parent's Baseline Condition (Good, Fairly Good, Moderate, Fairly Poor, Poor;
 hedgerows use three of these in the same order). The same or a better
 condition gets no default: a same-type `Created` row such as grassland
 stripped for temporary works and reseeded is a new creation, and keeps its
@@ -299,7 +300,7 @@ only `Poor` and no encroachment, so a `Created` culvert is never worse.
 lists, and `CreatedExistingWatercourseTest` in `tests/test_to_metric.py`
 checks what the Metric makes of such a watercourse.
 
-After any change to the template, check that the ten generated settings,
+After any change to the template, check that the eleven generated settings,
 the Enhanced tree style, the text widths and the template version record are in step. Each command gives "no change
 needed" on a template that is in step, and exits with 1 otherwise:
 
@@ -315,6 +316,7 @@ python3 development/tools/limit_vertical_habitats.py --check "$P"
 python3 development/tools/style_enhanced_trees.py --check "$P"
 python3 development/tools/drop_to_be_created.py --check "$P"
 python3 development/tools/set_uuid_policies.py --check "$P"
+python3 development/tools/read_parent_baseline.py --check "$P"
 python3 development/tools/set_text_widths.py --check "templates/bng-service/Layers/BNG Service Layers.gpkg"
 python3 development/tools/set_template_version.py --check "templates/bng-service/Layers/BNG Service Layers.gpkg"
 ```
@@ -402,7 +404,7 @@ whole GeoPackage:
 | `md_scope` | `dataset` |
 | `md_standard_uri` | `tag:defra.gov.uk,2026:bng-metric/gpkg-format` |
 | `mime_type` | `application/json` |
-| `metadata` | `{"format": "bng-service", "version": "1.0"}` |
+| `metadata` | `{"format": "bng-service", "version": "1.1"}` |
 
 To read it, select the `metadata` of the row with that `md_standard_uri`.
 GDAL shows it as the dataset metadata item `GPKG_METADATA_ITEM_1`.
@@ -433,6 +435,19 @@ or a form, does not change it.
 - Raise the second number (1.0 to 1.1) for an addition that a reader of the
   earlier version can ignore, such as a new column that can be blank.
 - Raise the first number (1.4 to 2.0) for any other change.
+
+**Version 1.1 is the exception.** It removed the baseline columns, and
+Irreplaceable Habitat, from the post-intervention layers (BMD-1255): by the
+rule above that is a 2.0. The story asked for 1.1, because no reader loses
+anything: each post-intervention row names its parent, and every reader
+takes the baseline values from it. The plugin tools and the service read 1.0
+and 1.1 alike, and give the same results for a 1.0 file and its 1.1 twin
+(`tests/test_version_parity.py`).
+
+| Version | What changed |
+| --- | --- |
+| 1.0 | The first version |
+| 1.1 | The post-intervention layers hold no baseline values. A row reads them from its parent, the baseline feature that `parent_uuid` names, or, failing that, `Parent Ref`. A row with no parent has none |
 
 To raise it:
 

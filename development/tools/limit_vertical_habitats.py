@@ -6,11 +6,15 @@ intertidal hard structures. The vertical layers' reference lists in
 `CSV References/Vertical Area Habitats/` hold only these five. This limits
 the two broad habitat drop-downs that are not read from those lists:
 
-- Baseline Broad Habitat Type, a Value Map on both vertical layers, keeps
-  only the blank choice and the broad habitats in VERTICAL_BROAD_HABITATS;
+- Baseline Broad Habitat Type, a Value Map on the vertical baseline layer,
+  keeps only the blank choice and the broad habitats in
+  VERTICAL_BROAD_HABITATS;
 - Proposed Broad Habitat Type, on the post-intervention layer, reads the
   list it shares with the area habitat layers, so its filter also asks for
   one of VERTICAL_BROAD_HABITATS.
+
+A post-intervention layer holds no baseline values: its filter reads the
+parent's Baseline Broad Habitat Type, as read_parent_baseline.py writes it.
 
 The area habitat layers must not offer them: they are not part of the site
 area, which the area habitats must cover exactly. The intertidal hard
@@ -18,7 +22,8 @@ structures are not in the area habitat reference lists, and the green walls
 never were. So the area layers drop the broad habitats in
 VERTICAL_ONLY_BROAD_HABITATS, whose every habitat is a vertical one:
 
-- Baseline Broad Habitat Type, a Value Map on both area layers, loses them;
+- Baseline Broad Habitat Type, a Value Map on the area baseline layer, loses
+  them;
 - Proposed Broad Habitat Type, on the area post-intervention layer, gets a
   filter that leaves them out.
 
@@ -42,6 +47,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import paste_lineage                                            # noqa: E402
+import read_parent_baseline                                     # noqa: E402
 from qgz_actions import escape, read_project, write_project     # noqa: E402
 
 CHECK = "--check"
@@ -170,6 +177,14 @@ def rewrite(xml, known=None):
     it stops the tool.
     """
     changed, seen = [], set()
+    layers = paste_lineage.layers(xml)
+
+    def post_filter(name, vertical):
+        """The Proposed Broad Habitat Type filter, read from the parent."""
+        baseline_id, _names, _ref = paste_lineage.parent_of(name, layers)
+        wanted = VERTICAL_FILTER if vertical else AREA_FILTER
+        return read_parent_baseline.rewrite_filter(
+            wanted, baseline_id, set(layers[name][1]))
 
     def layer(match):
         block = match.group(0)
@@ -179,16 +194,14 @@ def rewrite(xml, known=None):
         name = name.group(1)
         seen.add(name)
         vertical = name in VERTICAL_LAYERS
+        if name.endswith("Post-Intervention"):
+            return rewrite_field(
+                block, PROPOSED_BROAD,
+                set_filter(post_filter(name, vertical)), changed, name)
         limit = limit_value_map if vertical else drop_vertical_only
-        block = rewrite_field(
+        return rewrite_field(
             block, BASELINE_BROAD, lambda widget: limit(widget, known),
             changed, name)
-        if name.endswith("Post-Intervention"):
-            block = rewrite_field(
-                block, PROPOSED_BROAD,
-                set_filter(VERTICAL_FILTER if vertical else AREA_FILTER),
-                changed, name)
-        return block
 
     xml = MAPLAYER.sub(layer, xml)
     missing = sorted(set(VERTICAL_LAYERS + AREA_LAYERS) - seen)

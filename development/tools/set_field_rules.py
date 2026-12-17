@@ -5,10 +5,11 @@ them in and locks them:
 
 - Baseline and Proposed Distinctiveness: looked up from the habitat type in
   the Distinctiveness reference lists. NULL while there is no habitat type.
-- Baseline Strategic Significance: `Low`. On a post-intervention row it is
-  `Low` only when the row has a baseline part, that is when its baseline type
-  is set, and NULL otherwise, as the other Baseline columns of a new habitat
-  are blank.
+
+A post-intervention row holds no baseline values (template version 1.1): the
+rules that need one read it from the row's parent baseline feature
+(paste_lineage.parent_value).
+- Baseline Strategic Significance: `Low`.
 - Spatial risk category: `N/A` on every post-intervention layer.
 
 Proposed Strategic Significance is a drop-down of `Low` and `High`. It is
@@ -27,9 +28,9 @@ blank or grey out the other column.
 
 A blank years created in advance becomes `30+` on an area, vertical area,
 hedgerow or individual tree row that records a habitat whose condition gets
-worse: `Created`, with a baseline type (a tree's Urban or Rural setting), the
-same type proposed, and a Proposed Condition
-ranked below the Baseline Condition, as the Metric User Guide asks (section
+worse: `Created`, with a parent whose type (a tree's Urban or Rural setting)
+is proposed again, and a Proposed Condition ranked below the parent's
+Baseline Condition, as the Metric User Guide asks (section
 5, "Habitat retention"). The surveyor can pick another value. On any other
 row of those layers `30+` is kept, but a soft constraint shows a warning in
 the form: a `30+` left behind when a row changes, for example to
@@ -188,15 +189,6 @@ def lookup(list_id, key, value, type_column):
             "if(array_length(@d) = 1, @d[0], NULL)))")
 
 
-def baseline_significance(kind, stage):
-    if stage == BASELINE:
-        return LOW
-    column = TYPE_COLUMNS[kind][0]
-    blanks = ", ".join(f"'{v}'" for v in NO_BASELINE)
-    return (f'if("{column}" IS NULL OR "{column}" IN ({blanks}), NULL, '
-            f"{LOW})")
-
-
 def proposed_significance():
     """Low on a Retained row, which keeps its baseline value, else the
     surveyor's choice, starting at Low."""
@@ -270,8 +262,10 @@ CONDITION_RANK = ("Good", "Fairly Good", "Moderate", "Fairly Poor", "Poor")
 CONDITION = ("Baseline Condition", "Proposed Condition")
 
 
-def worse_condition():
-    """The Proposed Condition is ranked below a ranked Baseline Condition.
+def worse_condition(base):
+    """The Proposed Condition is ranked below a ranked baseline condition.
+
+    base is an expression that gives the parent's Baseline Condition.
 
     The same or a better condition is not a habitat that gets worse: a
     same-type Created row in the same condition, such as grassland stripped
@@ -279,11 +273,11 @@ def worse_condition():
     temporal risk.
     """
     ranks = ", ".join(f"'{c}'" for c in CONDITION_RANK)
-    base, proposed = CONDITION
+    _base, proposed = CONDITION
     return (f"with_variable('rank', array({ranks}), "
             f'coalesce(array_find(@rank, "{proposed}") > '
-            f'array_find(@rank, "{base}") '
-            f'AND array_find(@rank, "{base}") >= 0, false))')
+            f'array_find(@rank, {base}) '
+            f'AND array_find(@rank, {base}) >= 0, false))')
 
 
 # A tree gets worse only as the baseline tree itself: an Existing one. A
@@ -292,16 +286,25 @@ def worse_condition():
 EXISTING_TREE = "\"Category\" = 'Existing' AND "
 
 
-def degraded(kind):
+def degraded(kind, baseline_id):
+    """The row records a habitat whose condition gets worse.
+
+    The baseline type and condition are the parent's. A row with no parent
+    has neither, so it never gets worse.
+    """
     base, proposed = DEGRADED_TYPE_COLUMNS[kind]
     blanks = ", ".join(f"'{v}'" for v in NO_BASELINE)
     existing = EXISTING_TREE if kind == TREE else ""
-    return (f'"{RETENTION}" = \'{CREATED}\' AND {existing}"{base}" IS NOT NULL '
-            f'AND "{base}" NOT IN ({blanks}) AND "{proposed}" = "{base}" '
-            f'AND {worse_condition()}')
+    base_type = paste_lineage.parent_value(baseline_id, base)
+    base_condition = paste_lineage.parent_value(baseline_id, CONDITION[0])
+    return (f"with_variable('base_type', {base_type}, "
+            f"with_variable('base_condition', {base_condition}, "
+            f'"{RETENTION}" = \'{CREATED}\' AND {existing}@base_type IS NOT NULL '
+            f'AND @base_type NOT IN ({blanks}) AND "{proposed}" = @base_type '
+            f"AND {worse_condition('@base_condition')}))")
 
 
-def advance_default(kind, advance, delay):
+def advance_default(kind, advance, delay, baseline_id):
     """The years created in advance: blank while the delay is a year above 0,
     as only_one_timing gives. On a row that records a habitat whose condition
     gets worse, a blank one becomes `30+`.
@@ -317,12 +320,12 @@ def advance_default(kind, advance, delay):
     """
     if kind not in DEGRADED_KINDS:
         return only_one_timing(advance, delay)
-    keep = (f'if("{advance}" IS NULL AND {degraded(kind)}, '
+    keep = (f'if("{advance}" IS NULL AND {degraded(kind, baseline_id)}, '
             f'{DEGRADED_ADVANCE}, {kept_year(advance)})')
     return f'if({other_above_zero(delay)}, NULL, {keep})'
 
 
-def advance_warning(kind, advance):
+def advance_warning(kind, advance, baseline_id):
     """A soft constraint: `30+` years in advance outside a habitat whose
     condition gets worse.
 
@@ -333,7 +336,7 @@ def advance_warning(kind, advance):
     can still be saved.
     """
     return (f'coalesce("{advance}", \'\') <> {DEGRADED_ADVANCE} '
-            f'OR ({degraded(kind)})')
+            f'OR ({degraded(kind, baseline_id)})')
 
 
 ADVANCE_WARNING = ("30+ years created in advance is for a habitat whose "
@@ -361,20 +364,23 @@ def timing_editable(other):
 SIGNIFICANCE_EDITABLE = f'coalesce("{RETENTION}", \'\') <> \'{RETAINED}\''
 
 
-def rules_for(kind, stage, ids):
-    """[(field, widget kind, locked, default, apply on update)]."""
+def rules_for(kind, stage, ids, baseline_id=None):
+    """[(field, widget kind, locked, default, apply on update)].
+
+    baseline_id is the id of a post-intervention layer's baseline layer.
+    """
     rules = []
     if kind in DISTINCTIVENESS:
         for (list_name, key, value), prefix, column in zip(
                 DISTINCTIVENESS[kind], ("Baseline", "Proposed"),
                 TYPE_COLUMNS[kind]):
-            if stage == BASELINE and prefix == "Proposed":
+            if (stage == BASELINE) != (prefix == "Baseline"):
                 continue
             rules.append((f"{prefix} Distinctiveness", "text", True,
                           lookup(ids[list_name], key, value, column), "1"))
-    rules.append((BASELINE_SIGNIFICANCE, "text", True,
-                  baseline_significance(kind, stage), "1"))
-    if stage == POST:
+    if stage == BASELINE:
+        rules.append((BASELINE_SIGNIFICANCE, "text", True, LOW, "1"))
+    else:
         widget = (("list", SIGNIFICANCE_LISTS[kind])
                   if kind in SIGNIFICANCE_LISTS else ("map", LOW_HIGH))
         rules.append((PROPOSED_SIGNIFICANCE, widget, False,
@@ -383,7 +389,8 @@ def rules_for(kind, stage, ids):
         advance, delay = TIMING[kind]
         years = ("map", YEAR_VALUES)
         rules.append((advance, years, False,
-                      advance_default(kind, advance, delay), "1"))
+                      advance_default(kind, advance, delay, baseline_id),
+                      "1"))
         rules.append((delay, years, False,
                       only_one_timing(delay, advance), "1"))
     return rules
@@ -595,7 +602,7 @@ def set_soft_constraint(block, field, expression, description, errors,
     return block[:start] + new_tag + block[end:]
 
 
-def set_post_rules(block, kind, layer, errors):
+def set_post_rules(block, kind, layer, baseline_id, errors):
     """Grey out significance and the timing pair, and warn on a stale 30+."""
     block = set_editable_when(block, PROPOSED_SIGNIFICANCE,
                               SIGNIFICANCE_EDITABLE)
@@ -604,7 +611,8 @@ def set_post_rules(block, kind, layer, errors):
     block = set_editable_when(block, delay, timing_editable(advance))
     if kind in DEGRADED_KINDS:
         block = set_soft_constraint(block, advance,
-                                    advance_warning(kind, advance),
+                                    advance_warning(kind, advance,
+                                                    baseline_id),
                                     ADVANCE_WARNING, errors, layer)
     return block
 
@@ -616,16 +624,19 @@ def rewrite_layer(block, ids, errors, changed):
         return block
     layer = name.group(1)
     kind, stage = LAYERS[layer]
+    baseline_id = None
+    if stage == POST:
+        baseline_id = ids[paste_lineage.PARENTS[layer][0]]
     before = block
     for field, widget, locked, expression, on_update in rules_for(
-            kind, stage, ids):
+            kind, stage, ids, baseline_id):
         if widget is not None:
             block = set_widget(block, field, widget, ids, errors, layer)
         block = set_editable(block, field, locked)
         block = set_default(block, field, expression, on_update, errors,
                             layer)
     if stage == POST:
-        block = set_post_rules(block, kind, layer, errors)
+        block = set_post_rules(block, kind, layer, baseline_id, errors)
     if block != before:
         changed.append(layer)
     return block
