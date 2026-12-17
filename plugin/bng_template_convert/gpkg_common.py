@@ -671,7 +671,7 @@ TEMPLATE_METADATA_MIME_TYPE = "application/json"
 # The format the file follows. It names the format, not the QGIS template,
 # so that another tool can write a file in the same format.
 FORMAT_NAME = "bng-service"
-TEMPLATE_VERSION = "1.0"
+TEMPLATE_VERSION = "1.1"
 
 GPKG_METADATA_EXTENSION = "gpkg_metadata"
 GPKG_METADATA_DEFINITION = (
@@ -1035,6 +1035,74 @@ def require_service_tables(present, expected):
             f"tables (looked for {quoted_names(expected)}). Check that it is "
             "a BNG Service template file."
         )
+
+
+# ---------------------------------------------------------------------------
+# A post-intervention row's baseline values
+# ---------------------------------------------------------------------------
+
+# Template version 1.0 repeats the baseline values of each post-intervention
+# row's parent on the row itself: every column whose name starts with
+# "Baseline", and Irreplaceable Habitat. From version 1.1 the row holds none,
+# and reads them from its parent, the baseline feature whose feature_uuid is
+# its parent_uuid. A row with no parent_uuid falls back on its Parent Ref, as
+# the template's own buttons and form do. A row with neither has no parent,
+# and so no baseline values: a habitat created where there was none.
+BASELINE_PREFIX = "Baseline "
+IRREPLACEABLE_FIELD = "Irreplaceable Habitat"
+
+
+def is_baseline_value(column):
+    """True for a column that a version 1.0 post-intervention row repeats
+    from its parent."""
+    return column.startswith(BASELINE_PREFIX) or column == IRREPLACEABLE_FIELD
+
+
+def with_parent_baseline(baseline_rows, post_rows, baseline_columns=(),
+                         ref_field="Habitat Ref"):
+    """The post-intervention rows, each with the baseline values it lacks.
+
+    A value is taken from the row's parent only when the row has no column of
+    that name, so a version 1.0 row keeps its own values and comes out
+    unchanged. A version 1.1 row comes out as its version 1.0 twin would read:
+    a row with no parent holds each baseline value of `baseline_columns`, the
+    baseline table's, as NULL. A parent's Length is its Baseline Length,
+    which a version 1.0 hedgerow or watercourse row recorded.
+    """
+    columns = set(baseline_columns)
+    for row in baseline_rows:
+        columns.update(row)
+    blank = {name: None for name in columns if is_baseline_value(name)}
+    by_uuid, by_ref = {}, {}
+    for row in baseline_rows:
+        if row.get("feature_uuid"):
+            by_uuid.setdefault(row["feature_uuid"], row)
+        if row.get(ref_field):
+            by_ref.setdefault(row[ref_field], row)
+    out = []
+    for row in post_rows:
+        if row.get("parent_uuid"):
+            parent = by_uuid.get(row["parent_uuid"])
+        else:
+            parent = by_ref.get(row.get("Parent Ref"))
+        out.append({**_parent_values(parent or blank, row), **row})
+    return out
+
+
+def _parent_values(parent, row):
+    """The baseline values of the parent that the row does not hold."""
+    values = {name: value for name, value in parent.items()
+              if is_baseline_value(name) and name not in row}
+    length_field = BASELINE_PREFIX + "Length"
+    if length_field not in row and "Length" in row:
+        values[length_field] = parent.get("Length")
+    return values
+
+
+def table_column_names(conn, table):
+    """The columns of a table, or none if the file does not have it."""
+    return [row[1] for row in conn.execute(
+        f"PRAGMA table_info({quote_ident(table)})")]
 
 
 def read_feature_table(conn, table):

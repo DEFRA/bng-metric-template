@@ -23,6 +23,13 @@ risk and Irreplaceable Habitat. Those are checked against the lists and the
 rules directly, whatever widget the project gives them, and a blank there is
 wrong wherever the template would have filled a value.
 
+From template version 1.1 a post-intervention row holds no baseline values,
+and its drop-downs read them from the row's parent baseline feature. The
+check gives each such row its parent's baseline values, found as the template
+finds them (by parent_uuid, else by Parent Ref), and reads each parent lookup
+in a filter as the column it looks up, so it checks a 1.0 and a 1.1 site
+alike.
+
     python3 dropdown_check.py <site folder>     # exits 1 on any invalid value
 
 Standard library only. The filter language is the small subset the template
@@ -34,6 +41,7 @@ check rather than being guessed at.
 import csv
 import glob
 import os
+import re
 import sqlite3
 import sys
 import urllib.parse
@@ -41,6 +49,22 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 EXAMPLES_PER_FIELD = 3
+
+# A filter's lookup of a baseline value of the row's parent, as
+# development/tools/paste_lineage.py parent_value() writes it. The value it
+# gives is the one the check puts on the row, so it is read as current_value().
+PARENT_LOOKUP = re.compile(
+    r"with_variable\('bng_parent', .*?"
+    r"attribute\(@bng_parent, '([^']+)'\)\)\)")
+POST_INTERVENTION = " Post-Intervention"
+BASELINE_STAGE = " Baseline"
+
+
+def read_parent_lookups(text):
+    """The filter with each parent lookup read as current_value(), and the
+    columns the lookups read."""
+    columns = set(PARENT_LOOKUP.findall(text))
+    return PARENT_LOOKUP.sub(r"current_value('\1')", text), columns
 
 
 def _word_char(char):
@@ -365,7 +389,9 @@ def _dropdown(site, layers, names, field):
         return None
     opts = options(widget)
     rows = csv_rows(site, layers[opts["Layer"]].findtext("datasource"))
-    text = (opts.get("FilterExpression") or "").strip()
+    text, from_parent = read_parent_lookups(
+        (opts.get("FilterExpression") or "").strip())
+    names = names | from_parent
     flt = Filter(text) if text else None
     # QGIS ignores a filter that reads a column the layer lacks, and offers
     # the whole list, so the check does the same.
@@ -549,6 +575,36 @@ def allowed_by(rows, key, flt):
     return allowed
 
 
+def is_baseline_value(column):
+    return column.startswith("Baseline ") or column == "Irreplaceable Habitat"
+
+
+def parents_of(conn, table):
+    """(by feature_uuid, by Habitat Ref) for a post-intervention table's
+    baseline layer, each feature as a dict of its baseline values."""
+    baseline = table[:-len(POST_INTERVENTION)] + BASELINE_STAGE
+    by_uuid, by_ref = {}, {}
+    for record in conn.execute(f'SELECT * FROM "{baseline}"'):
+        row = dict(record)
+        values = {k: v for k, v in row.items() if is_baseline_value(k)}
+        if row.get("feature_uuid"):
+            by_uuid.setdefault(row["feature_uuid"], values)
+        if row.get("Habitat Ref"):
+            by_ref.setdefault(row["Habitat Ref"], values)
+    return by_uuid, by_ref
+
+
+def with_parent(row, parents):
+    """The row, with each baseline value it does not hold taken from its
+    parent. A row with no parent takes none."""
+    by_uuid, by_ref = parents
+    if row.get("parent_uuid"):
+        parent = by_uuid.get(row["parent_uuid"], {})
+    else:
+        parent = by_ref.get(row.get("Parent Ref"), {})
+    return {**{k: v for k, v in parent.items() if k not in row}, **row}
+
+
 def check_site(site):
     """Return {(table, field): (count, [examples])} for every invalid value."""
     checks = build_checks(site, read_project(site))
@@ -557,8 +613,13 @@ def check_site(site):
     conn.row_factory = sqlite3.Row
     invalid = {}
     for table, fields in sorted(checks.items()):
+        parents = (parents_of(conn, table)
+                   if table.endswith(POST_INTERVENTION) else None)
         for record in conn.execute(f'SELECT * FROM "{table}"'):
-            _collect_invalid(invalid, table, fields, dict(record))
+            row = dict(record)
+            if parents is not None:
+                row = with_parent(row, parents)
+            _collect_invalid(invalid, table, fields, row)
     conn.close()
     return invalid
 

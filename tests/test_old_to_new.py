@@ -158,7 +158,9 @@ class OldToNewTest(support.TempDirTestCase):
         cls.report = fill(cls.base_copy, cls.pi_copy, cls.target)
 
     def rows(self, table):
-        return support.read_rows(self.target, table)
+        """The rows as a reader sees them: a post-intervention row with its
+        parent's baseline values."""
+        return support.read_rows_as_read(self.target, table)
 
     def row(self, table, ref):
         return first(self.rows(table), lambda r: r[REF] == ref)
@@ -216,9 +218,9 @@ class OldToNewTest(support.TempDirTestCase):
             for row in self.rows(table):
                 expected = (rl.SIGNIFICANCE_LOW
                             if rl.has_baseline_part(key, row) else None)
-                found.add(row[BASELINE_SIGNIFICANCE])
+                found.add(row.get(BASELINE_SIGNIFICANCE))
                 with self.subTest(table=table, ref=row[REF]):
-                    self.assertEqual(expected, row[BASELINE_SIGNIFICANCE])
+                    self.assertEqual(expected, row.get(BASELINE_SIGNIFICANCE))
         # The site plants trees and a hedge, which have no baseline part.
         self.assertEqual({rl.SIGNIFICANCE_LOW, None}, found)
 
@@ -262,9 +264,13 @@ class OldToNewTest(support.TempDirTestCase):
         rows = self.rows(old_to_new.INDIVIDUAL_TREES_POST_INTERVENTION)
         self.assertTrue(rows)
         for row in rows:
-            expected = "No" if row["Category"] == "Newly Planted" else None
+            # A Newly Planted tree has no parent, so no baseline value: the
+            # service reads it as not irreplaceable. An existing one has its
+            # parent's, left blank as the legacy file had none.
             with self.subTest(ref=row[REF]):
-                self.assertEqual(expected, row[old_to_new.IRREPLACEABLE_COLUMN])
+                if row["Category"] == "Newly Planted":
+                    self.assertIsNone(row[PARENT_REF])
+                self.assertIsNone(row.get(old_to_new.IRREPLACEABLE_COLUMN))
         for row in self.rows(old_to_new.INDIVIDUAL_TREES_BASELINE):
             with self.subTest(ref=row[REF]):
                 self.assertIsNone(row[old_to_new.IRREPLACEABLE_COLUMN])
@@ -742,13 +748,14 @@ class PlaceholderConversionTest(support.TempDirTestCase):
     def test_the_new_hedgerow_is_on_the_post_intervention_layer_only(self):
         baseline = support.read_rows(self.target, "Hedgerows Baseline")
         self.assertNotIn("HN-99", [row[REF] for row in baseline])
-        (row,) = [r for r in support.read_rows(
+        (row,) = [r for r in support.read_rows_as_read(
             self.target, old_to_new.HEDGEROWS_POST_INTERVENTION)
             if r[REF] == "HN-99"]
         self.assertEqual("Created", row[RETENTION])
         self.assertIsNone(row[PARENT_REF])
-        self.assertIsNone(row[old_to_new.BASELINE_HEDGE_TYPE])
-        self.assertIsNone(row["Baseline Condition"])
+        self.assertIsNone(row["parent_uuid"])
+        self.assertIsNone(row.get(old_to_new.BASELINE_HEDGE_TYPE))
+        self.assertIsNone(row.get("Baseline Condition"))
 
     def test_no_baseline_type_holds_a_placeholder(self):
         columns = {"Hedgerows": old_to_new.BASELINE_HEDGE_TYPE,
@@ -756,9 +763,10 @@ class PlaceholderConversionTest(support.TempDirTestCase):
                    "Individual Trees": old_to_new.BASELINE_TREE_TYPE}
         for kind, column in columns.items():
             for stage in ("Baseline", "Post-Intervention"):
-                for row in support.read_rows(self.target, f"{kind} {stage}"):
+                for row in support.read_rows_as_read(self.target,
+                                                     f"{kind} {stage}"):
                     with self.subTest(table=f"{kind} {stage}", ref=row[REF]):
-                        self.assertNotIn(row[column], rl.NO_HABITAT_TYPES)
+                        self.assertNotIn(row.get(column), rl.NO_HABITAT_TYPES)
 
 
 class BaselineCommentTest(unittest.TestCase):

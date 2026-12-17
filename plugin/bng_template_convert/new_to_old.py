@@ -48,6 +48,8 @@ try:
         read_srs_rows,
         part_path,
         require_service_tables,
+        table_column_names,
+        with_parent_baseline,
         parts_needed,
         resolve_table_name,
         split_into_parts,
@@ -74,6 +76,8 @@ except ImportError:  # pragma: no cover - running as a plain script
         read_srs_rows,
         part_path,
         require_service_tables,
+        table_column_names,
+        with_parent_baseline,
         parts_needed,
         resolve_table_name,
         split_into_parts,
@@ -1106,6 +1110,11 @@ def convert(input_path, out_dir, carry_lineage, dry_run, formats=("gpkg",),
             stage: read_feature_table(source, names[stage]) if names[stage] else []
             for stage, _ in STAGED_STAGES
         }
+        # A version 1.1 row reads its baseline values from its parent.
+        staged[habitat_type]["pi"] = with_parent_baseline(
+            staged[habitat_type]["baseline"], staged[habitat_type]["pi"],
+            table_column_names(source, names["baseline"])
+            if names["baseline"] else ())
     redline = read_feature_table(source, STAGED_REDLINE_TABLE)
     site = site_details(redline)
     srs_rows = read_srs_rows(source)

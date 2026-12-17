@@ -115,6 +115,11 @@ TEXT_WIDTH = re.compile(r"TEXT\s*\(\s*(\d+)\s*\)\Z", re.I)
 # template holds this one on the first text column; it is the geometry's.
 GEOMETRY_EXPRESSION = "$geometry"
 CURRENT_VALUE = re.compile(r"current_value\('([^']+)'\)")
+# A filter's lookup of a baseline value of the row's parent, as
+# development/tools/paste_lineage.py parent_value() writes it.
+PARENT_LOOKUP = re.compile(
+    r"with_variable\('bng_parent', .*?"
+    r"attribute\(@bng_parent, '([^']+)'\)\)\)")
 QUOTED_FIELD = re.compile(r'"([^"]+)"')
 
 WIDGET_KINDS = {
@@ -351,6 +356,19 @@ def value_map_drop_down(widget):
     }
 
 
+def as_parent_values(expression):
+    """The filter, each lookup of the parent written as the value it reads.
+
+    The project finds the parent itself (paste_lineage.parent_value()). The
+    specification writes current_value('Baseline Condition') in its place:
+    on a post-intervention row that is the parent's value, as its Lineage
+    section says, and a reader of the specification fills the row from its
+    parent before it evaluates the filter.
+    """
+    return PARENT_LOOKUP.sub(
+        lambda match: f"current_value('{match.group(1)}')", expression)
+
+
 def value_relation_drop_down(widget, lists, where):
     options = options_of(widget)
     path = lists.get(options.get("Layer"))
@@ -359,13 +377,16 @@ def value_relation_drop_down(widget, lists, where):
             f"{where}: its drop-down reads layer {options.get('Layer')}, "
             "which is not a CSV list of the project")
     filter_expression = (options.get("FilterExpression") or "").strip()
+    own = PARENT_LOOKUP.sub("", filter_expression)
     return {
         "kind": "list",
         "list": path,
         "storedColumn": options.get("Key"),
         "shownColumn": options.get("Value"),
-        "filter": filter_expression or None,
-        "dependsOn": sorted(set(CURRENT_VALUE.findall(filter_expression))),
+        "filter": as_parent_values(filter_expression) or None,
+        "dependsOn": sorted(set(CURRENT_VALUE.findall(own))),
+        "dependsOnParent": sorted(set(
+            PARENT_LOOKUP.findall(filter_expression))),
         "blankOffered": options.get("AllowNull") == "true",
     }
 
@@ -689,8 +710,11 @@ def drop_down_text(column):
                          for value in drop_down["values"])
     text = (f"List {list_name(drop_down['list'])}, "
             f"column {code(drop_down['storedColumn'])}")
-    if drop_down["dependsOn"]:
-        text += "; depends on " + ", ".join(drop_down["dependsOn"])
+    depends = [f"the parent's {name}"
+               for name in drop_down.get("dependsOnParent", [])]
+    depends += drop_down["dependsOn"]
+    if depends:
+        text += "; depends on " + ", ".join(depends)
     return text
 
 
@@ -845,6 +869,17 @@ def render_markdown(spec):
              table["srsId"]] for table in spec["tables"]]), "",
         "## Lineage columns", "",
         "Each post-intervention row names the baseline feature it continues.",
+        "",
+        "A post-intervention table holds no baseline values: no column whose "
+        "name starts with `Baseline`, and no `Irreplaceable Habitat`. A "
+        "row's baseline values are those of its parent, the baseline feature "
+        "of the same habitat layer whose `feature_uuid` is the row's "
+        "`parent_uuid`. A row with a blank `parent_uuid` is a habitat created "
+        "with no baseline parent, and has no baseline values. A drop-down "
+        "that depends on the parent's value offers, on such a row, what the "
+        "Metric allows for a habitat created where there was none. Version "
+        "1.0 repeated the parent's baseline values on each post-intervention "
+        "row.",
         "",
         *table_md(["Column", "Tables", "What it holds"], [
             [code(entry["column"]), entry["stage"], entry["description"]]

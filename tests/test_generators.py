@@ -193,8 +193,11 @@ class NsipGeneratorTest(support.TempDirTestCase):
         table = "Individual Trees Post-Intervention"
         tree = next(row for row in support.read_rows(gpkg, table)
                     if row["Category"] == "Existing")
-        support.update(gpkg, table, {"Baseline Condition": "Good",
-                                     "Retention Category": "Enhanced",
+        # The tree reads its baseline condition from its parent.
+        support.update(gpkg, "Individual Trees Baseline",
+                       {"Baseline Condition": "Good"},
+                       "feature_uuid", tree["parent_uuid"])
+        support.update(gpkg, table, {"Retention Category": "Enhanced",
                                      "Proposed Condition": None},
                        "fid", tree["fid"])
         result = support.run_python(support.DROPDOWN_CHECK, site)
@@ -334,6 +337,10 @@ class _RecordingConnection:
     def __init__(self):
         self.rows = {}
 
+    def execute(self, _sql):
+        """Describes no table, so the writer keeps every column."""
+        return iter(())
+
     def executemany(self, sql, rows):
         table = re.search(r'INSERT INTO "([^"]+)"', sql).group(1)
         columns = re.findall(r'"([^"]+)"', sql.split("(", 1)[1].split(")")[0])
@@ -383,8 +390,8 @@ class SiteGeneratorAllLayersTest(support.TempDirTestCase):
         parents = {row["Habitat Ref"]: row for row in support.read_rows(
             self.gpkg, "Watercourses Baseline")}
         children = {}
-        for row in support.read_rows(self.gpkg,
-                                     "Watercourses Post-Intervention"):
+        for row in support.read_rows_as_read(
+                self.gpkg, "Watercourses Post-Intervention"):
             if row["Parent Ref"] is not None:
                 children.setdefault(row["Parent Ref"], []).append(row)
         split = {ref: rows for ref, rows in children.items() if len(rows) > 1}

@@ -1,6 +1,8 @@
 """development/tools/drop_to_be_created.py: the baseline type lists.
 
-The tool removes one Value Map entry from one field of 4 layers. It must not
+The tool removes one Value Map entry from one field of 2 baseline layers. The
+post-intervention layers hold no baseline type (template version 1.1). It
+must not
 touch the same value in another field or on another layer, and must change
 nothing when it runs again.
 """
@@ -61,11 +63,7 @@ PROJECT = (
     layer("Hedgerows Baseline",
           field(HEDGE, "Native hedgerow", tool.TO_BE_CREATED),
           field("Other column", "Other", tool.TO_BE_CREATED))
-    + layer("Hedgerows Post-Intervention",
-            field(HEDGE, "Native hedgerow", tool.TO_BE_CREATED))
     + layer("Watercourses Baseline",
-            field(RIVER, "Ditches", tool.TO_BE_CREATED))
-    + layer("Watercourses Post-Intervention",
             field(RIVER, "Ditches", tool.TO_BE_CREATED))
     + layer("Hedgerow Retention Options",
             field(HEDGE, "Native hedgerow", tool.TO_BE_CREATED)))
@@ -76,16 +74,12 @@ class DropToBeCreatedTest(unittest.TestCase):
     def setUp(self):
         self.xml, self.changes = tool.drop(PROJECT)
 
-    def test_the_four_baseline_type_lists_lose_the_value(self):
-        self.assertEqual(4, len(self.changes))
+    def test_the_two_baseline_type_lists_lose_the_value(self):
+        self.assertEqual(2, len(self.changes))
         self.assertEqual(["Native hedgerow"],
                          offered(self.xml, "Hedgerows Baseline", HEDGE))
-        self.assertEqual(["Native hedgerow"],
-                         offered(self.xml, "Hedgerows Post-Intervention", HEDGE))
         self.assertEqual(["Ditches"],
                          offered(self.xml, "Watercourses Baseline", RIVER))
-        self.assertEqual(["Ditches"],
-                         offered(self.xml, "Watercourses Post-Intervention", RIVER))
 
     def test_another_field_and_another_layer_keep_it(self):
         self.assertEqual(["Other", tool.TO_BE_CREATED],
@@ -100,7 +94,7 @@ class DropToBeCreatedTest(unittest.TestCase):
 
 
 class TemplateTest(unittest.TestCase):
-    """The committed templates offer the value in none of the 4 lists."""
+    """The committed templates offer the value in neither of the 2 lists."""
 
     def projects(self):
         projects = sorted(support.TEMPLATES_DIR.glob("bng-service*/*.qgz"))

@@ -22,7 +22,8 @@ needed to use the template or the plugin.
 | `require_shape.py` | Gives the ref column of each data layer a hard constraint that the row has a shape, so a paste of rows with no shape (what Copy Layer leaves on the clipboard) opens the Fix Pasted Features dialog instead of adding blank rows. Safe to run again |
 | `order_dropdowns.py` | Makes each drop-down show its items in the order of the `Order` column of its reference list. Safe to run again |
 | `limit_vertical_habitats.py` | Makes the Vertical Area Habitats layers offer only the broad habitats of the habitats the Metric counts by vertical area, Urban (green walls) and Intertidal hard structures: the Baseline Broad Habitat Type list on both layers, and the filter of Proposed Broad Habitat Type, whose list is shared with the area habitat layers. Takes Intertidal hard structures, whose every habitat is a vertical one, off both area habitat layers: their Baseline Broad Habitat Type list, and the filter of Proposed Broad Habitat Type. Run `reset_stale_dropdowns.py` after it. Safe to run again |
-| `drop_to_be_created.py` | Takes `To be created` off the Baseline Hedge Type and Baseline River Type drop-downs of the hedgerow and watercourse layers. It is how the Natural England template recorded a new feature; the BNG Service template leaves a new feature's baseline columns blank, and the service reads the value as no habitat type. The reference lists keep it. Safe to run again |
+| `read_parent_baseline.py` | Makes each post-intervention layer read its baseline values from the row's parent (template version 1.1): the drop-down filters that read a baseline value read the parent's, through `parent_uuid` or else `Parent Ref`, and a row with no parent reads blank, so its lists offer every value the Metric allows a new habitat. Gives each layer read-only `Parent` fields (`Parent Habitat Type` and so on), expression fields of the project that the form shows and the attribute table hides. Safe to run again |
+| `drop_to_be_created.py` | Takes `To be created` off the Baseline Hedge Type and Baseline River Type drop-downs of the hedgerow and watercourse layers. It is how the Natural England template recorded a new feature; the BNG Service template records a new feature on the Post-Intervention layer only, with no parent, and the service reads the value as no habitat type. The reference lists keep it. Safe to run again |
 | `set_text_widths.py` | Declares the most characters each text column of the template's GeoPackage holds, as `TEXT(n)`, from `TEXT_LIMITS` in `plugin/bng_template_convert/gpkg_common.py`: 99 for refs, drop-downs and `Location`, 255 for `Spatial risk category`, whose list holds two intertidal values of 101 and 115 characters, and 999 for `Comment` and the other site details. Changes only the text of each table definition in `sqlite_master`, on a copy that must pass `PRAGMA integrity_check` before it replaces the file. Stops on a text column that is not in the list. Safe to run again |
 | `set_template_version.py` | Records the template version in the template's GeoPackage: one row of the GeoPackage metadata extension, with the version in `TEMPLATE_VERSION` of `plugin/bng_template_convert/gpkg_common.py`. `MAINTAINERS.md` says when to raise it. Safe to run again |
 | `gpkg_spec.py` | Generates the GeoPackage specification, `spec/gpkg-spec.json` and `spec/gpkg-spec.md`, from the template's GeoPackage and project: tables, columns, widths, defaults, drop-downs and their lists, the lineage columns and the version record. Gives the same bytes from the same template. With `--check` it writes nothing and prints how the committed copy differs; CI runs it so |
@@ -81,6 +82,7 @@ python3 development/tools/rename_table.py "templates/bng-service/BNG Service Hab
 python3 development/tools/allow_blank.py "templates/bng-service/BNG Service Habitat Mapping.qgz"
 python3 development/tools/require_shape.py "templates/bng-service/BNG Service Habitat Mapping.qgz"
 python3 development/tools/limit_vertical_habitats.py "templates/bng-service/BNG Service Habitat Mapping.qgz"
+python3 development/tools/read_parent_baseline.py "templates/bng-service/BNG Service Habitat Mapping.qgz"
 python3 development/tools/set_text_widths.py "templates/bng-service/Layers/BNG Service Layers.gpkg"
 python3 development/tools/set_template_version.py "templates/bng-service/Layers/BNG Service Layers.gpkg"
 python3 development/tools/check_metric_lookups.py "Filled metric.xlsm"
@@ -98,11 +100,12 @@ code, so edit any button that reads the field first. It names any other
 element that still refers to the field, and does not remove it.
 
 `set_field_rules.py`, `reset_stale_dropdowns.py`, `set_paste_defaults.py`,
-`order_dropdowns.py`, `allow_blank.py`, `require_shape.py` and
-`set_uuid_policies.py` take `--check` before the project. With `--check` they
+`order_dropdowns.py`, `allow_blank.py`, `require_shape.py`,
+`set_uuid_policies.py` and `read_parent_baseline.py` take `--check` before
+the project. With `--check` they
 write nothing, list what they would change, and exit with 1 if a change is
-needed. A template that is in step gives "no change needed" from all seven. `set_text_widths.py` and
-`set_template_version.py` take `--check` too, before the GeoPackage. Run the seven in that order:
+needed. A template that is in step gives "no change needed" from all eight. `set_text_widths.py` and
+`set_template_version.py` take `--check` too, before the GeoPackage. Run the eight in that order:
 `reset_stale_dropdowns.py` manages only the filtered drop-downs that
 `set_field_rules.py` leaves.
 

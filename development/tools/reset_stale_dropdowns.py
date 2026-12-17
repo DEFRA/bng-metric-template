@@ -15,13 +15,17 @@ the user is shown. A valid value is never touched.
 A condition or Irreplaceable Habitat drop-down whose filtered list allows one
 value only takes that value by itself, and keeps it while the list allows it.
 
+A post-intervention filter reads the row's baseline values from its parent
+(paste_lineage.parent_value), through current_value('parent_uuid') and
+current_value('Parent Ref'), so the reset reads them from the same parent.
+
 A drop-down whose filter reads a column the layer does not have is skipped and
 reported: QGIS ignores such a filter and offers the whole list, so there is no
 narrower list to hold a value to.
 
 On a post-intervention layer the same expression also pre-fills a pasted
 feature, as the Copy button fills a copied row: Retention Category becomes
-Retained and each Proposed value takes its Baseline twin. The pre-fill is
+Retained and each Proposed value takes its parent's Baseline twin. The pre-fill is
 part of the reset because QGIS keeps one default per column. It applies only
 while a feature that equals one baseline feature is created, and only to a
 blank value. A Proposed value is pre-filled only on a Retained row (see
@@ -135,7 +139,7 @@ def rule_expression(field, rules, prefill=None):
     return reset
 
 
-def prefills(layer_name, names, fields, known):
+def prefills(layer_name, fields, known):
     """Field -> the pre-fill of a pasted feature, on a post-intervention layer.
 
     The value is the one the Copy button writes, and it is written only while
@@ -147,7 +151,7 @@ def prefills(layer_name, names, fields, known):
     baseline_id, baseline_names, _ref = parent
     found = {}
     for field in fields:
-        value = paste_lineage.copy_value(field, names, baseline_names)
+        value = paste_lineage.copy_value(field, baseline_id, baseline_names)
         if value is not None:
             gate = paste_lineage.prefill_gate(baseline_id, field)
             found[field] = f"if({gate}, {value}, NULL)"
@@ -202,7 +206,7 @@ def plan(xml):
             if rule is not None:
                 rules[field.get("name")] = rule
         if rules:
-            fills = prefills(layer_name, names, rules, known)
+            fills = prefills(layer_name, rules, known)
             wanted[layer.findtext("id")] = [
                 (name, rule_expression(name, rules, fills.get(name)))
                 for name in rules]

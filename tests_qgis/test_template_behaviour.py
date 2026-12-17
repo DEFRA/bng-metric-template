@@ -4,15 +4,17 @@ These run with PyQGIS, inside the official qgis/qgis Docker image (see
 tests_qgis/README.md). Each test works on a fresh copy of
 templates/bng-service, so the template itself is never written.
 """
+import csv
 import os
 import shutil
 import sys
 import tempfile
 import unittest
 
-from qgis.core import (Qgis, QgsApplication, QgsFeature, QgsFieldConstraints,
-                       QgsGeometry, QgsLineString, QgsPoint, QgsProject,
-                       QgsVectorLayerUtils)
+from qgis.core import (Qgis, QgsApplication, QgsFeature, QgsFeatureRequest,
+                       QgsFieldConstraints, QgsFields, QgsGeometry,
+                       QgsLineString,
+                       QgsPoint, QgsProject, QgsVectorLayerUtils)
 from qgis.gui import (QgsAttributeEditorContext, QgsAttributeForm, QgsGui,
                       QgsEditorWidgetWrapper)
 from qgis.PyQt import QtWidgets
@@ -32,9 +34,20 @@ AREA_BASE = "Area Habitats Baseline"
 AREA_PI = "Area Habitats Post-Intervention"
 HEDGE_BASE = "Hedgerows Baseline"
 HEDGE_PI = "Hedgerows Post-Intervention"
+TREE_BASE = "Individual Trees Baseline"
 TREE_PI = "Individual Trees Post-Intervention"
+WATER_BASE = "Watercourses Baseline"
 WATER_PI = "Watercourses Post-Intervention"
+VERTICAL_BASE = "Vertical Area Habitats Baseline"
 VERTICAL_PI = "Vertical Area Habitats Post-Intervention"
+# Post-intervention layer -> the baseline layer its rows' parents are on.
+BASELINE_OF = {AREA_PI: AREA_BASE, HEDGE_PI: HEDGE_BASE, TREE_PI: TREE_BASE,
+               WATER_PI: WATER_BASE, VERTICAL_PI: VERTICAL_BASE}
+PARENT_REF = "Parent Ref"
+PARENT_UUID = "parent_uuid"
+# A parent is drawn this far east of its row, so that no shape of the one is
+# the shape of the other, and the paste rules leave the row alone.
+PARENT_OFFSET = 10000
 
 REF = "Habitat Ref"
 RETENTION = "Retention Category"
@@ -69,6 +82,12 @@ def is_null(value):
     return value is None or (hasattr(value, "isNull") and value.isNull())
 
 
+def is_baseline_value(name):
+    """A value of a baseline feature, which a post-intervention row reads
+    from its parent (template version 1.1)."""
+    return name.startswith("Baseline ") or name == "Irreplaceable Habitat"
+
+
 class TemplateCase(unittest.TestCase):
     """Opens a fresh copy of the template for each test."""
 
@@ -93,7 +112,19 @@ class TemplateCase(unittest.TestCase):
         return found[0]
 
     def add(self, layer, wkt, **values):
-        """Add a feature as a drawn one would be, with the layer defaults."""
+        """Add a feature as a drawn one would be, with the layer defaults.
+
+        A post-intervention row holds no baseline values: it reads them from
+        its parent. Baseline values given for one are put on a new parent,
+        saved on the baseline layer, and the row names that parent.
+        """
+        baseline = {name: value for name, value in values.items()
+                    if is_baseline_value(name)
+                    and layer.fields().indexOf(name) < 0}
+        if baseline and layer.name() in BASELINE_OF:
+            values = {name: value for name, value in values.items()
+                      if name not in baseline}
+            values.update(self.parent(layer.name(), wkt, baseline))
         if not layer.isEditable():
             layer.startEditing()
         index = layer.fields().indexOf
@@ -103,6 +134,28 @@ class TemplateCase(unittest.TestCase):
             layer, geometry, attributes, layer.createExpressionContext())
         self.assertTrue(layer.addFeature(feature))
         return feature.id()
+
+    def parent(self, name, wkt, values):
+        """Save a baseline feature holding `values`, away from `wkt`, and
+        return the columns that name it as a row's parent."""
+        base = self.layer(BASELINE_OF[name])
+        ref = f"PARENT-{base.featureCount() + 1}"
+        geometry = QgsGeometry.fromWkt(wkt)
+        geometry.translate(PARENT_OFFSET, 0)
+        self.add(base, geometry.asWkt(), **{REF: ref, **values})
+        self.assertTrue(base.commitChanges(), base.commitErrors())
+        (parent,) = base.getFeatures(
+            QgsFeatureRequest().setFilterExpression(f"\"{REF}\" = '{ref}'"))
+        return {PARENT_REF: ref, PARENT_UUID: parent["feature_uuid"]}
+
+    def set_parent(self, layer, fid, name, value):
+        """Change one value of the row's parent, and save it."""
+        base = self.layer(BASELINE_OF[layer.name()])
+        (parent,) = base.getFeatures(QgsFeatureRequest().setFilterExpression(
+            f"\"feature_uuid\" = '{self.get(layer, fid)[PARENT_UUID]}'"))
+        base.startEditing()
+        self.set(base, parent.id(), name, value)
+        self.assertTrue(base.commitChanges(), base.commitErrors())
 
     def set(self, layer, fid, name, value):
         """Change one value, as a cell of the attribute table does."""
@@ -515,9 +568,9 @@ class PasteLineage(TemplateCase):
         pi = self.layer(AREA_PI)
         row = self.get(pi, self.add(pi, SQUARE))
         self.assertEqual(row["Parent Ref"], "PR-1")
-        # The baseline values themselves arrive with the pasted columns; the
-        # template's rules supply only the link.
         self.assertEqual(row["parent_uuid"], parent["feature_uuid"])
+        # The row holds no baseline values: the form shows its parent's.
+        self.assertEqual(row["Parent Habitat Type"], "Modified grassland")
 
     def test_a_new_shape_gets_no_parent(self):
         base = self.layer(AREA_BASE)
@@ -527,6 +580,111 @@ class PasteLineage(TemplateCase):
         row = self.get(pi, self.add(pi, OTHER_SQUARE, **{REF: "PI-POND"}))
         self.assertTrue(is_null(row["Parent Ref"]))
         self.assertTrue(is_null(row["parent_uuid"]))
+
+
+BROAD_OPTIONS = os.path.join(TEMPLATE_DIR, "CSV References", "Habitats",
+                             "Habitat Proposed Broad Options.csv")
+PROPOSED_BROAD = "Proposed Broad Habitat Type"
+PROPOSED_TYPE = "Proposed Habitat Type"
+# The area habitat layers leave out the broad habitats whose every habitat
+# is a vertical one.
+VERTICAL_ONLY = ("Intertidal hard structures",)
+
+
+def broad_options(key):
+    """The broad habitats the list offers under `key`, as version 1.0 did:
+    its baseline broad habitat type, then its Retention Category."""
+    with open(BROAD_OPTIONS, encoding="utf-8-sig") as handle:
+        return sorted({row["New"] for row in csv.DictReader(handle)
+                       if row["ID"] == key
+                       and row["New"] not in VERTICAL_ONLY})
+
+
+class ParentBaseline(TemplateCase):
+    """A post-intervention row reads its baseline values from its parent
+    (template version 1.1), and offers what it offered when it held them."""
+
+    def offered(self, layer, fid, name):
+        """The values a drop-down offers the row, as its form lists them."""
+        form = QgsAttributeForm(layer, layer.getFeature(fid),
+                                QgsAttributeEditorContext())
+        form.setMode(QgsAttributeEditorContext.SingleEditMode)
+        self.addCleanup(form.deleteLater)
+        APP.processEvents()
+        (wrapper,) = [w for w in form.findChildren(QgsEditorWidgetWrapper)
+                      if w.field().name() == name]
+        widget = wrapper.widget()
+        combo = widget if isinstance(widget, QComboBox) else \
+            widget.findChild(QComboBox)
+        return sorted({combo.itemData(i) for i in range(combo.count())
+                       if not is_null(combo.itemData(i))})
+
+    def test_a_copied_grassland_offers_the_choices_it_offered(self):
+        layer = self.layer(AREA_PI)
+        for retention in ("Retained", "Enhanced", "Created"):
+            with self.subTest(retention=retention):
+                fid = self.add(layer, SQUARE, **{
+                    REF: f"PI-{retention}", RETENTION: retention,
+                    **GRASSLAND})
+                self.assertEqual(broad_options(f"Grassland{retention}"),
+                                 self.offered(layer, fid, PROPOSED_BROAD))
+
+    def test_a_new_habitat_with_no_parent_offers_each_value(self):
+        layer = self.layer(AREA_PI)
+        fid = self.add(layer, OTHER_SQUARE, **{REF: "PI-POND",
+                                               RETENTION: "Created"})
+        row = self.get(layer, fid)
+        self.assertTrue(is_null(row[PARENT_UUID]))
+        offered = self.offered(layer, fid, PROPOSED_BROAD)
+        self.assertEqual(broad_options("Created"), offered)
+        self.assertGreater(len(offered), 10)
+
+    def test_the_form_shows_the_parent_read_only(self):
+        layer = self.layer(AREA_PI)
+        fid = self.add(layer, SQUARE, **{REF: "PI-1", RETENTION: "Retained",
+                                         **GRASSLAND})
+        row = self.get(layer, fid)
+        self.assertEqual(row["Parent Broad Habitat Type"], "Grassland")
+        self.assertEqual(row["Parent Condition"], "Moderate")
+        index = layer.fields().indexOf("Parent Condition")
+        self.assertEqual(QgsFields.OriginExpression,
+                         layer.fields().fieldOrigin(index))
+        form = QgsAttributeForm(layer, row, QgsAttributeEditorContext())
+        form.setMode(QgsAttributeEditorContext.SingleEditMode)
+        self.addCleanup(form.deleteLater)
+        (wrapper,) = [w for w in form.findChildren(QgsEditorWidgetWrapper)
+                      if w.field().name() == "Parent Condition"]
+        widget = wrapper.widget()
+        self.assertFalse(widget.isEnabled()
+                         and not getattr(widget, "isReadOnly",
+                                         lambda: False)())
+        columns = {column.name: column.hidden
+                   for column in layer.attributeTableConfig().columns()}
+        self.assertTrue(columns["Parent Condition"])
+        self.assertFalse(any(name.startswith("Baseline ")
+                             for name in layer.fields().names()))
+
+    def test_a_split_row_keeps_its_proposed_values(self):
+        # QGIS rebuilds each part column by column, and parent_uuid is still
+        # blank to the drop-downs before it. Parent Ref already holds the
+        # parent, so the parts keep what the row held.
+        layer = self.layer(AREA_PI)
+        self.add(layer, SQUARE, **{REF: "PI-1", RETENTION: "Retained",
+                                   **GRASSLAND})
+        self.assertTrue(layer.commitChanges(), layer.commitErrors())
+        self.assertTrue(layer.startEditing())
+        result, _points = layer.splitFeatures(
+            QgsLineString(SPLIT_LINE), preserveCircular=False)
+        self.assertEqual(Qgis.GeometryOperationResult.Success, result)
+        parts = list(layer.getFeatures())
+        self.assertEqual(2, len(parts))
+        for part in parts:
+            with self.subTest(fid=part.id()):
+                self.assertEqual(part[RETENTION], "Retained")
+                self.assertEqual(part[PROPOSED_BROAD], "Grassland")
+                self.assertEqual(part[PROPOSED_TYPE], "Modified grassland")
+                self.assertEqual(part["Parent Habitat Type"],
+                                 "Modified grassland")
 
 
 BASELINE_SHAPES = {
@@ -705,20 +863,21 @@ class EnhancedTrees(TemplateCase):
                                   "Retained")[RETENTION], "Retained")
 
     def test_an_irreplaceable_tree_cannot_be_enhanced(self):
-        # The Statutory Metric refuses an enhanced irreplaceable tree.
-        layer, fid = self.tree()
-        self.assertEqual(self.set(layer, fid, "Irreplaceable Habitat",
-                                  "Yes")["Irreplaceable Habitat"], "Yes")
+        # The Statutory Metric refuses an enhanced irreplaceable tree. The
+        # tree reads Irreplaceable Habitat from its parent.
+        layer, fid = self.tree(**{"Irreplaceable Habitat": "Yes"})
         row = self.set(layer, fid, RETENTION, "Enhanced")
         self.assertTrue(is_null(row[RETENTION]))
         self.assertEqual(self.set(layer, fid, RETENTION,
                                   "Retained")[RETENTION], "Retained")
 
-    def test_marking_an_enhanced_tree_irreplaceable_clears_enhanced(self):
+    def test_marking_the_parent_irreplaceable_clears_enhanced(self):
+        # The row is checked against its parent when it is next edited.
         layer, fid = self.tree()
         self.set(layer, fid, RETENTION, "Enhanced")
-        row = self.set(layer, fid, "Irreplaceable Habitat", "Yes")
-        self.assertEqual(row["Irreplaceable Habitat"], "Yes")
+        self.set_parent(layer, fid, "Irreplaceable Habitat", "Yes")
+        row = self.set(layer, fid, COMMENT, NOTE)
+        self.assertEqual(row["Parent Irreplaceable Habitat"], "Yes")
         self.assertTrue(is_null(row[RETENTION]))
 
 
@@ -772,9 +931,9 @@ class DegradedTrees(TemplateCase):
                 self.assertTrue(is_null(row[TREE_ADVANCE]))
 
     def test_a_newly_planted_copy_gets_no_default(self):
-        # A copy switched to Newly Planted keeps its Baseline columns, but the
-        # service prices it as planting, so it is no tree that gets worse,
-        # even in its baseline setting and a worse condition.
+        # A copy switched to Newly Planted keeps its parent, but the service
+        # prices it as planting, so it is no tree that gets worse, even in
+        # its parent's setting and a worse condition.
         layer = self.layer(TREE_PI)
         fid = self.add(layer, TREE_POINT, **{
             **EXISTING_TREE, RETENTION: "Retained",
@@ -783,7 +942,7 @@ class DegradedTrees(TemplateCase):
         self.set(layer, fid, RETENTION, "Created")
         self.set(layer, fid, "Proposed Rural or Urban Tree", "Rural tree")
         row = self.set(layer, fid, PROPOSED_CONDITION, WORSE)
-        self.assertEqual(row["Baseline Rural or Urban Tree"], "Rural tree")
+        self.assertEqual(row["Parent Rural or Urban Tree"], "Rural tree")
         self.assertEqual(row["Proposed Rural or Urban Tree"], "Rural tree")
         self.assertEqual(row[PROPOSED_CONDITION], WORSE)
         self.assertTrue(is_null(row[TREE_ADVANCE]))
@@ -796,22 +955,30 @@ class IrreplaceableTrees(TemplateCase):
     """Ancient and veteran trees are irreplaceable; a planted tree is not."""
 
     def test_an_existing_tree_is_left_for_the_surveyor(self):
-        for name in ("Individual Trees Baseline", TREE_PI):
-            with self.subTest(layer=name):
-                layer = self.layer(name)
-                fid = self.add(layer, TREE_POINT, **EXISTING_TREE)
-                self.assertTrue(is_null(self.get(layer, fid)[IRREPLACEABLE]))
-                self.assertEqual(self.set(layer, fid, IRREPLACEABLE,
-                                          "Yes")[IRREPLACEABLE], "Yes")
+        layer = self.layer(TREE_BASE)
+        fid = self.add(layer, TREE_POINT, **{
+            key: value for key, value in EXISTING_TREE.items()
+            if key != "Category"})
+        self.assertTrue(is_null(self.get(layer, fid)[IRREPLACEABLE]))
+        self.assertEqual(self.set(layer, fid, IRREPLACEABLE,
+                                  "Yes")[IRREPLACEABLE], "Yes")
+
+    def test_a_post_intervention_tree_reads_it_from_its_parent(self):
+        layer = self.layer(TREE_PI)
+        self.assertLess(layer.fields().indexOf(IRREPLACEABLE), 0)
+        fid = self.add(layer, TREE_POINT, **{**EXISTING_TREE,
+                                             IRREPLACEABLE: "Yes"})
+        self.assertEqual(self.get(layer, fid)["Parent Irreplaceable Habitat"],
+                         "Yes")
 
     def test_a_newly_planted_tree_is_not_irreplaceable(self):
+        # It has no parent, so nothing makes it irreplaceable.
         layer = self.layer(TREE_PI)
         fid = self.add(layer, TREE_POINT, **{REF: "TN-1",
                                              "Category": "Newly Planted",
                                              RETENTION: "Created"})
-        self.assertEqual(self.get(layer, fid)[IRREPLACEABLE], "No")
-        self.assertEqual(self.set(layer, fid, IRREPLACEABLE,
-                                  "Yes")[IRREPLACEABLE], "No")
+        self.assertTrue(is_null(
+            self.get(layer, fid)["Parent Irreplaceable Habitat"]))
 
 
 class CopyBaselineButton(TemplateCase):
@@ -854,7 +1021,7 @@ class CopyBaselineButton(TemplateCase):
         pi = self.layer(TREE_PI)
         (row,) = pi.getFeatures()
         self.assertEqual(row[RETENTION], "Retained")
-        self.assertEqual(row["Irreplaceable Habitat"], "No")
+        self.assertEqual(row["Parent Irreplaceable Habitat"], "No")
         self.assertTrue(is_null(row[COMMENT]))
         pi.startEditing()
         self.set(pi, row.id(), RETENTION, "Enhanced")

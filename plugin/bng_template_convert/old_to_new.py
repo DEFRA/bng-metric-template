@@ -57,6 +57,7 @@ try:
         quote_ident,
         quoted_names,
         read_feature_table,
+        is_baseline_value,
         read_only_uri,
         read_srs_rows,
         FORMAT_NAME,
@@ -90,6 +91,7 @@ except ImportError:  # pragma: no cover - running as a plain script
         quote_ident,
         quoted_names,
         read_feature_table,
+        is_baseline_value,
         read_only_uri,
         read_srs_rows,
         FORMAT_NAME,
@@ -254,15 +256,12 @@ AREA_BASELINE_HEAD = [
     (IRREPLACEABLE_COLUMN, "TEXT"),
     ("Area", "REAL"),
 ]
+# A post-intervention table holds no baseline values (template version 1.1):
+# a row reads them from its parent. See insert_rows for a template copy of
+# version 1.0, which has them.
 AREA_PI_HEAD = [
     (REF_FIELD, "TEXT"),
     (PARENT_REF, "TEXT"),
-    (BASELINE_BROAD_HABITAT_TYPE, "TEXT"),
-    (BASELINE_HABITAT_TYPE, "TEXT"),
-    (BASELINE_DISTINCTIVENESS, "TEXT"),
-    (BASELINE_CONDITION, "TEXT"),
-    (BASELINE_SIGNIFICANCE, "TEXT"),
-    (IRREPLACEABLE_COLUMN, "TEXT"),
     (RETENTION_CATEGORY, "TEXT"),
     (PROPOSED_BROAD_HABITAT_TYPE, "TEXT"),
     (PROPOSED_HABITAT_TYPE, "TEXT"),
@@ -328,11 +327,6 @@ STAGED_LAYERS = {
         COLUMNS: [
             (REF_FIELD, "TEXT"),
             (PARENT_REF, "TEXT"),
-            (BASELINE_HEDGE_TYPE, "TEXT"),
-            (BASELINE_DISTINCTIVENESS, "TEXT"),
-            (BASELINE_CONDITION, "TEXT"),
-            (BASELINE_SIGNIFICANCE, "TEXT"),
-            (BASELINE_LENGTH, "REAL"),
             (RETENTION_CATEGORY, "TEXT"),
             (PROPOSED_HEDGE_TYPE, "TEXT"),
             (PROPOSED_DISTINCTIVENESS, "TEXT"),
@@ -366,13 +360,6 @@ STAGED_LAYERS = {
         COLUMNS: [
             (REF_FIELD, "TEXT"),
             (PARENT_REF, "TEXT"),
-            (BASELINE_RIVER_TYPE, "TEXT"),
-            (BASELINE_DISTINCTIVENESS, "TEXT"),
-            (BASELINE_CONDITION, "TEXT"),
-            (BASELINE_SIGNIFICANCE, "TEXT"),
-            (BASELINE_ENCROACHMENT_INTO_WATERCOURSE, "TEXT"),
-            (BASELINE_ENCROACHMENT_INTO_RIPARIAN_ZONE, "TEXT"),
-            (BASELINE_LENGTH, "REAL"),
             (RETENTION_CATEGORY, "TEXT"),
             (PROPOSED_RIVER_TYPE, "TEXT"),
             (PROPOSED_DISTINCTIVENESS, "TEXT"),
@@ -408,12 +395,6 @@ STAGED_LAYERS = {
         COLUMNS: [
             (REF_FIELD, "TEXT"),
             (PARENT_REF, "TEXT"),
-            (BASELINE_TREE_SIZE, "TEXT"),
-            (BASELINE_TREE_TYPE, "TEXT"),
-            (BASELINE_RURAL_OR_URBAN_TREE, "TEXT"),
-            (BASELINE_CONDITION, "TEXT"),
-            (BASELINE_SIGNIFICANCE, "TEXT"),
-            (IRREPLACEABLE_COLUMN, "TEXT"),
             (RETENTION_CATEGORY, "TEXT"),
             (PROPOSED_TREE_SIZE, "TEXT"),
             (PROPOSED_TREE_TYPE, "TEXT"),
@@ -1238,7 +1219,8 @@ def extra_columns(conn, table_names):
         known = {name for name, _ in spec[COLUMNS]} | {spec[GEOM_COLUMN]}
         rows = conn.execute(f"PRAGMA table_info({quote_ident(table)})")
         # PRAGMA table_info rows: (cid, name, type, notnull, default, pk)
-        unknown = [row[1] for row in rows if not row[5] and row[1] not in known]
+        unknown = [row[1] for row in rows if not row[5] and row[1] not in known
+                   and not is_repeated_baseline_value(layer, row[1])]
         if unknown:
             extra[layer] = unknown
     return extra
@@ -1267,20 +1249,32 @@ def _blank_to_null(value):
     return value
 
 
+def is_repeated_baseline_value(layer, column):
+    """True for a baseline value that a version 1.0 post-intervention table
+    repeats from the row's parent, and version 1.1 does not hold."""
+    return layer.endswith("Post-Intervention") and is_baseline_value(column)
+
+
 def insert_rows(conn, table, rows, target_table=None):
     """Insert rows for the logical layer `table`.
 
     `target_table` is the name to actually write into, which differs from the
     logical name when filling a template that carries the renamed tables.
     Only the columns the target table has are written, so a template from
-    before a column was added or removed still takes the rows.
+    before a column was added or removed still takes the rows. A
+    post-intervention row carries its parent's baseline values, which a copy
+    of template version 1.0 repeats on the row: they are written there too.
     """
     if not rows:
         return 0
     spec = STAGED_LAYERS[table]
+    layer = table
     table = target_table or table
     present = table_columns(conn, table)
     column_names = [name for name, _ in spec[COLUMNS] if name in present]
+    column_names += sorted(name for name in present
+                           if is_repeated_baseline_value(layer, name)
+                           and name not in column_names)
     placeholders = ", ".join(["?"] * (len(column_names) + 1))
     quoted = ", ".join(
         [quote_ident(spec[GEOM_COLUMN])]

@@ -44,13 +44,6 @@ PROPOSED_SIGNIFICANCE = "Proposed Strategic Significance"
 SPATIAL_RISK = "Spatial risk category"
 IRREPLACEABLE = "Irreplaceable Habitat"
 COMMENT = "Comment"
-BASELINE_TYPE = {
-    AREA: "Baseline Habitat Type",
-    VERTICAL: "Baseline Habitat Type",
-    HEDGE: "Baseline Hedge Type",
-    WATER: "Baseline River Type",
-    TREE: "Baseline Tree Type",
-}
 TIMING = {kind: ("Habitat created in advance/years",
                  "Delay in starting habitat creation/years")
           for kind in (AREA, VERTICAL, HEDGE, WATER)}
@@ -68,24 +61,65 @@ DEGRADED_TYPES = {
 }
 
 
-# The Proposed Condition is ranked below a ranked Baseline Condition, best
-# first. N/A conditions have no rank.
+# The Proposed Condition is ranked below the parent's ranked Baseline
+# Condition, best first. N/A conditions have no rank.
 WORSE_CONDITION = (
     "with_variable('rank', array('Good', 'Fairly Good', 'Moderate', "
     "'Fairly Poor', 'Poor'), coalesce(array_find(@rank, \"Proposed "
-    "Condition\") > array_find(@rank, \"Baseline Condition\") AND "
-    "array_find(@rank, \"Baseline Condition\") >= 0, false))")
+    "Condition\") > array_find(@rank, @base_condition) AND "
+    "array_find(@rank, @base_condition) >= 0, false))")
+
+# The columns a version 1.0 post-intervention layer repeated from the
+# parent, and version 1.1 reads from it.
+BASELINE_VALUES = {
+    AREA: ("Baseline Broad Habitat Type", "Baseline Habitat Type",
+           "Baseline Distinctiveness", "Baseline Condition",
+           "Baseline Strategic Significance", IRREPLACEABLE),
+    HEDGE: ("Baseline Hedge Type", "Baseline Distinctiveness",
+            "Baseline Condition", "Baseline Strategic Significance",
+            "Baseline Length"),
+    WATER: ("Baseline River Type", "Baseline Distinctiveness",
+            "Baseline Condition", "Baseline Strategic Significance",
+            "Baseline Encroachment into Watercourse",
+            "Baseline Encroachment into riparian zone", "Baseline Length"),
+    TREE: ("Baseline Tree Size", "Baseline Tree Type",
+           "Baseline Rural or Urban Tree", "Baseline Condition",
+           "Baseline Strategic Significance", IRREPLACEABLE),
+}
+BASELINE_VALUES[VERTICAL] = BASELINE_VALUES[AREA]
 
 
-def degraded(kind):
-    """A row that is Created, keeps its baseline type and is in a worse
-    condition."""
+def parent_value(baseline_id, column, uuid='"parent_uuid"',
+                 ref='"Parent Ref"'):
+    """A column of the row's parent: by parent_uuid, else by Parent Ref,
+    the second column, which a row being created already holds."""
+    return (f"with_variable('bng_parent', if({uuid} IS NOT NULL, "
+            f"get_feature('{baseline_id}', 'feature_uuid', {uuid}), "
+            f"if({ref} IS NOT NULL, "
+            f"get_feature('{baseline_id}', 'Habitat Ref', {ref}), NULL)), "
+            "if(@bng_parent IS NULL, NULL, "
+            f"attribute(@bng_parent, '{column}')))")
+
+
+def form_parent_value(baseline_id, column):
+    """The same, as a drop-down's filter reads the row."""
+    return parent_value(baseline_id, column, "current_value('parent_uuid')",
+                        "current_value('Parent Ref')")
+
+
+def degraded(kind, baseline_id):
+    """A row that is Created, keeps its parent's type and is in a worse
+    condition than the parent."""
     base, proposed = DEGRADED_TYPES[kind]
     # A tree only as the baseline tree itself: Newly Planted is planting.
     existing = "\"Category\" = 'Existing' AND " if kind == TREE else ""
-    return (f'"Retention Category" = \'Created\' AND {existing}"{base}" IS NOT NULL '
-            f'AND "{base}" NOT IN (\'To be created\', \'N/A\') AND '
-            f'"{proposed}" = "{base}" AND {WORSE_CONDITION}')
+    return (f"with_variable('base_type', {parent_value(baseline_id, base)}, "
+            "with_variable('base_condition', "
+            f"{parent_value(baseline_id, 'Baseline Condition')}, "
+            f'"Retention Category" = \'Created\' AND {existing}'
+            '@base_type IS NOT NULL '
+            "AND @base_type NOT IN ('To be created', 'N/A') AND "
+            f'"{proposed}" = @base_type AND {WORSE_CONDITION}))')
 
 
 # Blank, then these: the years the Statutory Metric takes.
@@ -108,12 +142,13 @@ def only_one_timing(field, other):
     return f'if({other_above_zero(other)}, NULL, {kept_year(field)})'
 
 
-def advance_default(kind, advance, delay):
+def advance_default(kind, advance, delay, baseline_id):
     """Blank while the delay is a year above 0; 30+ on a blank one of a
     degraded row; a value the list does not offer is cleared."""
     keep = kept_year(advance)
     if kind in DEGRADED_TYPES:
-        keep = (f'if("{advance}" IS NULL AND {degraded(kind)}, \'30+\', '
+        keep = (f'if("{advance}" IS NULL AND {degraded(kind, baseline_id)}, '
+                f'\'30+\', '
                 f'{kept_year(advance)})')
     return f'if({other_above_zero(delay)}, NULL, {keep})'
 
@@ -130,7 +165,8 @@ CHECK_TOOLS = ("set_field_rules.py", "reset_stale_dropdowns.py",
                "set_paste_defaults.py", "order_dropdowns.py",
                "allow_blank.py", "require_shape.py",
                "limit_vertical_habitats.py", "style_enhanced_trees.py",
-               "drop_to_be_created.py", "set_uuid_policies.py")
+               "drop_to_be_created.py", "set_uuid_policies.py",
+               "read_parent_baseline.py")
 VERTICAL_BROAD_HABITATS = ["Intertidal hard structures", "Urban"]
 NO_CHANGE = "no change needed"
 
@@ -246,13 +282,10 @@ class ProjectXmlTest(unittest.TestCase):
                 self.assertIn(name, self.layers)
 
     def test_vertical_layers_offer_only_vertical_broad_habitats(self):
-        for stage in (BASELINE, POST):
-            layer = self.layer(VERTICAL, stage)
-            with self.subTest(stage=stage):
-                self.assertEqual(
-                    [NULL_VALUE] + VERTICAL_BROAD_HABITATS,
-                    value_map_values(
-                        layer.widgets["Baseline Broad Habitat Type"]))
+        layer = self.layer(VERTICAL, BASELINE)
+        self.assertEqual(
+            [NULL_VALUE] + VERTICAL_BROAD_HABITATS,
+            value_map_values(layer.widgets["Baseline Broad Habitat Type"]))
         proposed = widget_options(self.layer(VERTICAL, POST).widgets[
             "Proposed Broad Habitat Type"])
         self.assertTrue(proposed["FilterExpression"].endswith(
@@ -260,13 +293,10 @@ class ProjectXmlTest(unittest.TestCase):
 
     def test_area_layers_do_not_offer_a_vertical_only_broad_habitat(self):
         """Intertidal hard structures are all counted by vertical area."""
-        for stage in (BASELINE, POST):
-            layer = self.layer(AREA, stage)
-            with self.subTest(stage=stage):
-                offered = value_map_values(
-                    layer.widgets["Baseline Broad Habitat Type"])
-                self.assertNotIn("Intertidal hard structures", offered)
-                self.assertIn("Urban", offered)
+        offered = value_map_values(
+            self.layer(AREA, BASELINE).widgets["Baseline Broad Habitat Type"])
+        self.assertNotIn("Intertidal hard structures", offered)
+        self.assertIn("Urban", offered)
         proposed = widget_options(self.layer(AREA, POST).widgets[
             "Proposed Broad Habitat Type"])
         self.assertTrue(proposed["FilterExpression"].endswith(
@@ -308,8 +338,7 @@ class ProjectXmlTest(unittest.TestCase):
 
     def test_distinctiveness_is_locked_and_looked_up(self):
         for kind, stage, layer in self.each_stage(kinds=WITH_DISTINCTIVENESS):
-            prefixes = ("Baseline",) if stage == BASELINE else (
-                "Baseline", "Proposed")
+            prefixes = ("Baseline",) if stage == BASELINE else ("Proposed",)
             for prefix in prefixes:
                 field = f"{prefix} Distinctiveness"
                 with self.subTest(layer=f"{kind} {stage}", field=field):
@@ -336,15 +365,59 @@ class ProjectXmlTest(unittest.TestCase):
                 self.assertEqual(("'Low'", APPLY_ON_UPDATE),
                                  layer.default(BASELINE_SIGNIFICANCE))
 
-    def test_post_baseline_significance_is_low_only_with_a_baseline_part(self):
+    def test_post_intervention_layers_hold_no_baseline_values(self):
+        """Version 1.1: a row reads its baseline values from its parent."""
         for kind, _stage, layer in self.each_stage(stages=(POST,)):
-            column = BASELINE_TYPE[kind]
-            expected = (f'if("{column}" IS NULL OR "{column}" IN '
-                        "('To be created', 'N/A'), NULL, 'Low')")
             with self.subTest(layer=kind):
-                self.assertEqual(LOCKED, layer.editable[BASELINE_SIGNIFICANCE])
-                self.assertEqual((expected, APPLY_ON_UPDATE),
-                                 layer.default(BASELINE_SIGNIFICANCE))
+                held = [name for name in layer.widgets
+                        if name.startswith("Baseline ")
+                        or name == IRREPLACEABLE]
+                self.assertEqual([], held)
+                self.assertIn("Parent Ref", layer.widgets)
+
+    def test_post_intervention_filters_read_the_parent(self):
+        """Each drop-down that depends on a baseline value reads the
+        parent's, and no column of the row the layer does not hold."""
+        for kind, _stage, layer in self.each_stage(stages=(POST,)):
+            baseline_id = self.layer(kind, BASELINE).id
+            for field, widget in layer.widgets.items():
+                if widget.get("type") != VALUE_RELATION:
+                    continue
+                expression = widget_options(widget)["FilterExpression"]
+                with self.subTest(layer=kind, field=field):
+                    for column in BASELINE_VALUES[kind]:
+                        self.assertNotIn(f"current_value('{column}')",
+                                         expression)
+                        if f"'{column}'" in expression:
+                            self.assertIn(
+                                form_parent_value(baseline_id, column),
+                                expression)
+
+    def test_proposed_broad_type_reads_the_parent_broad_type(self):
+        for kind in (AREA, VERTICAL):
+            options = widget_options(self.layer(kind, POST).widgets[
+                "Proposed Broad Habitat Type"])
+            parent = form_parent_value(self.layer(kind, BASELINE).id,
+                                       "Baseline Broad Habitat Type")
+            with self.subTest(layer=kind):
+                self.assertTrue(options["FilterExpression"].startswith(
+                    f"\"ID\"=concat({parent},"
+                    "current_value('Retention Category'))"))
+
+    def test_post_intervention_forms_show_the_parent_read_only(self):
+        """A read-only field per baseline value, which the table hides."""
+        for kind, _stage, layer in self.each_stage(stages=(POST,)):
+            baseline_id = self.layer(kind, BASELINE).id
+            shown = {f.get("name"): f.get("expression")
+                     for f in layer.element.iterfind(
+                         "expressionfields/field")}
+            for column in BASELINE_VALUES[kind]:
+                source = "Length" if column == "Baseline Length" else column
+                name = "Parent " + column.removeprefix("Baseline ")
+                with self.subTest(layer=kind, field=name):
+                    self.assertEqual(parent_value(baseline_id, source),
+                                     shown.get(name))
+                    self.assertEqual("1", layer.columns[name].get("hidden"))
 
     def test_spatial_risk_is_locked_at_not_applicable(self):
         for kind, _stage, layer in self.each_stage(stages=(POST,)):
@@ -401,7 +474,8 @@ class ProjectXmlTest(unittest.TestCase):
             for field, other in ((advance, delay), (delay, advance)):
                 with self.subTest(layer=kind, field=field):
                     expected = (
-                        advance_default(kind, advance, delay)
+                        advance_default(kind, advance, delay,
+                                        self.layer(kind, BASELINE).id)
                         if field == advance else
                         only_one_timing(field, other))
                     self.assertEqual((expected, APPLY_ON_UPDATE),
@@ -422,7 +496,7 @@ class ProjectXmlTest(unittest.TestCase):
                 self.assertEqual(SOFT, constraint.get("exp_strength"))
                 self.assertEqual(
                     f'coalesce("{advance}", \'\') <> \'30+\' OR '
-                    f'({degraded(kind)})',
+                    f'({degraded(kind, self.layer(kind, BASELINE).id)})',
                     layer.constraint_expressions[advance])
 
     def test_data_layers_refuse_a_row_with_no_shape(self):
@@ -439,32 +513,28 @@ class ProjectXmlTest(unittest.TestCase):
 
     def test_irreplaceable_habitat_fills_itself_from_its_list(self):
         list_id = self.layers[IRREPLACEABLE_LIST_LAYER].id
-        for stage in (BASELINE, POST):
-            layer = self.layer(AREA, stage)
-            with self.subTest(stage=stage):
-                expression, on_update = layer.default(IRREPLACEABLE)
-                self.assertIn(list_id, expression)
-                self.assertIn("array_length", expression)
-                self.assertEqual(APPLY_ON_UPDATE, on_update)
+        expression, on_update = self.layer(AREA, BASELINE).default(
+            IRREPLACEABLE)
+        self.assertIn(list_id, expression)
+        self.assertIn("array_length", expression)
+        self.assertEqual(APPLY_ON_UPDATE, on_update)
 
 
     def test_trees_offer_yes_no_or_blank_for_irreplaceable(self):
-        for stage in (BASELINE, POST):
-            layer = self.layer(TREE, stage)
-            with self.subTest(stage=stage):
-                self.assertEqual(VALUE_MAP, layer.widget_type(IRREPLACEABLE))
-                self.assertEqual(
-                    [NULL_VALUE, "Yes", "No"],
-                    value_map_values(layer.widgets[IRREPLACEABLE]))
-        self.assertEqual(("", "0"),
-                         self.layer(TREE, BASELINE).default(IRREPLACEABLE))
+        layer = self.layer(TREE, BASELINE)
+        self.assertEqual(VALUE_MAP, layer.widget_type(IRREPLACEABLE))
+        self.assertEqual([NULL_VALUE, "Yes", "No"],
+                         value_map_values(layer.widgets[IRREPLACEABLE]))
+        self.assertEqual(("", "0"), layer.default(IRREPLACEABLE))
 
-    def test_a_newly_planted_tree_is_not_irreplaceable(self):
-        expression, on_update = self.layer(TREE, POST).default(IRREPLACEABLE)
-        self.assertTrue(expression.startswith('if(coalesce("Category", '))
-        self.assertTrue(expression.endswith(
-            "= 'Newly Planted', 'No', \"Irreplaceable Habitat\")"))
-        self.assertEqual(APPLY_ON_UPDATE, on_update)
+    def test_a_tree_reads_irreplaceable_from_its_parent(self):
+        """A Newly Planted tree has no parent, so it is not irreplaceable,
+        and the Enhanced choice it offers is not held back by one."""
+        options = widget_options(
+            self.layer(TREE, POST).widgets["Retention Category"])
+        self.assertIn(
+            form_parent_value(self.layer(TREE, BASELINE).id, IRREPLACEABLE),
+            options["FilterExpression"])
 
 
 class BaselineUuidTest(unittest.TestCase):

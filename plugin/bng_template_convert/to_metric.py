@@ -107,6 +107,8 @@ try:
         plain_label,
         read_only_uri,
         require_service_tables,
+        table_column_names,
+        with_parent_baseline,
         same_numbers,
         split_into_parts,
         summarise_refs,
@@ -124,6 +126,8 @@ except ImportError:  # pragma: no cover - running as a plain script
         plain_label,
         read_only_uri,
         require_service_tables,
+        table_column_names,
+        with_parent_baseline,
         same_numbers,
         split_into_parts,
         summarise_refs,
@@ -440,17 +444,21 @@ def read_staged(path):
         require_service_tables(present, [
             name for _kind, base, pi, _size, _type, _scale in MODULES
             for name in (base, pi)])
-        staged = {
-            kind: {BASELINE: read_table(conn, base, present),
-                   "pi": read_table(conn, pi, present)}
-            for kind, base, pi, _size, _type, _scale in MODULES
-        }
-        trees = {BASELINE: read_table(conn, TREE_TABLES[0], present),
-                 "pi": read_table(conn, TREE_TABLES[1], present)}
+        pairs = {kind: (base, pi)
+                 for kind, base, pi, _size, _type, _scale in MODULES}
         # A file from before the layers existed has none, so reads as empty.
-        staged[VERTICALS] = {
-            BASELINE: read_table(conn, VERTICAL_TABLES[0], present),
-            "pi": read_table(conn, VERTICAL_TABLES[1], present)}
+        pairs[VERTICALS] = VERTICAL_TABLES
+        pairs[TREES] = TREE_TABLES
+        staged = {}
+        for kind, (base, pi) in pairs.items():
+            baseline = read_table(conn, base, present)
+            # A version 1.1 row reads its baseline values from its parent.
+            staged[kind] = {
+                BASELINE: baseline,
+                "pi": with_parent_baseline(
+                    baseline, read_table(conn, pi, present),
+                    table_column_names(conn, base))}
+        trees = staged.pop(TREES)
     finally:
         conn.close()
     to_legacy_significance(staged)
