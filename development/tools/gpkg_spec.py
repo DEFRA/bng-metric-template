@@ -356,6 +356,19 @@ def value_map_drop_down(widget):
     }
 
 
+def as_parent_values(expression):
+    """The filter, each lookup of the parent written as the value it reads.
+
+    The project finds the parent itself (paste_lineage.parent_value()). The
+    specification writes current_value('Baseline Condition') in its place:
+    on a post-intervention row that is the parent's value, as its Lineage
+    section says, and a reader of the specification fills the row from its
+    parent before it evaluates the filter.
+    """
+    return PARENT_LOOKUP.sub(
+        lambda match: f"current_value('{match.group(1)}')", expression)
+
+
 def value_relation_drop_down(widget, lists, where):
     options = options_of(widget)
     path = lists.get(options.get("Layer"))
@@ -370,7 +383,7 @@ def value_relation_drop_down(widget, lists, where):
         "list": path,
         "storedColumn": options.get("Key"),
         "shownColumn": options.get("Value"),
-        "filter": filter_expression or None,
+        "filter": as_parent_values(filter_expression) or None,
         "dependsOn": sorted(set(CURRENT_VALUE.findall(own))),
         "dependsOnParent": sorted(set(
             PARENT_LOOKUP.findall(filter_expression))),

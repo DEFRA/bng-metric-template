@@ -685,7 +685,7 @@
             "list": "CSV References/Habitats/Habitat Proposed Broad Options.csv",
             "storedColumn": "New",
             "shownColumn": "New",
-            "filter": "\"ID\"=concat(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Habitats_Baseline_cff43a46_abe8_47e5_8425_43101cb22675', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Habitats_Baseline_cff43a46_abe8_47e5_8425_43101cb22675', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Broad Habitat Type'))),current_value('Retention Category')) AND NOT (\"New\" IN ('Intertidal hard structures'))",
+            "filter": "\"ID\"=concat(current_value('Baseline Broad Habitat Type'),current_value('Retention Category')) AND NOT (\"New\" IN ('Intertidal hard structures'))",
             "dependsOn": [
               "Retention Category"
             ],
@@ -1680,7 +1680,7 @@
             "list": "CSV References/Habitats/Habitat Proposed Broad Options.csv",
             "storedColumn": "New",
             "shownColumn": "New",
-            "filter": "\"ID\"=concat(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Vertical_Area_Habitats_Baseline_3cb40243_db38_42dd_8d2f_65115f34dd73', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Vertical_Area_Habitats_Baseline_3cb40243_db38_42dd_8d2f_65115f34dd73', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Broad Habitat Type'))),current_value('Retention Category')) AND \"New\" IN ('Intertidal hard structures','Urban')",
+            "filter": "\"ID\"=concat(current_value('Baseline Broad Habitat Type'),current_value('Retention Category')) AND \"New\" IN ('Intertidal hard structures','Urban')",
             "dependsOn": [
               "Retention Category"
             ],
@@ -2617,7 +2617,7 @@
             "list": "CSV References/Hedgerows/Hedgerow Retention Options.csv",
             "storedColumn": "Options",
             "shownColumn": "Options",
-            "filter": "\"Value\"=coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Hedgerows_Baseline_b7b605a6_04e7_48f6_b830_bb0fdf4737c5', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Hedgerows_Baseline_b7b605a6_04e7_48f6_b830_bb0fdf4737c5', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Hedge Type'))),'To be created')",
+            "filter": "\"Value\"=coalesce(current_value('Baseline Hedge Type'),'To be created')",
             "dependsOn": [],
             "dependsOnParent": [
               "Baseline Hedge Type"
@@ -2649,7 +2649,7 @@
             "list": "CSV References/Hedgerows/Hedgerow Habitat Options - post.csv",
             "storedColumn": "Description",
             "shownColumn": "Description",
-            "filter": "\"Value\"=concat(coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Hedgerows_Baseline_b7b605a6_04e7_48f6_b830_bb0fdf4737c5', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Hedgerows_Baseline_b7b605a6_04e7_48f6_b830_bb0fdf4737c5', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Hedge Type'))),'To be created'),current_value('Retention Category'))",
+            "filter": "\"Value\"=concat(coalesce(current_value('Baseline Hedge Type'),'To be created'),current_value('Retention Category'))",
             "dependsOn": [
               "Retention Category"
             ],
@@ -3586,7 +3586,7 @@
             "list": "CSV References/Watercourses/Watercourse Retention Options.csv",
             "storedColumn": "Label",
             "shownColumn": "Options",
-            "filter": "\"Value\"=coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Watercourses_Baseline_0e797c3b_6a7b_4f2c_8505_064ee7704375', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Watercourses_Baseline_0e797c3b_6a7b_4f2c_8505_064ee7704375', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline River Type'))),'To be created')",
+            "filter": "\"Value\"=coalesce(current_value('Baseline River Type'),'To be created')",
             "dependsOn": [],
             "dependsOnParent": [
               "Baseline River Type"
@@ -3618,7 +3618,7 @@
             "list": "CSV References/Watercourses/Watercourse Habitat Options - post.csv",
             "storedColumn": "Description",
             "shownColumn": "Description",
-            "filter": "\"Value\"=concat(coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Watercourses_Baseline_0e797c3b_6a7b_4f2c_8505_064ee7704375', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Watercourses_Baseline_0e797c3b_6a7b_4f2c_8505_064ee7704375', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline River Type'))),'To be created'),current_value('Retention Category'))",
+            "filter": "\"Value\"=concat(coalesce(current_value('Baseline River Type'),'To be created'),current_value('Retention Category'))",
             "dependsOn": [
               "Retention Category"
             ],
@@ -4601,7 +4601,7 @@
             "list": "CSV References/Individual trees/Individual tree Retention.csv",
             "storedColumn": "Retention",
             "shownColumn": "Retention",
-            "filter": "\"Category\"=current_value('Category') AND NOT (\"Retention\"='Enhanced' AND (coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Condition'))),'')='Good' OR coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Irreplaceable Habitat'))),'')='Yes'))",
+            "filter": "\"Category\"=current_value('Category') AND NOT (\"Retention\"='Enhanced' AND (coalesce(current_value('Baseline Condition'),'')='Good' OR coalesce(current_value('Irreplaceable Habitat'),'')='Yes'))",
             "dependsOn": [
               "Category"
             ],
@@ -4636,7 +4636,7 @@
             "list": "CSV References/Individual trees/Individual tree Size - options.csv",
             "storedColumn": "New",
             "shownColumn": "New",
-            "filter": "\"ID\"=concat(coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Tree Size'))),'N/A'),current_value('Retention Category'))",
+            "filter": "\"ID\"=concat(coalesce(current_value('Baseline Tree Size'),'N/A'),current_value('Retention Category'))",
             "dependsOn": [
               "Retention Category"
             ],
@@ -4670,7 +4670,7 @@
             "list": "CSV References/Individual trees/Individual tree Type - options.csv",
             "storedColumn": "New",
             "shownColumn": "New",
-            "filter": "\"ID\"=concat(coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Tree Type'))),'N/A'),current_value('Retention Category'))",
+            "filter": "\"ID\"=concat(coalesce(current_value('Baseline Tree Type'),'N/A'),current_value('Retention Category'))",
             "dependsOn": [
               "Retention Category"
             ],
@@ -4704,7 +4704,7 @@
             "list": "CSV References/Individual trees/Individual tree Rural or Urban - options.csv",
             "storedColumn": "New",
             "shownColumn": "New",
-            "filter": "\"ID\"=concat(coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Rural or Urban Tree'))),'N/A'),current_value('Retention Category'))",
+            "filter": "\"ID\"=concat(coalesce(current_value('Baseline Rural or Urban Tree'),'N/A'),current_value('Retention Category'))",
             "dependsOn": [
               "Retention Category"
             ],
@@ -4738,7 +4738,7 @@
             "list": "CSV References/Individual trees/Individual tree Condition - options.csv",
             "storedColumn": "Label",
             "shownColumn": "New",
-            "filter": "\"ID\"=concat(coalesce(with_variable('bng_parent', if(current_value('parent_uuid') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'feature_uuid', current_value('parent_uuid')), if(current_value('Parent Ref') IS NOT NULL, get_feature('Trees_Baseline_4c441b28_3270_4b83_b1b0_6b01b46fecda', 'Habitat Ref', current_value('Parent Ref')), NULL)), if(@bng_parent IS NULL, NULL, attribute(@bng_parent, 'Baseline Condition'))),'N/A'),current_value('Retention Category'))",
+            "filter": "\"ID\"=concat(coalesce(current_value('Baseline Condition'),'N/A'),current_value('Retention Category'))",
             "dependsOn": [
               "Retention Category"
             ],
