@@ -2062,7 +2062,9 @@ Template file: `CSV References/Individual trees/Individual tree Rural or Urban -
 | N/ACreated | Rural tree |
 | N/ACreated | Urban tree |
 | Rural treeEnhanced | Rural tree |
+| Rural treeEnhanced | Urban tree |
 | Urban treeEnhanced | Urban tree |
+| Urban treeEnhanced | Rural tree |
 
 ### Individual tree Rural or Urban - pre
 

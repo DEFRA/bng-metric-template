@@ -655,7 +655,11 @@ PROPOSED_CONDITION = "Proposed Condition"
 
 
 class EnhancedTrees(TemplateCase):
-    """An existing tree can be enhanced, by improving its condition only."""
+    """An existing tree can be enhanced, by improving its condition.
+
+    It keeps its baseline size and type, but may switch between Urban tree
+    and Rural tree, as the Metric allows (BMD-1243).
+    """
 
     def tree(self, **values):
         layer = self.layer(TREE_PI)
@@ -688,6 +692,26 @@ class EnhancedTrees(TemplateCase):
                                   "Medium")["Proposed Tree Size"], "Medium")
         row = self.set(layer, fid, "Proposed Tree Size", "Large")
         self.assertTrue(is_null(row["Proposed Tree Size"]))
+
+    def test_an_enhanced_tree_may_switch_between_urban_and_rural(self):
+        setting = "Proposed Rural or Urban Tree"
+        for baseline, other in (("Rural tree", "Urban tree"),
+                                ("Urban tree", "Rural tree")):
+            with self.subTest(baseline=baseline):
+                layer, fid = self.tree(
+                    **{"Baseline Rural or Urban Tree": baseline})
+                self.set(layer, fid, RETENTION, "Enhanced")
+                self.assertEqual(self.set(layer, fid, setting, other)[setting],
+                                 other)
+                self.assertEqual(
+                    self.set(layer, fid, setting, baseline)[setting], baseline)
+
+    def test_a_retained_tree_keeps_its_setting(self):
+        setting = "Proposed Rural or Urban Tree"
+        layer, fid = self.tree()
+        self.set(layer, fid, RETENTION, "Retained")
+        row = self.set(layer, fid, setting, "Urban tree")
+        self.assertTrue(is_null(row[setting]))
 
     def test_a_newly_planted_tree_cannot_be_enhanced(self):
         layer, fid = self.tree(**{"Category": "Newly Planted",

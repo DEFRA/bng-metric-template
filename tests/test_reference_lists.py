@@ -115,11 +115,13 @@ class AreaHabitatListsTest(unittest.TestCase):
 
 
 class EnhancedTreeListsTest(unittest.TestCase):
-    """An existing tree can be enhanced, by improving its condition only.
+    """An existing tree can be enhanced, by improving its condition.
 
     The Statutory Metric counts a tree as enhanced when its condition
     improves (User Guide, page 34), and does not record the growth of a kept
-    tree (page 64), so its size, type and setting stay the baseline ones.
+    tree (page 64), so its size and type stay the baseline ones. The Metric
+    lets an enhanced tree switch between Urban tree and Rural tree
+    (BMD-1243), so its setting may be either.
     """
 
     def options(self, name):
@@ -141,18 +143,29 @@ class EnhancedTreeListsTest(unittest.TestCase):
                 self.assertEqual(TREE_CONDITIONS[:rank],
                                  options.get(f"{condition}{ENHANCED}", []))
 
-    def test_an_enhanced_tree_keeps_its_size_type_and_setting(self):
+    def test_an_enhanced_tree_keeps_its_size_and_type(self):
         for name, values in (
                 ("Individual tree Size - options.csv",
                  ("Small", "Medium", "Large", "Very large")),
                 ("Individual tree Type - options.csv",
-                 ("Native", "Non-native")),
-                ("Individual tree Rural or Urban - options.csv",
-                 ("Rural tree", "Urban tree"))):
+                 ("Native", "Non-native"))):
             options = self.options(name)
             for value in values:
                 with self.subTest(list=name, baseline=value):
                     self.assertEqual([value], options[f"{value}{ENHANCED}"])
+
+    def test_an_enhanced_tree_may_switch_between_urban_and_rural(self):
+        options = self.options("Individual tree Rural or Urban - options.csv")
+        for setting in ("Rural tree", "Urban tree"):
+            with self.subTest(baseline=setting):
+                self.assertEqual(["Rural tree", "Urban tree"],
+                                 sorted(options[f"{setting}{ENHANCED}"]))
+
+    def test_a_retained_tree_keeps_its_setting(self):
+        options = self.options("Individual tree Rural or Urban - options.csv")
+        for setting in ("Rural tree", "Urban tree"):
+            with self.subTest(baseline=setting):
+                self.assertEqual([setting], options[f"{setting}Retained"])
 
     def test_the_legacy_tree_list_has_no_enhanced(self):
         rows = csv_rows("legacy-ne", f"{TREES}/Individual tree Retention.csv")

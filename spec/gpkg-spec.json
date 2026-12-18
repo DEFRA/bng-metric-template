@@ -13145,8 +13145,16 @@
           "Rural tree"
         ],
         [
+          "Rural treeEnhanced",
+          "Urban tree"
+        ],
+        [
           "Urban treeEnhanced",
           "Urban tree"
+        ],
+        [
+          "Urban treeEnhanced",
+          "Rural tree"
         ]
       ],
       "notes": null
